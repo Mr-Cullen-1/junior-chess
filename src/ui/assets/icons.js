@@ -22,5 +22,8 @@ export const ICONS = {
   "draw": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 24h36M14 40h36\"/></g>",
   "resign": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 58V8m0 5h32l-8 12 8 12H16\"/></g>",
   "gear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"32\" r=\"10\"/><path d=\"M32 6v9m0 34v9M6 32h9m34 0h9M14 14l6 6m24 24 6 6M50 14l-6 6M20 44l-6 6\"/></g>",
+  "sun": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"32\" r=\"11\"/><path d=\"M32 6v7m0 38v7M6 32h7m38 0h7M13.6 13.6l5 5m25.8 25.8 5 5M50.4 13.6l-5 5M18.6 45.4l-5 5\"/></g>",
+  "moon": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M46 40A20 20 0 0 1 24 18a20 20 0 1 0 22 22z\"/></g>",
+  "crown": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 46 8 20l14 12 10-18 10 18 14-12-2 26z\"/><path d=\"M12 54h40\"/></g>",
   "clock": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"32\" r=\"23\"/><path d=\"M32 17v16l10 7\"/></g>"
 };

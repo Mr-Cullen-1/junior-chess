@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { BOARD_THEMES } from './theme.js';
 import Mascot from './Mascot.jsx';
+import { ART } from './assets/art.js';
 import { colorName, t } from './i18n.js';
 
 function useModal(onClose) {
@@ -34,6 +35,53 @@ const fmtDuration = (sec) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
+const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** 0 dan `target` gacha sanaydi (rAF; unmount da to'xtaydi; "harakatni kamaytirish" yoqilgan bo'lsa — darhol). */
+function useCountUp(target, ms = 800) {
+  const [v, setV] = useState(() => (reduceMotion() ? target : 0));
+  useEffect(() => {
+    if (reduceMotion()) { setV(target); return undefined; }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / ms);
+      setV(Math.round(target * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return v;
+}
+
+const CONFETTI_COLORS = ['#FA4F28', '#6C47FF', '#2FA84F', '#FF8B71', '#FFCF27', '#FFFFFF'];
+/** G'alaba konfettisi: faqat CSS animatsiya, qiymatlar deterministik (tasodifsiz). */
+function Confetti() {
+  const bits = [];
+  for (let i = 0; i < 30; i++) {
+    const side = i % 2 ? 1 : -1;
+    bits.push(
+      <i
+        key={i}
+        style={{
+          '--x': `${side * (30 + ((i * 53) % 150))}px`,
+          '--y': `${-(40 + ((i * 37) % 110))}px`,
+          '--g': `${150 + ((i * 29) % 120)}px`,
+          '--r': `${((i * 71) % 540) - 270}deg`,
+          '--d': `${(i % 6) * 0.05}s`,
+          '--c': CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        }}
+      />,
+    );
+  }
+  return <div className="ch-confetti" aria-hidden="true">{bits}</div>;
+}
+
+function DialogIcon({ name, tone = 'violet' }) {
+  return <span className={`ch-dialog-icon tone-${tone}`} aria-hidden="true"><Icon name={name} size={26} /></span>;
+}
+
 /**
  * Saqlash holati belgisi. `save` — describeSave() natijasi. "Saqlandi" faqat kind === 'saved' da;
  * queued / saving / error hech qachon shunday ko'rinmaydi. Xatoda — "Qayta yuborish" (shu urinish, shu natija).
@@ -62,10 +110,11 @@ export function SaveChip({ lang, save, onRetry }) {
 /** Menyu: taxta mavzusi (sessiya ichida; saqlanmaydi), yangi o'yin (bosh menyuga), chiqish. */
 export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, sound, onSound, inGame = true, onMainMenu, onExit, onClose }) {
   const ref = useModal(onClose);
-  const names = { wood: 'themeWood', marble: 'themeMarble', cyber: 'themeCyber' };
+  const names = { royal: 'themeRoyal', wood: 'themeWood', marble: 'themeMarble', cyber: 'themeCyber' };
   return (
     <div className="ch-overlay" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="ch-dialog" role="dialog" aria-modal="true" aria-label={t(lang, inGame ? 'menuTitle' : 'settingsTitle')} ref={ref}>
+        <DialogIcon name="gear" />
         <h2 className="ch-dialog-title">{t(lang, inGame ? 'menuTitle' : 'settingsTitle')}</h2>
         <button type="button" role="switch" aria-checked={sound} className={`ch-switch ${sound ? 'is-on' : ''}`} data-setting="sound" onClick={() => onSound(!sound)}>
           <span className="ch-switch-text"><strong><Icon name={sound ? 'sound-on' : 'sound-off'} size={18} /> {t(lang, 'soundLabel')}</strong></span>
@@ -144,12 +193,13 @@ export function ConfirmDialog({ lang, title, body, confirmLabel, onConfirm, onCa
   return (
     <div className="ch-overlay">
       <div className="ch-dialog" role="alertdialog" aria-modal="true" aria-label={title} ref={ref}>
+        <DialogIcon name="attention" tone="orange" />
         <h2 className="ch-dialog-title">{title}</h2>
         {body && <p className="ch-dialog-body">{body}</p>}
         <button type="button" className="ch-btn wide" onClick={onCancel}>
           <span>{t(lang, 'cancel')}</span>
         </button>
-        <button type="button" className="ch-btn wide is-primary" onClick={onConfirm}>
+        <button type="button" className="ch-btn wide is-primary is-cta" onClick={onConfirm}>
           <span>{confirmLabel}</span>
         </button>
       </div>
@@ -163,6 +213,7 @@ export function ResignDialog({ lang, names, onPick, onCancel }) {
   return (
     <div className="ch-overlay">
       <div className="ch-dialog" role="dialog" aria-modal="true" aria-label={t(lang, 'resignTitle')} ref={ref}>
+        <DialogIcon name="resign" tone="orange" />
         <h2 className="ch-dialog-title">{t(lang, 'resignTitle')}</h2>
         {['w', 'b'].map((c) => (
           <button key={c} type="button" className="ch-btn wide" onClick={() => onPick(c)}>
@@ -184,10 +235,10 @@ export function PauseOverlay({ lang, onResume }) {
   return (
     <div className="ch-overlay">
       <div className="ch-dialog ch-over" role="dialog" aria-modal="true" aria-label={t(lang, 'pausedTitle')} ref={ref}>
-        <Icon name="pause" size={48} />
+        <Mascot pose="wave" className="ch-over-mascot ch-pause-mascot" />
         <h2 className="ch-dialog-title">{t(lang, 'pausedTitle')}</h2>
         <p className="ch-dialog-body">{t(lang, 'pausedBody')}</p>
-        <button type="button" className="ch-btn wide is-primary" onClick={onResume}>
+        <button type="button" className="ch-btn wide is-primary is-cta" onClick={onResume}>
           <Icon name="play" size={20} />
           <span>{t(lang, 'resume')}</span>
         </button>
@@ -206,18 +257,33 @@ export function GameOverDialog({ lang, result, reason, title: titleProp, trophy,
   const ref = useModal(onViewBoard);
   const title = titleProp || (result === '1-0' ? t(lang, 'whiteWins') : result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw'));
   const draw = result === '1/2-1/2';
+  const tone = draw ? 'draw' : trophy === false ? 'lose' : 'win';       // PvP da (trophy aniqlanmagan) g'olib bor — bayram
+  const stars = tone === 'win' ? 3 : tone === 'draw' ? 2 : 1;
+  const movesShown = useCountUp(moves);
+  const secondsShown = useCountUp(Math.round(seconds));
   return (
     <div className="ch-overlay">
-      <div className="ch-dialog ch-over" role="dialog" aria-modal="true" aria-label={t(lang, 'gameOver')} ref={ref}>
-        <Mascot pose={pose || (draw ? 'explain' : (trophy === false ? 'retry' : 'success'))} className="ch-over-mascot" />
+      <div className={`ch-dialog ch-over tone-${tone}`} role="dialog" aria-modal="true" aria-label={t(lang, 'gameOver')} ref={ref}>
+        {tone === 'win' && <Confetti />}
+        <div className="ch-over-hero">
+          <span className="ch-blob big" aria-hidden="true" />
+          <Mascot pose={pose || (draw ? 'explain' : (trophy === false ? 'retry' : 'success'))} className="ch-over-mascot" />
+          {tone === 'win' && <img className="ch-over-trophy" src={ART.trophy} alt="" draggable={false} />}
+          {tone === 'win' && <img className="ch-over-coin" src={ART.coin} alt="" draggable={false} />}
+        </div>
+        <div className="ch-stars" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={`ch-star ${i < stars ? 'is-on' : ''}`} style={{ '--i': i }}><Icon name="star" size={34} /></span>
+          ))}
+        </div>
         <h2 className="ch-dialog-title">{title}</h2>
         <div className="ch-chips">
           {REASON_KEY[reason] && <span className="ch-chip reason">{t(lang, REASON_KEY[reason])}</span>}
           {draw && reason === 'timeout' && <span className="ch-chip reason">{t(lang, 'noMatingMaterial')}</span>}
         </div>
-        <div className="ch-chips">
-          <span className="ch-chip stat">{t(lang, 'movesCount')}: {moves}</span>
-          <span className="ch-chip stat">{t(lang, 'duration')}: {fmtDuration(seconds)}</span>
+        <div className="ch-stats">
+          <div className="ch-stat"><span className="ch-stat-k">{t(lang, 'movesCount')}</span><strong className="ch-stat-v">{movesShown}</strong></div>
+          <div className="ch-stat"><span className="ch-stat-k">{t(lang, 'duration')}</span><strong className="ch-stat-v">{fmtDuration(secondsShown)}</strong></div>
         </div>
         <SaveChip lang={lang} save={save} onRetry={onRetry} />
         {others.length > 0 && (
@@ -230,16 +296,18 @@ export function GameOverDialog({ lang, result, reason, title: titleProp, trophy,
             ))}
           </div>
         )}
-        <button type="button" className="ch-btn wide is-primary" onClick={onPlayAgain}>
-          <Icon name="restart" size={20} />
+        <button type="button" className="ch-btn wide is-primary is-cta" onClick={onPlayAgain}>
+          <Icon name="restart" size={22} />
           <span>{t(lang, 'playAgain')}</span>
         </button>
-        <button type="button" className="ch-btn wide" onClick={onViewBoard}>
-          <span>{t(lang, 'viewBoard')}</span>
-        </button>
-        <button type="button" className="ch-btn wide" onClick={onMainMenu}>
-          <span>{t(lang, 'mainMenu')}</span>
-        </button>
+        <div className="ch-over-row">
+          <button type="button" className="ch-btn wide" onClick={onViewBoard}>
+            <span>{t(lang, 'viewBoard')}</span>
+          </button>
+          <button type="button" className="ch-btn wide" onClick={onMainMenu}>
+            <span>{t(lang, 'mainMenu')}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PIECE_IMG } from './assets/pieces.js';
+import logo from './assets/logo.png';
 import Icon from './Icon.jsx';
 import Mascot from './Mascot.jsx';
 import { colorName, t } from './i18n.js';
@@ -26,7 +27,8 @@ export function ClockText({ lang, clockRef, color }) {
       role="timer"
       aria-label={t(lang, 'clockOf', { side: colorName(lang, color) })}
     >
-      {formatClock(ms)}
+      <Icon name="clock" size={15} />
+      <span>{formatClock(ms)}</span>
     </div>
   );
 }
@@ -35,19 +37,23 @@ export function ClockText({ lang, clockRef, color }) {
 export function PlayerCard({ lang, color, name, active, inCheck, outcome, captured, advantage, clock, ai, thinking }) {
   const enemy = color === 'w' ? 'b' : 'w';
   let status = null;
-  if (outcome === 'win') status = { cls: 'win', text: t(lang, 'winner') };
+  if (outcome === 'win') status = { cls: 'win', icon: 'crown', text: t(lang, 'winner') };
   else if (outcome === 'draw') status = { cls: 'draw', icon: 'info', text: t(lang, 'draw') };
   else if (active && inCheck) status = { cls: 'check', text: t(lang, 'check') };
   else if (active && thinking) status = { cls: 'think', text: t(lang, 'thinking'), dots: true };
   else if (active) status = { cls: 'turn', text: t(lang, 'toMove') };
 
-  // `ai` = { level: 'easy'|'normal'|'hard', label } — kompyuter kartasi: "AI" avatar va daraja rangi (mascot keyin)
+  // `ai` = { level: 'easy'|'normal'|'hard', label } — kompyuter kartasi: robot avatar va daraja rangi
   return (
     <section
-      className={`ch-card ${active ? 'is-active' : ''} ${inCheck && active ? 'is-check' : ''} ${ai ? `is-ai lv-${ai.level}` : ''}`}
+      className={`ch-card ${active ? 'is-active' : ''} ${inCheck && active ? 'is-check' : ''} ${ai ? `is-ai lv-${ai.level}` : ''} ${outcome === 'win' ? 'is-winner' : ''}`}
       aria-label={name}
     >
-      <span className={`ch-avatar ${ai ? 'av-ai' : `av-${color}`}`} aria-hidden="true">{ai ? <Mascot pose={thinking ? 'think' : 'idle'} /> : name.slice(0, 1).toUpperCase()}</span>
+      <span className={`ch-avatar ${ai ? 'av-ai' : `av-${color}`}`} aria-hidden="true">
+        {ai
+          ? (<><span className="ch-av-txt">AI</span><Mascot pose={thinking ? 'think' : 'idle'} /></>)
+          : <img src={PIECE_IMG[`${color}k`]} alt="" draggable={false} />}
+      </span>
       <div className="ch-card-main">
         <div className="ch-card-name">
           <span className="ch-name">{name}</span>
@@ -88,7 +94,7 @@ export function MaterialBar({ lang, share, diff, vertical, flipped }) {
   );
 }
 
-/** Amallar qatori: ikon + qisqa yorliq, tugma kamida 44 px. */
+/** Amallar qatori: ikon + qisqa yorliq, tugma kamida 44 px (qalin 3D tugmalar). */
 export function ActionBar({ lang, actions }) {
   return (
     <div className="ch-actions" role="toolbar">
@@ -97,7 +103,7 @@ export function ActionBar({ lang, actions }) {
           key={a.id}
           data-act={a.id}
           type="button"
-          className={`ch-btn ${a.primary ? 'is-primary' : ''}`}
+          className={`ch-btn ${a.primary ? 'is-primary is-cta' : ''} ${a.busy ? 'is-busy' : ''}`}
           disabled={a.disabled}
           aria-pressed={a.pressed}
           onClick={a.onClick}
@@ -107,5 +113,45 @@ export function ActionBar({ lang, actions }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/**
+ * Murabbiy kartasi (keng maket): robot + nutq pufagi. Holatga qarab poza va matn almashadi (kompyuter o'ylayapti,
+ * sening navbating, shoh xavfda, ...). Matn almashganda pufak "sakraydi" (key bo'yicha qayta chiziladi).
+ */
+export function Coach({ pose, text, tone }) {
+  return (
+    <section className={`ch-coach tone-${tone}`}>
+      <div className="ch-coach-art" aria-hidden="true">
+        <span className="ch-blob" />
+        <Mascot pose={pose} className="ch-coach-mascot" />
+      </div>
+      <div className="ch-bubble" key={text}>{text}</div>
+    </section>
+  );
+}
+
+/** O'yin yuqori paneli (keng maket): logotip, o'yin nomi + rejim, ovoz / mavzu / chiqish yumaloq tugmalari. */
+export function GameBar({ lang, modeLabel, sound, onSound, dark, onTheme, onExit }) {
+  return (
+    <header className="ch-gbar">
+      <span className="ch-logo-badge"><img src={logo} alt="Junior" draggable={false} /></span>
+      <div className="ch-gtitle">
+        <strong>{t(lang, 'appTitle')}</strong>
+        <span className="ch-modechip">{modeLabel}</span>
+      </div>
+      <div className="ch-gbar-right">
+        <button type="button" className="ch-round" data-top="sound" aria-pressed={sound} aria-label={t(lang, 'soundLabel')} onClick={() => onSound(!sound)}>
+          <Icon name={sound ? 'sound-on' : 'sound-off'} size={22} />
+        </button>
+        <button type="button" className="ch-round" data-top="theme" aria-pressed={dark} aria-label={t(lang, 'uiTheme')} onClick={() => onTheme(dark ? 'light' : 'dark')}>
+          <Icon name={dark ? 'sun' : 'moon'} size={22} />
+        </button>
+        <button type="button" className="ch-round" data-top="exit" aria-label={t(lang, 'exit')} onClick={onExit}>
+          <Icon name="close" size={22} />
+        </button>
+      </div>
+    </header>
   );
 }

@@ -3,7 +3,7 @@ import { PIECE_IMG } from './assets/pieces.js';
 import { PROMO_ORDER, promotionStack } from './gameModel.js';
 import { pieceName, t } from './i18n.js';
 
-export const BOARD_FRAME = 4; // px, CSS dagi --frame bilan bir xil
+export const BOARD_FRAME = 7; // px, CSS dagi --frame bilan bir xil
 
 /** Piyoda almashtirish: shu katak ustunida 4 dona (Farzin, Rux, Fil, Ot). Hech biri oldindan tanlanmagan. */
 export default function PromotionPicker({ lang, to, color, flipped, sq, onPick, onCancel }) {

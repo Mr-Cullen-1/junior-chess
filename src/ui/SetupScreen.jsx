@@ -2,6 +2,7 @@ import Icon from './Icon.jsx';
 import Mascot from './Mascot.jsx';
 import logo from './assets/logo.png';
 import { PIECE_IMG } from './assets/pieces.js';
+import { ART } from './assets/art.js';
 import { SaveChip } from './Dialogs.jsx';
 import { TIME_CONTROLS } from './clock.js';
 import { LEVEL_IDS } from '../ai/levels.js';
@@ -124,7 +125,7 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
 
   const actions = (
     <div className="ch-setup-actions">
-      <button type="button" className="ch-btn wide is-primary ch-start" onClick={onStart}>
+      <button type="button" className="ch-btn wide is-primary is-cta ch-start" onClick={onStart}>
         <Icon name="play" size={22} />
         <span>{t(lang, 'startGame')}</span>
       </button>
@@ -142,6 +143,7 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
       onClick={() => onConfig({ mode: m })}
     >
       <span className="ch-mode-check" aria-hidden="true"><Icon name="check" size={16} /></span>
+      <img className="ch-mode-deco" src={m === 'pvp' ? ART.gem : ART.coin} alt="" draggable={false} />
       <span className="ch-mode-art" aria-hidden="true">
         {m === 'pvp' ? (
           <>

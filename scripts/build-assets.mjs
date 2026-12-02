@@ -80,6 +80,25 @@ writeFileSync(
 // Logo: asl PNG (oq fonli) — o'zgartirilmaydi; UI da faqat oq "badge" ichida ishlatiladi (DESIGN.md §9.3)
 copyFileSync(join(PACK, 'brand', 'junior-logo-original.png'), join(OUT, 'logo.png'));
 
+// ---------- 2c. 3D bezak (kubok, tanga, kristall, sovg'a) ----------
+// Manba: GameLab_Final_Design_Package/04_Assets/3D (lokal; repoga kirmaydi). 128 px WebP, shaffof fon.
+const ART_SRC = join(ROOT, 'GameLab_Final_Design_Package', '04_Assets', '3D');
+const ART = { trophy: 'trophy', coin: 'coin_star', gem: 'purple_gem', gift: 'gift_box' };
+mkdirSync(join(OUT, 'art'), { recursive: true });
+let artBytes = 0;
+for (const [name, file] of Object.entries(ART)) {
+  const buf = await sharp(join(ART_SRC, `${file}.png`)).trim({ threshold: 6 }).resize({ width: 144, height: 144, fit: 'inside' })
+    .webp({ quality: 82, alphaQuality: 90, effort: 6 }).toBuffer();
+  artBytes += buf.length;
+  writeFileSync(join(OUT, 'art', `${name}.webp`), buf);
+}
+writeFileSync(
+  join(OUT, 'art.js'),
+  "// AVTOMATIK: scripts/build-assets.mjs.\n" +
+    Object.keys(ART).map((n) => `import ${n} from './art/${n}.webp';`).join('\n') +
+    `\nexport const ART = { ${Object.keys(ART).join(', ')} };\n`,
+);
+
 // ---------- 3. Ikonlar ----------
 // Paketdagi SVG lar qorong'i fon uchun och rangli (#f8faff / white) — currentColor ga o'tkaziladi.
 // Rangli qismlar (sariq bulb, kubok, yulduz, ...) saqlanadi.
@@ -99,6 +118,9 @@ Object.assign(icons, {
   draw: G('<path d="M14 24h36M14 40h36"/>'),
   resign: G('<path d="M16 58V8m0 5h32l-8 12 8 12H16"/>'),
   gear: G('<circle cx="32" cy="32" r="10"/><path d="M32 6v9m0 34v9M6 32h9m34 0h9M14 14l6 6m24 24 6 6M50 14l-6 6M20 44l-6 6"/>'),
+  sun: G('<circle cx="32" cy="32" r="11"/><path d="M32 6v7m0 38v7M6 32h7m38 0h7M13.6 13.6l5 5m25.8 25.8 5 5M50.4 13.6l-5 5M18.6 45.4l-5 5"/>'),
+  moon: G('<path d="M46 40A20 20 0 0 1 24 18a20 20 0 1 0 22 22z"/>'),
+  crown: G('<path d="M10 46 8 20l14 12 10-18 10 18 14-12-2 26z"/><path d="M12 54h40"/>'),
   clock: G('<circle cx="32" cy="32" r="23"/><path d="M32 17v16l10 7"/>'),
 });
 writeFileSync(
@@ -106,4 +128,4 @@ writeFileSync(
   "// AVTOMATIK: scripts/build-assets.mjs. 64x64 viewBox; rang currentColor.\nexport const ICONS = " + JSON.stringify(icons, null, 2) + ';\n',
 );
 
-console.log(`dona: ${keys.length} ta, ${(pieceBytes / 1024).toFixed(0)} KB (kesish ${crop.width}x${crop.height}) | tekstura: ${(texBytes / 1024).toFixed(0)} KB | mascot: ${(mascotBytes / 1024).toFixed(0)} KB | ikon: ${Object.keys(icons).length} ta`);
+console.log(`dona: ${keys.length} ta, ${(pieceBytes / 1024).toFixed(0)} KB (kesish ${crop.width}x${crop.height}) | tekstura: ${(texBytes / 1024).toFixed(0)} KB | mascot: ${(mascotBytes / 1024).toFixed(0)} KB | bezak: ${(artBytes / 1024).toFixed(0)} KB | ikon: ${Object.keys(icons).length} ta`);

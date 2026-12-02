@@ -265,3 +265,15 @@ Paketdagi 3D — **tayyor rasmlar**, haqiqiy 3D model emas: donalar old tomondan
 - **Hajm byudjeti:** v1 (2D donalar + mascot + ikonlar + logo) `dist/chess.jsx` ≤ ~1.5 MB (chegara 10 MiB; mobil parse tezligi uchun kichik tutamiz).
 - `npm run check` ga qo'shimcha: `data:` dan boshqa tashqi URL (`http(s)://` rasm/skript sifatida) yo'qligi; hajm byudjeti ogohlantirishi.
 - Tekshiruv: 360 px va 1280 px skrinshotlari (3 mavzu × tik/keng), mascot pozalari qorong'i fonda.
+
+## 14. Qayta dizayn: "Junior GameLab" uslubi (v1.1)
+
+Oldingi o'yinlar (Block Puzzle, Bridge Master, MathFishing) bilan bir til:
+- **Fon:** pastel marjon + lavanda nur dog'lari, xira shaxmat naqshi; qorong'i mavzuda indigo.
+- **Kartalar:** oq, 18–28 px radius, 2 px chegara + pastki qirra (`--edge`), yumshoq soya.
+- **Tugmalar (qalin 3D):** 2 px chegara + 4 px pastki qirra, bosilganda 3 px cho'kadi. Oddiy = oq, asosiy = binafsha (`--violet`), bosh CTA ("O'yinni boshlash", "Qayta o'ynash") = Junior to'q sarig'i (`--brand`).
+- **Taxta:** standart `royal` (lavanda / binafsha kataklar), indigo ramka va atrofida binafsha nur; wood / marble / cyber ixtiyoriy.
+- **Murabbiy:** robot + nutq pufagi (holatga qarab poza va matn: "Sening navbating", "Men o'ylayapman…", "Shoh xavf ostida!").
+- **Natija oynasi:** robot + kubok + tanga, 1–3 yulduz, konfetti (g'alaba), yurishlar/vaqt sanash animatsiyasi.
+- **Animatsiyalar:** dona sirpanib qo'nadi, urishda halqa, faol o'yinchi pulsi, soat past vaqtda urishi, shoh xavfida karta silkinishi. Kirish animatsiyalari faqat shaffoflik (bosish koordinatalari siljimasligi uchun). `prefers-reduced-motion` da hammasi o'chadi.
+- **Bezak assetlari:** `GameLab_Final_Design_Package/04_Assets/3D` (kubok, tanga, kristall, sovg'a) → `npm run assets` → `src/ui/assets/art/` (manba papka repoga kirmaydi).

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import Board from './Board.jsx';
 import MoveList from './MoveList.jsx';
 import SetupScreen from './SetupScreen.jsx';
-import { PlayerCard, MaterialBar, ActionBar, ClockText } from './Hud.jsx';
+import { PlayerCard, MaterialBar, ActionBar, ClockText, Coach, GameBar } from './Hud.jsx';
+import { BOARD_FRAME } from './PromotionPicker.jsx';
 import { MenuDialog, HelpDialog, ConfirmDialog, ResignDialog, PauseOverlay, GameOverDialog, SaveChip } from './Dialogs.jsx';
 import { createSound } from './sound.js';
 import { viewAt } from './review.js';
@@ -41,9 +42,13 @@ export const gameCenterManifest = {
   bestResult: null
 };
 
-const FRAME = 4;          // px, taxta ramkasi (styles.js dagi --frame bilan bir xil)
-const BAR = 10;           // px, material paneli (keng maketda taxta yonida)
-const SLOT_GAP = 10;
+const FRAME = BOARD_FRAME;  // px, taxta ramkasi (styles.js dagi --frame bilan bir xil)
+const BAR = 12;           // px, material paneli (keng maketda taxta yonida)
+const SLOT_GAP = 12;
+const WIDE_PAD_X = 20;    // keng maket: sahna chetlari, yuqori panel balandligi, ustun oralig'i (styles.js bilan mos)
+const WIDE_PAD_Y = 14;
+const BAR_H = 58;
+const WIDE_GAP = 22;
 const HISTORY_MAX = 20;
 
 /** Element o'lchamini kuzatadi (viewport ga emas, konteynerga qarab maket — CLAUDE.md qoida 7). */
@@ -339,9 +344,20 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const [slotRef, slot] = useBox();
   const wide = root.w >= 560 && root.w / Math.max(1, root.h) >= 1.2;
   const compact = !wide && root.h > 0 && root.h < 600;
-  const avail = Math.min(slot.w - (wide ? BAR + SLOT_GAP : 0), slot.h) - 2 * FRAME;
+  // Keng maket: taxta o'lchami butun sahnadan hisoblanadi (yuqori panel + yon panel ayirib), tik maket: taxta joyidan (slot) o'lchanadi.
+  const showBar = wide && root.h >= 520;
+  const sideW = Math.max(260, Math.min(420, Math.round(root.w * 0.3)));
+  let avail;
+  if (wide) {
+    const h = root.h - 2 * WIDE_PAD_Y - (showBar ? BAR_H + 10 : 0);
+    const w = root.w - 2 * WIDE_PAD_X - sideW - WIDE_GAP - (BAR + SLOT_GAP);
+    avail = Math.min(w, h) - 2 * FRAME;
+  } else {
+    avail = Math.min(slot.w, slot.h) - 2 * FRAME;
+  }
   const sq = Math.max(0, Math.floor(avail / 8));
   const boardPx = sq * 8 + 2 * FRAME;
+  const bodyW = boardPx + BAR + SLOT_GAP + WIDE_GAP + sideW;
 
   // Taxtani ko'rish (o'yin tugagach, natija oynasi yopilgan): tanlangan yarim yurishdagi pozitsiya
   const inReview = screen === 'game' && view.over && resultDismissed;
@@ -383,6 +399,17 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       thinking={aiTurn && aiColor === color}
     />
   );
+  // Murabbiy (robot) matni: holatga qarab. Kompyuter o'ylayotganda — "o'ylayapman", shoh xavfda — ogohlantirish.
+  let coach = { pose: 'idle', key: 'coachYou', tone: 'go' };
+  if (view.over) coach = inReview ? { pose: 'explain', key: 'coachReview', tone: 'info' } : { pose: 'success', key: 'coachDone', tone: 'info' };
+  else if (hinting) coach = { pose: 'think', key: 'coachHint', tone: 'info' };
+  else if (aiTurn) coach = { pose: 'think', key: 'coachThinking', tone: 'info' };
+  else if (view.inCheck) coach = { pose: 'point', key: 'coachCheck', tone: 'check' };
+  else if (!humanColor) coach = { pose: view.moves.length ? 'idle' : 'wave', text: t(lang, 'turnOf', { side: nameOf(view.turn) }), tone: 'go' };
+  else if (!view.moves.length) coach = { pose: 'wave', key: 'coachStart', tone: 'go' };
+  const coachText = coach.text || t(lang, coach.key);
+  const modeLabel = session ? (session.modeId === 'pvp' ? t(lang, 'modePvp') : `${t(lang, 'modePvc')} · ${t(lang, LEVEL_LABEL[session.modeId])}`) : '';
+
   const topColor = flipped ? 'w' : 'b';
   const bottomColor = flipped ? 'b' : 'w';
 
@@ -445,7 +472,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   return (
     <div
       ref={rootRef}
-      className={`chess-app ${wide ? 'ch-wide' : 'ch-tall'} ${compact ? 'ch-compact' : ''}`}
+      className={`chess-app ${wide ? 'ch-wide' : 'ch-tall'} ${compact ? 'ch-compact' : ''} ${uiTheme === 'dark' ? 'is-dark' : ''}`}
       style={rootStyle}
       onPointerDown={() => { if (soundRef.current) soundRef.current.unlock(); }}
       onKeyDown={() => { if (soundRef.current) soundRef.current.unlock(); }}
@@ -475,21 +502,36 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
         <div className="ch-stage">
           {wide ? (
             <>
-              <div className="ch-main">
-                <div className="ch-slot" ref={slotRef}>
-                  <MaterialBar lang={lang} share={share} diff={summary.diff} vertical flipped={flipped} />
-                  {board}
+              {showBar && (
+                <GameBar
+                  lang={lang}
+                  modeLabel={modeLabel}
+                  sound={soundOn}
+                  onSound={setSoundOn}
+                  dark={uiTheme === 'dark'}
+                  onTheme={setUiTheme}
+                  onExit={() => leave('exit')}
+                />
+              )}
+              <div className="ch-body" style={{ width: bodyW }}>
+                <div className="ch-main">
+                  <div className="ch-slot" ref={slotRef}>
+                    <MaterialBar lang={lang} share={share} diff={summary.diff} vertical flipped={flipped} />
+                    {board}
+                  </div>
                 </div>
+                <aside className="ch-side" style={{ width: sideW }}>
+                  {root.h >= 640 && <Coach pose={coach.pose} text={coachText} tone={coach.tone} />}
+                  {card(topColor)}
+                  <MoveList lang={lang} sans={sans} variant="list" current={shownPly} onSelect={inReview ? setReviewPly : undefined} />
+                  {card(bottomColor)}
+                  <ActionBar lang={lang} actions={actions} />
+                </aside>
               </div>
-              <aside className="ch-side">
-                {card(topColor)}
-                <MoveList lang={lang} sans={sans} variant="list" current={shownPly} onSelect={inReview ? setReviewPly : undefined} />
-                {card(bottomColor)}
-                <ActionBar lang={lang} actions={actions} />
-              </aside>
             </>
           ) : (
             <div className="ch-main">
+              {root.h >= 700 && <div className="ch-col"><Coach pose={coach.pose} text={coachText} tone={coach.tone} /></div>}
               <div className="ch-col">{card(topColor)}</div>
               <div className="ch-col"><MaterialBar lang={lang} share={share} diff={summary.diff} flipped={flipped} /></div>
               <div className="ch-slot" ref={slotRef}>{board}</div>

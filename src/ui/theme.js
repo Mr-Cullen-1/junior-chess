@@ -17,9 +17,13 @@ export const JUNIOR = {
 
 // 1) Ikkala UI mavzusida bir xil
 const COMMON = {
-  brand: JUNIOR.orange,               // asosiy tugma, faol aksent
+  brand: JUNIOR.orange,               // Junior brendi: bosh CTA ("O'yinni boshlash"), faol aksent, logotip
   brandHover: '#FB6A47',
   brandPressed: '#D9401D',
+  brandEdge: '#BE3515',               // 3D tugmaning pastki qirrasi (bosh CTA)
+  violet: JUNIOR.purple,              // oddiy asosiy tugma, tanlov, taxta halqasi
+  violetEdge: '#4A2BD0',              // 3D qirra
+  onViolet: '#FFFFFF',
   gold: '#FFCF27',                    // yulduz, kubok, "g'olib"
   legal: '#A3E635',                   // legal yurish nuqtasi, hint, tanlangan katak (taxta ustida)
   capture: '#F59E0B',                 // urish mumkin (halqa)
@@ -52,6 +56,13 @@ export const UI_THEMES = {
     track: 'rgba(30, 27, 57, 0.10)',
     stripe: 'rgba(30, 27, 57, 0.045)',
     knobOff: '#CFC6D3',
+    violetSoft: '#EEE9FF',            // tanlangan element / pufak foni
+    glow: 'rgba(255, 255, 255, 0.55)',   // taxta orqasidagi yorug' dog'
+    clockBg: JUNIOR.navy, clockFg: '#FFFFFF',
+    disabledBg: '#ECEBF5', disabledFg: '#7D7A99',
+    edge: '#DAD3F3',                  // oq karta / ikkilamchi tugma pastki qirrasi (3D)
+    edgeStrong: '#BFB5EA',
+    ring: 'rgba(108, 71, 255, 0.35)', // taxta atrofidagi nur
     overlay: 'rgba(30, 27, 57, 0.45)',
     shadow: 'rgba(60, 40, 90, 0.24)',
     cardShadow: 'rgba(60, 40, 90, 0.10)',
@@ -81,6 +92,13 @@ export const UI_THEMES = {
     track: 'rgba(255, 255, 255, 0.10)',
     stripe: 'rgba(255, 255, 255, 0.045)',
     knobOff: '#5A5590',
+    violetSoft: 'rgba(167, 148, 255, 0.20)',
+    glow: 'rgba(108, 71, 255, 0.18)',
+    clockBg: '#12102A', clockFg: '#F7EBDB',
+    disabledBg: '#2E2A55', disabledFg: '#8C88B3',
+    edge: '#161330',
+    edgeStrong: '#0E0C22',
+    ring: 'rgba(167, 148, 255, 0.40)',
     overlay: 'rgba(14, 12, 32, 0.66)',
     shadow: 'rgba(0, 0, 0, 0.5)',
     cardShadow: 'rgba(0, 0, 0, 0.25)',
@@ -99,6 +117,11 @@ export const DEFAULT_UI_THEME = 'light';
 
 // 3) Taxta mavzulari. Faqat taxtaga ta'sir qiladi (sahna foni UI mavzusidan).
 export const BOARD_THEMES = {
+  royal: {                            // standart: binafsha-lavanda taxta (Junior GameLab uslubi), ramka atrofida nur
+    id: 'royal', light: '#EEE9FF', dark: '#8A74F2', frame: '#3B2A9E', accent: '#A794FF',
+    white: '#F3ECD8', black: '#24211E', texture: false,
+    coordLight: '#5A3FD0', coordDark: '#F1EEFF', lastMove: 'rgba(255, 207, 39, 0.3)',
+  },
   wood: {
     id: 'wood', light: '#EED9B7', dark: '#7B4B2A', frame: '#3D2516', accent: '#D8B98A',
     white: '#F3ECD8', black: '#24211E', texture: true,
@@ -115,7 +138,7 @@ export const BOARD_THEMES = {
     coordLight: '#9FB3D1', coordDark: '#6F85A8',
   },
 };
-export const DEFAULT_BOARD_THEME = 'wood';
+export const DEFAULT_BOARD_THEME = 'royal';
 
 const kebab = (s) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
@@ -128,6 +151,7 @@ export function themeVars(boardThemeId = DEFAULT_BOARD_THEME, uiThemeId = DEFAUL
   for (const [k, v] of Object.entries(ui)) if (k !== 'id') vars[`--${kebab(k)}`] = v;
   vars['--sq-light'] = t.light;
   vars['--sq-dark'] = t.dark;
+  vars['--last-move'] = t.lastMove || COMMON.lastMove;   // oxirgi yurish ajratmasi: taxta rangiga qarab
   vars['--board-frame'] = t.frame;
   vars['--board-accent'] = t.accent;
   vars['--piece-white'] = t.white;

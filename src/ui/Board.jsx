@@ -7,7 +7,7 @@ import { groupTargets, hintArrow, isCapture, moveFocus, screenPos, squareFromPoi
 import PromotionPicker from './PromotionPicker.jsx';
 
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
-const SLIDE_MS = 170;           // dona yurish animatsiyasi (150–200 ms)
+const SLIDE_MS = 170;           // sirpanish (pastga qo'nish effekti +90 ms)           // dona yurish animatsiyasi (150–200 ms)
 
 /** `to` katagidagi donani `from` katagidan siljib kelayotgandek ko'rsatadi (WAAPI; yo'q bo'lsa — hech narsa). */
 function slide(grid, from, to, flipped, sq) {
@@ -17,9 +17,15 @@ function slide(grid, from, to, flipped, sq) {
   const b = screenPos(to, flipped);
   el.style.zIndex = '5';
   const done = () => { el.style.zIndex = ''; };
+  // Sirpanib keladi, joyiga tushganda ozgina "sakraydi" (squash): bitta WAAPI animatsiya
   const anim = el.animate(
-    [{ transform: `translate(${(a.col - b.col) * sq}px, ${(a.row - b.row) * sq}px)` }, { transform: 'translate(0, 0)' }],
-    { duration: SLIDE_MS, easing: 'cubic-bezier(.2, .8, .2, 1)' },
+    [
+      { transform: `translate(${(a.col - b.col) * sq}px, ${(a.row - b.row) * sq}px) scale(1.08)`, offset: 0 },
+      { transform: 'translate(0, 0) scale(1.08)', offset: 0.72, easing: 'ease-out' },
+      { transform: 'translate(0, 0) scale(.94)', offset: 0.86, easing: 'ease-out' },
+      { transform: 'translate(0, 0) scale(1)', offset: 1 },
+    ],
+    { duration: SLIDE_MS + 90, easing: 'cubic-bezier(.2, .8, .2, 1)' },
   );
   anim.onfinish = done;
   anim.oncancel = done;
@@ -189,7 +195,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
   return (
     <div className={`ch-board theme-${theme.id}`} style={frameStyle}>
       <div
-        className="ch-grid"
+        className={`ch-grid ${dragging ? 'is-dragging' : ''}`}
         ref={gridRef}
         role="grid"
         aria-label={t(lang, 'board')}
@@ -207,6 +213,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
           const targetList = targets.get(s);
           const cls = ['ch-sq', light ? 'is-light' : 'is-dark'];
           if (last && (s === last.from || s === last.to)) cls.push('is-last');
+          if (last && last.captured && s === last.to) cls.push('is-cap');
           if (selected === s) cls.push('is-selected');
           if (targetList) cls.push(isCapture(targetList[0]) ? 'is-capture' : 'is-target');
           if (view.checkSq === s) cls.push('is-check');

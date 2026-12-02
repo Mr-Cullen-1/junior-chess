@@ -601,7 +601,8 @@ await test("lang prop o'zgarsa partiya qayta boshlanmaydi va urinish qayta boshl
 await test('menyu: mavzu almashadi, Esc yopadi, fokus qaytadi', async () => {
   await act(page, 'menu');
   await page.waitForSelector('.ch-dialog');
-  await page.click('.ch-theme:nth-child(2)');
+  assert.equal(await count(page, '.theme-royal'), 1);                 // standart taxta — binafsha (royal)
+  await page.click('.ch-theme:nth-child(3)');
   assert.equal(await count(page, '.theme-marble'), 1);
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.ch-dialog'));
@@ -609,7 +610,7 @@ await test('menyu: mavzu almashadi, Esc yopadi, fokus qaytadi', async () => {
   await act(page, 'menu');
   await page.click('.ch-theme:nth-child(1)');
   await page.keyboard.press('Escape');
-  assert.equal(await count(page, '.theme-wood'), 1);
+  assert.equal(await count(page, '.theme-royal'), 1);
 });
 await page.close();
 
