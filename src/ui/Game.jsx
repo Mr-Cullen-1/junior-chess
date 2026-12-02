@@ -18,7 +18,8 @@ import { runSearch } from './aiRunner.js';
 import { createSearch } from '../ai/search.js';
 import { thinkDelay } from '../ai/levels.js';
 import { colorName, normLang, t } from './i18n.js';
-import { DEFAULT_BOARD_THEME, themeVars } from './theme.js';
+import { DEFAULT_BOARD_THEME, DEFAULT_UI_THEME, themeVars } from './theme.js';
+import { PIECE_IMG } from './assets/pieces.js';
 import { CSS } from './styles.js';
 
 export const gameCenterManifest = {
@@ -80,6 +81,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const [session, setSession] = useState(null);            // o'ynalayotgan partiya sozlamalari (setup dan nusxa)
   const [flipped, setFlipped] = useState(false);
   const [themeId, setThemeId] = useState(DEFAULT_BOARD_THEME);
+  const [uiTheme, setUiTheme] = useState(DEFAULT_UI_THEME);   // och (standart) / qorong'i; sessiya ichida
   const [dialog, setDialog] = useState(null);              // null | menu | resign | draw | leave-exit | leave-menu
   const [resultDismissed, setResultDismissed] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -424,7 +426,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   );
 
   const liveText = view.over ? '' : `${t(lang, 'turnOf', { side: colorName(lang, view.turn) })}${view.inCheck ? `. ${t(lang, 'check')}` : ''}`;
-  const rootStyle = { ...themeVars(themeId), '--col': `${boardPx}px`, '--board-px': `${boardPx}px` };
+  const rootStyle = { ...themeVars(themeId, uiTheme), '--col': `${boardPx}px`, '--board-px': `${boardPx}px` };
 
   const histText = (h) => {
     const base = h.outcome === 'aborted' ? t(lang, 'aborted') : h.outcome === 'success' ? t(lang, 'youWin') : h.outcome === 'failure' ? t(lang, 'compWins') : h.result === '1-0' ? t(lang, 'whiteWins') : h.result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw');
@@ -449,6 +451,11 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       onKeyDown={() => { if (soundRef.current) soundRef.current.unlock(); }}
     >
       <style>{CSS}</style>
+      <div className={`ch-bg ${screen === 'game' ? 'is-game' : ''}`} aria-hidden="true">
+        <img className="ch-bg-piece p1" src={PIECE_IMG.wn} alt="" draggable={false} />
+        <img className="ch-bg-piece p2" src={PIECE_IMG.bq} alt="" draggable={false} />
+        <img className="ch-bg-piece p3" src={PIECE_IMG.wr} alt="" draggable={false} />
+      </div>
 
       {screen === 'setup' ? (
         <SetupScreen
@@ -461,6 +468,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onRetry={retry}
           onHelp={() => setDialog('help')}
           onSettings={() => setDialog('settings')}
+          wide={wide}
+          short={root.h > 0 && root.h < 600}
         />
       ) : (
         <div className="ch-stage">
@@ -496,7 +505,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
 
       {screen === 'setup' && dialog === 'help' && <HelpDialog lang={lang} onClose={() => setDialog(null)} />}
       {screen === 'setup' && dialog === 'settings' && (
-        <MenuDialog lang={lang} inGame={false} themeId={themeId} onTheme={setThemeId} sound={soundOn} onSound={setSoundOn} onClose={() => setDialog(null)} />
+        <MenuDialog lang={lang} inGame={false} themeId={themeId} onTheme={setThemeId} uiTheme={uiTheme} onUiTheme={setUiTheme} sound={soundOn} onSound={setSoundOn} onClose={() => setDialog(null)} />
       )}
       {startSave && startSave.startError && (
         <div className="ch-toast"><SaveChip lang={lang} save={startSave} onRetry={() => retry(liveAttempt.id)} /></div>
@@ -506,6 +515,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           lang={lang}
           themeId={themeId}
           onTheme={setThemeId}
+          uiTheme={uiTheme}
+          onUiTheme={setUiTheme}
           sound={soundOn}
           onSound={setSoundOn}
           onMainMenu={() => { setDialog(null); leave('menu'); }}

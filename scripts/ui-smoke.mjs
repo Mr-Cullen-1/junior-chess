@@ -1112,6 +1112,67 @@ await test("boshlash xatosi o'yin davomida ko'rinadi (natija hali yuborilmagan b
   await p.close();
 });
 
+// ================= KIRISH EKRANI DIZAYNI VA MAVZU =================
+await test("kirish ekrani (desktop 1280x720, 1920x1080, 1024x600): ikkala rejimda skrollsiz, ikkita katta rejim kartasi, keng maket", async () => {
+  for (const [w, h] of [[1280, 720], [1920, 1080], [1024, 600]]) {
+    const p = await openSetup(w, h);
+    for (const mode of ['pvp', 'pvc']) {
+      await p.click(`[data-mode="${mode}"]`);
+      await settle(p);
+      const m = await p.evaluate(() => {
+        const e = document.querySelector('.ch-setup');
+        const cards = [...document.querySelectorAll('.ch-seg-btn')].map((c) => { const r = c.getBoundingClientRect(); return [r.width, r.height]; });
+        const panel = document.querySelector('.ch-panel').getBoundingClientRect();
+        const start = document.querySelector('.ch-start').getBoundingClientRect();
+        return { scroll: e.scrollHeight - e.clientHeight, cards, wide: e.classList.contains('is-wide'), panelBottom: panel.bottom, startInPanel: start.left >= panel.left && start.right <= panel.right && start.top >= panel.top && start.bottom <= panel.bottom };
+      });
+      assert.equal(m.scroll, 0, `${w}x${h} ${mode}: skroll bor (${m.scroll}px)`);
+      assert.ok(m.wide && m.startInPanel, `${w}x${h}: keng maket / boshlash tugmasi panelda emas`);
+      assert.ok(m.cards.length === 2 && m.cards.every(([cw, ch]) => cw > w * 0.3 && ch >= 100), `kartalar kichik: ${JSON.stringify(m.cards)}`);
+      assert.ok(m.panelBottom <= h, 'panel ekrandan chiqib ketgan');
+    }
+    await p.close();
+  }
+});
+
+await test("kirish ekrani: karta bosilsa rejim almashadi (aria-checked), panel mazmuni o'zgaradi; mobilda ixcham, boshlash tugmasi doim ko'rinadi", async () => {
+  const p = await openSetup(360, 640);
+  assert.equal(await p.$eval('[data-mode="pvp"]', (e) => e.getAttribute('aria-checked')), 'true');
+  assert.equal(await count(p, '.ch-input'), 2);
+  await p.click('[data-mode="pvc"]');
+  assert.equal(await p.$eval('[data-mode="pvc"]', (e) => e.getAttribute('aria-checked')), 'true');
+  assert.equal(await p.$eval('[data-mode="pvp"]', (e) => e.getAttribute('aria-checked')), 'false');
+  assert.equal(await count(p, '[data-level]'), 3);
+  assert.equal(await count(p, '.ch-input'), 0);
+  const vis = await p.evaluate(() => { const r = document.querySelector('.ch-start').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+  assert.ok(vis, 'boshlash tugmasi ko\'rinish maydonida bo\'lishi kerak (yopishib turadi)');
+  assert.equal(await count(p, '.ch-setup:not(.is-wide)'), 1);
+  await p.click('[data-setup="exit"]');
+  assert.equal(await p.evaluate(() => window.__exits), 1);
+  await p.close();
+});
+
+await test("mavzu: standart — och pastel (fon yorug'); Sozlamalardan qorong'iga o'tadi va o'yin ekrani ham o'zgaradi; fon qatlami bor", async () => {
+  const p = await openSetup(1280, 720);
+  const bgLum = () => p.evaluate(() => {
+    const c = getComputedStyle(document.querySelector('.chess-app')).getPropertyValue('--stage-bg').trim();
+    const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    return (v[0] + v[1] + v[2]) / 3;
+  });
+  assert.ok((await bgLum()) > 200, 'standart fon och bo\'lishi kerak');
+  assert.equal(await count(p, '.ch-bg'), 1);
+  assert.equal(await count(p, '.ch-bg-piece'), 3);
+  await p.click('[data-setup="settings"]');
+  assert.equal(await p.$eval('[data-uitheme="light"]', (e) => e.getAttribute('aria-checked')), 'true');
+  await p.click('[data-uitheme="dark"]');
+  assert.ok((await bgLum()) < 60, 'qorong\'i mavzuda fon to\'q');
+  await p.keyboard.press('Escape');
+  await startGame(p, { time: 'none' });
+  assert.ok((await bgLum()) < 60, 'o\'yin ekrani ham qorong\'i mavzuda');
+  assert.equal(await p.$eval('.ch-bg', (e) => e.classList.contains('is-game')), true);
+  await p.close();
+});
+
 await test("unmount: AI qidiruvi, soat, taymerlar va audio tozalanadi; natija yuborilmaydi (cleanup da onAttemptEnd yo'q)", async () => {
   const p = await openPvc(360, 640, { level: 'hard', color: 'b', time: 'blitz3' });
   await sleep(300);                                    // kompyuter o'ylayapti, soat yurmoqda

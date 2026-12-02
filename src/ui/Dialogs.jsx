@@ -60,7 +60,7 @@ export function SaveChip({ lang, save, onRetry }) {
 }
 
 /** Menyu: taxta mavzusi (sessiya ichida; saqlanmaydi), yangi o'yin (bosh menyuga), chiqish. */
-export function MenuDialog({ lang, themeId, onTheme, sound, onSound, inGame = true, onMainMenu, onExit, onClose }) {
+export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, sound, onSound, inGame = true, onMainMenu, onExit, onClose }) {
   const ref = useModal(onClose);
   const names = { wood: 'themeWood', marble: 'themeMarble', cyber: 'themeCyber' };
   return (
@@ -71,6 +71,14 @@ export function MenuDialog({ lang, themeId, onTheme, sound, onSound, inGame = tr
           <span className="ch-switch-text"><strong><Icon name={sound ? 'sound-on' : 'sound-off'} size={18} /> {t(lang, 'soundLabel')}</strong></span>
           <span className="ch-knob" aria-hidden="true" />
         </button>
+        <div className="ch-label">{t(lang, 'uiTheme')}</div>
+        <div className="ch-ui-themes" role="radiogroup" aria-label={t(lang, 'uiTheme')}>
+          {['light', 'dark'].map((id) => (
+            <button key={id} type="button" role="radio" aria-checked={uiTheme === id} data-uitheme={id} className={`ch-time ${uiTheme === id ? 'is-on' : ''}`} onClick={() => onUiTheme(id)}>
+              <strong>{t(lang, id === 'light' ? 'uiLight' : 'uiDark')}</strong>
+            </button>
+          ))}
+        </div>
         <div className="ch-label">{t(lang, 'boardTheme')}</div>
         <div className="ch-themes">
           {Object.values(BOARD_THEMES).map((th) => (

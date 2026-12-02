@@ -53,8 +53,8 @@ Muharrir (editor) uchun. Fayl: `Chess-GameLab.jsx` (UTF-8, ~352 KB, bitta fayl, 
 ## Tekshiruvlar natijasi (2026-12-02, mahalliy)
 | Tekshiruv | Natija |
 |---|---|
-| `npm test` (engine perft, qoidalar, SAN, AI, soat, urinish modeli, i18n, ovoz) | 173/173 |
-| `npm run test:ui` (haqiqiy Chrome: 9 xil o'lchamda maket, click/drag/touch/klaviatura, soat, vkladka yashirinishi, urinish callbacklari, saqlash holati, AI, Undo/Hint, ovoz, mascot, ko'rib chiqish) | 66/66 |
+| `npm test` (engine perft, qoidalar, SAN, AI, soat, urinish modeli, i18n, ovoz) | 181/181 |
+| `npm run test:ui` (haqiqiy Chrome: 9 xil o'lchamda maket, click/drag/touch/klaviatura, soat, vkladka yashirinishi, urinish callbacklari, saqlash holati, AI, Undo/Hint, ovoz, mascot, ko'rib chiqish) | 69/69 |
 | `npm run test:dist` (topshiriladigan fayl, classic va automatic JSX runtime bilan) | 2/2 |
 | `npm run check` (marker, faqat `react` import, literal manifest, tashqi URL yo'q, hajm) | OK, 352 KB |
 | AI: Normal vs Easy (4 seed × 10 o'yin + 1 × 10) | 50/50 g'alaba |

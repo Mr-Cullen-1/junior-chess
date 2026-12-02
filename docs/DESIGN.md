@@ -2,6 +2,8 @@
 
 Manba: `chess_game_assets_pack/` (referenslar, palitralar, 2D/3D assetlar, HUD/VFX). Bu hujjat o'sha paketni ko'rib chiqish natijasi va v1 uchun dizayn qarorlari. Texnik qoidalar (LMS kontrakti, Worker yo'qligi, CSS ildizi) — `CLAUDE.md` va `docs/GameLab-AUTHOR-GUIDE.md` da; ziddiyat bo'lsa ular ustun.
 
+> **Qaror o'zgardi (foydalanuvchi talabi):** standart ko'rinish endi **och pastel** (Junior kabi issiq krem + och havorang, oq kartalar), lekin "o'yin atmosferasi" saqlanadi: fonda katta shaxmat donalari siluetlari, xira shaxmat naqshi va rangli nur dog'lari. Qorong'i mavzu (avvalgi §1 yo'nalishi) Sozlamalarda tanlov sifatida qoldi. Kirish ekrani ref_02 ga mos qayta qurildi: ikkita katta rejim kartasi (Ikki o'yinchi / Kompyuterga qarshi) + "o'yin sozlamalari" paneli + "O'yinni boshlash"; desktopda skrollsiz va butun ekranni egallaydi. Tokenlar: `UI_THEMES` (theme.js), kontrast `tests/theme.test.js` da tekshiriladi.
+
 **Holat:** Junior identiteti (logo, mascot, ikonlar) qabul qilindi; brend ranglari ulardan olinib `src/ui/theme.js` ga yozildi (3-bo'lim). "Chess Origins" paketining oltin aksenti Junior to'q sarig'iga almashtirilgan. Ochiq qarorlar — 12-bo'lim.
 
 ---
