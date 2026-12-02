@@ -141,8 +141,10 @@ Iterative deepening, quiescence, MVV-LVA, transposition table, vaqt limiti (1–
 
 ### 7. Hint, rang tanlash, Undo (1 kun)
 Oq / Qora / Tasodifiy. Undo = 2 yarim yurish. Hint = strelka (`createSearch` orqali).
-- [ ] AI o'ylayotganda Undo/Hint bloklanadi
-- (Rang tanlash — Oq / Qora / Tasodifiy — 5-bosqichda allaqachon qo'shilgan; qolgani: Undo = 2 yarim yurish, Hint.)
+- [x] AI o'ylayotganda Undo/Hint bloklanadi — tugmalar o'chiq (`disabled`), `test:ui` da tekshirilgan; maslahat hisoblanayotganda taxta ham qotadi (qidiruv pozitsiyani o'zgartirmasin)
+- [x] Rang tanlash (Oq / Qora / Tasodifiy) — 5-bosqichda qo'shilgan
+- [x] Undo = 2 yarim yurish (kompyuterniki + o'zimiznikini), soat qaytariladi; qora o'ynaganda kompyuterning ochilish yurishi qaytarilmaydi
+- [x] Hint = strelka (`createSearch` Hard, 0.8 s), legal yurish, 3 s dan keyin yoki yurishda o'chadi; pauza/chiqishda bekor qilinadi. Undo/Hint hamma darajada ishlaydi (faqat PvPC; PvP da Undo 1 yarim yurish, Hint yo'q)
 
 ### 8. Polish va saqlash holati (2 kun)
 Web Audio tovushlari (foydalanuvchi harakatidan keyin yoqiladi, o'chirib qo'yish mumkin, ovoz ishlamasa o'yin to'xtamaydi), animatsiya 150–200 ms, Game Over modali (Qayta o'ynash / Taxtani ko'rish / Bosh menyu), **saveState ko'rsatish** (`queued`/`saving`/`error`, `onRetrySave`, eski tasdiqlanmagan natijalar ro'yxati), `lang` ga ergashish, instruksiya.

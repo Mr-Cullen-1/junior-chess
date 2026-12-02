@@ -672,9 +672,9 @@ await test("PvPC Easy (oq): modeId easy; kompyuter o'ylayotganda 'O'ylamoqda' ch
   await p.close();
 });
 
-await test("PvPC: harakatlar paneli (Burish, Taslim, Menyu) — Durang/Orqaga yo'q; taslim -> failure, data.playerColor, reason resign", async () => {
+await test("PvPC: harakatlar paneli (Orqaga, Maslahat, Burish, Taslim, Menyu) — Durang yo'q; taslim -> failure, data.playerColor, reason resign", async () => {
   const p = await openPvc(360, 640, { level: 'easy', color: 'w' });
-  assert.deepEqual(await p.$$eval('[data-act]', (b) => b.map((x) => x.dataset.act)), ['flip', 'resign', 'menu']);
+  assert.deepEqual(await p.$$eval('[data-act]', (b) => b.map((x) => x.dataset.act)), ['undo', 'hint', 'flip', 'resign', 'menu']);
   await act(p, 'resign');
   await p.waitForSelector('.ch-dialog');
   assert.ok((await text(p, '.ch-dialog-title')).includes('Resign?'));
@@ -807,6 +807,120 @@ await test("PvPC Hard: modeId hard; kitobdan birinchi yurish; keyin har javob <=
   const gap = await p.evaluate(() => window.__gap);
   assert.ok(gap < 150, `eng uzun kadr oralig'i ${gap.toFixed(0)} ms`);
   await p.close();
+});
+
+// ================= UNDO VA MASLAHAT (PvPC) =================
+const disabled = (page, id) => page.$eval(`[data-act="${id}"]`, (b) => b.disabled);
+
+await test("PvPC Orqaga: 2 yarim yurishni qaytaradi (kompyuterniki va o'zimiznikini), tugma yurishdan oldin o'chiq, qaytgach kompyuter qayta yurmaydi", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'w' });
+  assert.equal(await disabled(p, 'undo'), true);
+  await click(p, 'e2'); await click(p, 'e4');
+  await waitMoves(p, 2);
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  assert.equal(await disabled(p, 'undo'), false);
+  await act(p, 'undo');
+  assert.deepEqual(await sans(p), []);
+  assert.equal(await count(p, '.ch-piece'), 32);
+  assert.equal(await disabled(p, 'undo'), true);
+  await sleep(1500);                                   // kompyuter qayta yurmasligi kerak
+  assert.deepEqual(await sans(p), []);
+  assert.equal(await p.$eval('[aria-label="You"]', (e) => e.classList.contains('is-active')), true);
+  await click(p, 'd2'); await click(p, 'd4');          // qayta o'ynash mumkin
+  await waitMoves(p, 2);
+  assert.equal((await log(p, 'start')).length, 1);
+  assert.equal((await log(p, 'end')).length, 0);
+  await p.close();
+});
+
+await test("PvPC Orqaga/Maslahat: kompyuter o'ylayotganda bloklangan (tugma o'chiq)", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'w' });
+  await click(p, 'e2'); await click(p, 'e4');
+  await p.waitForSelector('.ch-card.is-ai .ch-chip.think', { timeout: 2000 });
+  assert.equal(await disabled(p, 'undo'), true);
+  assert.equal(await disabled(p, 'hint'), true);
+  await p.evaluate(() => document.querySelector('[data-act="hint"]').click());   // disabled bo'lsa ham bosishga urinish
+  await sleep(100);
+  assert.equal(await count(p, '.ch-hint'), 0);
+  await waitMoves(p, 2);
+  await p.close();
+});
+
+await test("PvPC qora: kompyuterning ochilish yurishini qaytarib bo'lmaydi; 3 yarim yurishdan keyin Orqaga 1 yarim yurishga qaytaradi", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'b' });
+  await waitMoves(p, 1);
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  assert.equal(await disabled(p, 'undo'), true, 'ochilish yurishini qaytarib bo\'lmaydi');
+  await click(p, 'a7'); await click(p, 'a6');
+  await waitMoves(p, 3);
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  assert.equal(await disabled(p, 'undo'), false);
+  await act(p, 'undo');
+  assert.equal((await sans(p)).length, 1);
+  assert.equal(await disabled(p, 'undo'), true);
+  await p.close();
+});
+
+await test("PvPC Orqaga soatni qaytaradi (3+2: sarflangan vaqt va inkrement qaytariladi)", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'w', time: 'blitz3' });
+  await skew(p, 10000);
+  await click(p, 'e2'); await click(p, 'e4');
+  await waitMoves(p, 2);
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  await act(p, 'undo');
+  await sleep(200);
+  const white = (await clocks(p))[1];                  // pastda — oq (odam)
+  assert.ok(['3:00', '2:59', '2:58'].includes(white), `oq soati ${white}`);
+  await p.close();
+});
+
+await test("Maslahat: strelka (legal yurish) chiqadi, hisoblash vaqtida taxta va tugmalar qotadi, 3 s dan keyin yoki yurishda o'chadi", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'w' });
+  await click(p, 'a2'); await click(p, 'a3');          // kitobdan tashqari: qidiruv haqiqatan ishlaydi
+  await waitMoves(p, 2);
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  await act(p, 'hint');
+  assert.equal(await disabled(p, 'hint'), true, 'hisoblash vaqtida o\'chiq');
+  assert.equal(await disabled(p, 'undo'), true);
+  assert.equal(await count(p, '.is-own'), 0, 'hisoblash vaqtida taxta qotadi');
+  await p.waitForSelector('.ch-hint', { timeout: 4000 });
+  const h = await p.$eval('.ch-hint', (e) => ({ from: e.dataset.from, to: e.dataset.to, label: e.getAttribute('aria-label') }));
+  assert.equal(await count(p, '.ch-sq.is-hint'), 2);
+  assert.ok(h.label.includes(h.from) && h.label.includes(h.to));
+  assert.equal(await p.$eval(`[data-sq="${h.from}"]`, (e) => e.classList.contains('is-own')), true, 'strelka o\'z donamizdan boshlanishi kerak');
+  assert.equal(await disabled(p, 'hint'), false);
+  assert.equal(await count(p, '.is-own') > 0, true);
+  await click(p, h.from); await click(p, h.to);        // tavsiya qilingan yurish legal bo'lishi kerak
+  await p.waitForFunction(() => !document.querySelector('.ch-hint'));
+  await waitMoves(p, 4, 8000);
+  assert.equal((await sans(p)).length >= 4, true);
+  await p.close();
+  const q = await openPvc(360, 640, { level: 'easy', color: 'w' });
+  await act(q, 'hint');
+  await q.waitForSelector('.ch-hint', { timeout: 4000 });
+  await sleep(3400);                                   // o'z-o'zidan o'chadi
+  assert.equal(await count(q, '.ch-hint'), 0);
+  await q.close();
+});
+
+await test("Maslahat: pauzada va chiqishda bekor qilinadi (xato/yurish yo'q); PvP da Maslahat tugmasi yo'q", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'w' });
+  await click(p, 'a2'); await click(p, 'a3');
+  await waitMoves(p, 2);
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  await act(p, 'hint');
+  await setHidden(p, true);
+  await p.waitForSelector('.ch-dialog');
+  await sleep(1200);
+  assert.equal(await count(p, '.ch-hint'), 0, 'pauzada strelka chiqmasligi kerak');
+  await setHidden(p, false);
+  await p.click('.ch-dialog .ch-btn');
+  await sleep(200);
+  assert.equal(await disabled(p, 'hint'), false, 'pauzadan keyin Maslahat qayta ishlashi kerak');
+  await p.close();
+  const q = await open(360, 640);
+  assert.deepEqual(await q.$$eval('[data-act]', (b) => b.map((x) => x.dataset.act)), ['undo', 'flip', 'draw', 'resign', 'menu']);
+  await q.close();
 });
 
 await test("konsolda xato yo'q", async () => { assert.deepEqual(errors, []); });

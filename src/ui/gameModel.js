@@ -101,3 +101,25 @@ export function moveFocus(sq, key, flipped) {
   row = Math.max(0, Math.min(7, row));
   return squareAt(col, row, flipped);
 }
+
+/**
+ * Maslahat strelkasi (taxta birliklarida 0..8, SVG viewBox "0 0 8 8"): chiziq `from` markazidan `to` markaziga,
+ * uchi qo'shni qirrali uchburchak. Chiziq uchburchak asosida tugaydi (uchi ustma-ust tushmasin).
+ */
+export function hintArrow(from, to, flipped) {
+  const a = screenPos(from, flipped);
+  const b = screenPos(to, flipped);
+  const x1 = a.col + 0.5; const y1 = a.row + 0.5;
+  const x2 = b.col + 0.5; const y2 = b.row + 0.5;
+  const dx = x2 - x1; const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len; const uy = dy / len;
+  const headLen = 0.4;
+  const half = 0.24;
+  const bx = x2 - ux * headLen; const by = y2 - uy * headLen;
+  const px = -uy; const py = ux;
+  return {
+    x1, y1, x2: bx, y2: by,
+    head: [[x2, y2], [bx + px * half, by + py * half], [bx - px * half, by - py * half]],
+  };
+}

@@ -101,7 +101,7 @@ export function ActionBar({ lang, actions }) {
           aria-pressed={a.pressed}
           onClick={a.onClick}
         >
-          <Icon name={a.icon} size={22} />
+          {a.busy ? <span className="ch-spin ch-spin-lg" aria-hidden="true" /> : <Icon name={a.icon} size={22} />}
           <span>{t(lang, a.label)}</span>
         </button>
       ))}

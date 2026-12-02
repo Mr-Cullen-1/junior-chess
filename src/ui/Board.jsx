@@ -3,7 +3,7 @@ import { PIECE_IMG } from './assets/pieces.js';
 import { TEXTURES } from './assets/textures.js';
 import { BOARD_THEMES, DEFAULT_BOARD_THEME } from './theme.js';
 import { colorName, pieceName, t } from './i18n.js';
-import { groupTargets, isCapture, moveFocus, squareFromPoint, squaresInOrder } from './gameModel.js';
+import { groupTargets, hintArrow, isCapture, moveFocus, squareFromPoint, squaresInOrder } from './gameModel.js';
 import PromotionPicker from './PromotionPicker.jsx';
 
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -14,7 +14,7 @@ const DRAG_THRESHOLD = 6; // px: bundan kam siljish — oddiy bosish (click)
  * Klaviatura: strelkalar — katakni almashtirish, Enter/Space — tanlash/yurish, Esc — bekor qilish.
  * Qoidalarni bilmaydi: legal yurishlarni `movesFrom(sq)` dan oladi, yurishni `onMove(from, to, promotion)` ga beradi.
  */
-function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMove }) {
+function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMove, hint }) {
   const [selected, setSelected] = useState(null);
   const [focusSq, setFocusSq] = useState('e2');
   const [dragging, setDragging] = useState(false);
@@ -135,6 +135,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
     onMove(p.from, p.to, piece);
   };
 
+  const hintShape = useMemo(() => (hint ? hintArrow(hint.from, hint.to, flipped) : null), [hint, flipped]);
   const dragFrom = dragging && dragRef.current ? dragRef.current.from : null;
   const dragPiece = dragFrom ? view.board[dragFrom] : null;
   const last = view.last;
@@ -170,6 +171,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
           if (targetList) cls.push(isCapture(targetList[0]) ? 'is-capture' : 'is-target');
           if (view.checkSq === s) cls.push('is-check');
           if (dragFrom === s) cls.push('is-drag-src');
+          if (hint && (s === hint.from || s === hint.to)) cls.push('is-hint');
           if (interactive && !promo && isOwn(s)) cls.push('is-own');
 
           let label = piece
@@ -199,6 +201,12 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
         })}
           </div>
         ))}
+        {hintShape && (
+          <svg className="ch-hint" viewBox="0 0 8 8" role="img" aria-label={t(lang, 'hintLabel', { from: hint.from, to: hint.to })} data-from={hint.from} data-to={hint.to}>
+            <line x1={hintShape.x1} y1={hintShape.y1} x2={hintShape.x2} y2={hintShape.y2} />
+            <polygon points={hintShape.head.map((p) => p.join(',')).join(' ')} />
+          </svg>
+        )}
         {dragPiece && (
           <img ref={ghostRef} className={`ch-ghost piece-${dragPiece.type}`} src={PIECE_IMG[dragPiece.color + dragPiece.type]} alt="" draggable={false} />
         )}

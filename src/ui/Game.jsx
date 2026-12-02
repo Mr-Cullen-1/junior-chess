@@ -83,6 +83,9 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const [paused, setPaused] = useState(false);
   const [history, setHistory] = useState([]);              // { attemptId, outcome, result, moves } — saqlash holatini kuzatish uchun
   const [final, setFinal] = useState(null);                // { attemptId, seconds }
+  const [hint, setHint] = useState(null);                  // { from, to } — maslahat strelkasi
+  const [hinting, setHinting] = useState(false);            // maslahat hisoblanmoqda (taxta qotadi)
+  const hintJob = useRef(null);
 
   // Callback va saveState havolalari ref orqali o'qiladi: ular yangilansa partiya qayta boshlanmaydi (qoida 10)
   const cb = useRef({});
@@ -213,9 +216,14 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
     if (before) clockRef.current = switchClock(before, now, mv.color);
   }, [play, position, endGame]);
 
-  const undo = useCallback(() => {
-    if (live.current.paused || !undoMove()) return;
-    const prev = clockHist.current.pop();
+  /** Oxirgi `n` yarim yurishni qaytaradi (PvP: 1, kompyuterga qarshi: 2 — kompyuterning va o'zimizning yurishimiz). */
+  const undoPlies = useCallback((n) => {
+    if (live.current.paused) return;
+    let prev;
+    for (let i = 0; i < n; i++) {
+      if (!undoMove()) break;
+      prev = clockHist.current.pop();
+    }
     // O'yinchi o'ylagan vaqt ham, inkrement ham qaytariladi (taxminan "yurish bo'lmagandek")
     if (prev) clockRef.current = { ...prev, since: performance.now() };
   }, [undoMove]);
@@ -239,6 +247,37 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
     });
     return () => job.cancel();
   }, [aiTurn, aiLevel, view.version, position, onMove]);
+
+  // ---------- maslahat (Hint) ----------
+  const humanTurn = screen === 'game' && !!humanColor && !view.over && !paused && view.turn === humanColor;
+  const canHint = humanTurn && !hinting;
+  const minLeft = humanColor === 'b' ? 3 : 2;          // 2 yarim yurish qaytarilgach qora uchun kompyuterning ochilish yurishi qoladi
+  const canUndo = humanTurn && !hinting && view.moves.length >= minLeft;
+
+  const requestHint = useCallback(() => {
+    if (!canHint) return;
+    if (hintJob.current) hintJob.current.cancel();
+    setHint(null);
+    setHinting(true);
+    // Eng kuchli daraja, qisqa vaqt. Qidiruv bo'laklab yuradi; shu vaqtda taxta qotgan (pos o'zgarmasligi uchun).
+    hintJob.current = runSearch(createSearch(position(), 'hard', { timeMs: 800 }), {
+      onMove: (mv) => { hintJob.current = null; setHinting(false); setHint(mv ? { from: mv.from, to: mv.to } : null); },
+      onError: () => { hintJob.current = null; setHinting(false); },
+    });
+  }, [canHint, position]);
+
+  // Yurish / Undo / pauza / ekran almashganda maslahat bekor qilinadi; unmount da ham
+  useEffect(() => () => {
+    if (hintJob.current) { hintJob.current.cancel(); hintJob.current = null; }
+    setHinting(false);
+    setHint(null);
+  }, [view.version, paused, screen]);
+  // Strelka 3 soniyadan keyin o'chadi
+  useEffect(() => {
+    if (!hint) return undefined;
+    const id = setTimeout(() => setHint(null), 3000);
+    return () => clearTimeout(id);
+  }, [hint]);
 
   const goSetup = useCallback(() => { setDialog(null); setScreen('setup'); }, []);
 
@@ -313,13 +352,15 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
     ]
     : humanColor
-      ? [   // kompyuterga qarshi: Undo/Hint 7-bosqichda; Durang taklifi yo'q (kompyuter rozi bo'lmaydi)
+      ? [   // kompyuterga qarshi: Orqaga (2 yarim yurish) va Maslahat; Durang taklifi yo'q (kompyuter rozi bo'lmaydi)
+        { id: 'undo', icon: 'undo', label: 'undo', disabled: !canUndo, onClick: () => undoPlies(2) },
+        { id: 'hint', icon: 'bulb', label: 'actHint', disabled: !canHint, busy: hinting, onClick: requestHint },
         { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
         { id: 'resign', icon: 'resign', label: 'actResign', disabled: paused, onClick: () => setDialog('resign') },
         { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
       ]
       : [
-        { id: 'undo', icon: 'undo', label: 'undo', disabled: !view.moves.length || paused, onClick: undo },
+        { id: 'undo', icon: 'undo', label: 'undo', disabled: !view.moves.length || paused, onClick: () => undoPlies(1) },
         { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
         { id: 'draw', icon: 'draw', label: 'actDraw', disabled: paused, onClick: () => setDialog('draw') },
         { id: 'resign', icon: 'resign', label: 'actResign', disabled: paused, onClick: () => setDialog('resign') },
@@ -333,9 +374,10 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       flipped={flipped}
       sq={sq}
       themeId={themeId}
-      interactive={!view.over && !paused && (!humanColor || view.turn === humanColor)}
+      interactive={!view.over && !paused && !hinting && (!humanColor || view.turn === humanColor)}
       movesFrom={movesFrom}
       onMove={onMove}
+      hint={hint}
     />
   );
 

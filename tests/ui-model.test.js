@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Position } from '../src/engine/position.js';
 import {
   squaresInOrder, squareAt, screenPos, squareFromPoint, groupTargets, capturedSummary, materialShare,
-  moveRows, promotionStack, moveFocus, isCapture,
+  moveRows, promotionStack, moveFocus, isCapture, hintArrow,
 } from '../src/ui/gameModel.js';
 
 test('squaresInOrder: oq pastda a8 chap-yuqorida, flip da h1', () => {
@@ -116,4 +116,19 @@ test('moveFocus: strelkalar ekran bo\'yicha, chetda to\'xtaydi, flip da ham', ()
   assert.equal(moveFocus('h8', 'ArrowUp', false), 'h8');
   assert.equal(moveFocus('e4', 'Home', false), 'a4');
   assert.equal(moveFocus('e4', 'End', false), 'h4');
+});
+
+test('hintArrow: markazdan markazga, flip da ko\'zguda; uchi to\'g\'ri tomonda', () => {
+  const a = hintArrow('e2', 'e4', false);          // e2 = (4, 6), e4 = (4, 4)
+  assert.equal(a.x1, 4.5); assert.equal(a.y1, 6.5);
+  assert.deepEqual(a.head[0], [4.5, 4.5]);          // uchi e4 markazida
+  assert.ok(Math.abs(a.x2 - 4.5) < 1e-9 && Math.abs(a.y2 - 4.9) < 1e-9);   // chiziq uchburchak asosigacha
+  const f = hintArrow('e2', 'e4', true);            // flip: e2 = (3, 1), e4 = (3, 3)
+  assert.equal(f.x1, 3.5); assert.equal(f.y1, 1.5);
+  assert.deepEqual(f.head[0], [3.5, 3.5]);
+  const n = hintArrow('g1', 'f3', false);           // ot yurishi: diagonal emas, baribir chekli
+  for (const v of [n.x1, n.y1, n.x2, n.y2, ...n.head.flat()]) assert.ok(Number.isFinite(v));
+  const [tip, l, r] = n.head;
+  assert.ok(Math.abs(Math.hypot(l[0] - r[0], l[1] - r[1]) - 0.48) < 1e-9);   // uchburchak eni 2 * half
+  assert.ok(tip[0] > 5 && tip[0] < 6);
 });

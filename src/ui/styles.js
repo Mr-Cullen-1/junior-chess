@@ -46,6 +46,11 @@ export const CSS = `
 .ch-sq.is-drag-src .ch-piece{opacity:.3}
 .ch-ghost{position:absolute;left:0;top:0;z-index:20;height:calc(var(--sq)*.98);width:auto;pointer-events:none;will-change:transform;
   filter:drop-shadow(0 8px 6px rgba(0,0,0,.4))}
+.ch-sq.is-hint::before{background:rgba(163,230,53,.28);box-shadow:inset 0 0 0 3px var(--legal)}
+.ch-hint{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;animation:ch-fade .2s ease-out}
+.ch-hint line{stroke:var(--legal);stroke-width:.16;stroke-linecap:round;opacity:.92}
+.ch-hint polygon{fill:var(--legal);opacity:.92}
+@keyframes ch-fade{from{opacity:0}to{opacity:1}}
 .ch-dot{position:absolute;z-index:3;width:30%;height:30%;border-radius:50%;background:var(--legal);opacity:.8;box-shadow:0 0 0 2px rgba(0,0,0,.2)}
 .ch-ring{position:absolute;z-index:3;inset:5%;border-radius:50%;border:max(3px,calc(var(--sq)*.08)) solid var(--capture);opacity:.95;pointer-events:none}
 .ch-glow{position:absolute;inset:0;z-index:1;pointer-events:none;
@@ -224,6 +229,7 @@ export const CSS = `
 .ch-save.is-error{color:var(--text);background:rgba(244,63,94,.16);border-radius:14px;padding:4px 4px 4px 10px;box-shadow:inset 0 0 0 1px var(--check)}
 .ch-retry{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--check);background:transparent;cursor:pointer;font-weight:700;font-size:12px}
 .ch-retry:hover{background:rgba(244,63,94,.2)}
+.ch-spin-lg{width:20px;height:20px;border-width:3px}
 .ch-spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--text-dim);border-top-color:transparent;animation:ch-rot .8s linear infinite}
 @keyframes ch-rot{to{transform:rotate(360deg)}}
 .ch-dialog-body{margin:0;text-align:center;color:var(--text-dim);font-size:14px}
@@ -233,6 +239,7 @@ export const CSS = `
 
 @media (prefers-reduced-motion:reduce){
   .ch-spin{animation:none}
+  .ch-hint{animation:none}
   .ch-dots i{animation:none;opacity:.7}
   .ch-knob,.ch-knob::after{transition:none}
   .ch-glow{animation:none;opacity:.85}
