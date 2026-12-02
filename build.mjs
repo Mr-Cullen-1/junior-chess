@@ -40,6 +40,8 @@ const options = {
   external: ['react'],
   charset: 'utf8',
   legalComments: 'none',
+  // LMS JSX ni classic (React.createElement) yoki automatic runtime bilan kompilyatsiya qilishi mumkin: React nomi doim scope da bo'lsin
+  banner: { js: "import React from 'react';" },
   plugins: [postProcess],
   logLevel: 'info',
 };

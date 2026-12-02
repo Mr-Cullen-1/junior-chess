@@ -156,13 +156,14 @@ Web Audio tovushlari (foydalanuvchi harakatidan keyin yoqiladi, o'chirib qo'yish
 
 ### 9. Topshirish paketi va LMS tekshiruvi (0.5–1 kun)
 Qo'llanma 2, 10, 11 bo'limlari bo'yicha.
-- [ ] `dist/chess.jsx` (nomi erkin, kengaytma `.jsx`)
-- [ ] Muqova (16:9, PNG/JPG/WebP, ≤ 5 MiB) — CRM orqali alohida yuklanadi
-- [ ] Tavsif UZ/RU/EN
-- [ ] Qisqa pamyatka: boshqaruv, urinish chegarasi (bir o'yin = bir urinish), ko'rsatkichlar (`moves`), yosh, bog'liqliklar (yo'q), ma'lum cheklovlar
-- [ ] CRM preview da tekshirildi: boshqaruv, instruksiya, tugash/qayta o'ynash, xatolar
-- [ ] Qo'llanma 11-bo'lim chek-listi bandma-band tekshirildi
-- [ ] Real qurilmada tekshirilmagan bo'lsa pamyatkada shunday deb yoziladi (emulyatsiya qurilma tekshiruvi emas; mock-host backend ni isbotlamaydi)
+Paket: `handoff/` (`npm run handoff` JSX ni yig'ib tekshiradi va nusxalaydi).
+- [x] `dist/chess.jsx` (nomi erkin, kengaytma `.jsx`) — `handoff/Chess-GameLab.jsx`; `test:dist` classic va automatic JSX runtime bilan ishga tushirib tekshiradi
+- [x] Muqova (16:9, PNG/JPG/WebP, ≤ 5 MiB) — `handoff/cover.png` (1600×900, ~400 KB; `npm run cover`); CRM orqali **siz yuklaysiz**
+- [x] Tavsif UZ/RU/EN — `handoff/description.md`
+- [x] Qisqa pamyatka — `handoff/memo.md` (boshqaruv, urinish chegarasi, ko'rsatkichlar, yosh, bog'liqliklar, cheklovlar, tekshiruv natijalari, litsenziyalar)
+- [ ] CRM preview da tekshirildi: boshqaruv, instruksiya, tugash/qayta o'ynash, xatolar — **sizning tomoningizdan** (`handoff/manual-test.md`, A bo'limi)
+- [x] Qo'llanma 11-bo'lim chek-listi bandma-band tekshirildi — `handoff/checklist.md` (avtomatik tekshirilganlari belgilangan; qolganlari [ ] / [~])
+- [x] Real qurilmada tekshirilmagan bo'lsa pamyatkada shunday deb yoziladi — `memo.md` "Bilinadigan cheklovlar" 1–2-band; real telefon sinovi — `manual-test.md` B bo'limi (**bajarilmagan**)
 
 ### v2 (keyin)
 Puzzle/dars rejimi (`Game.json`: `{id, fen, goal, solution[], hint}`; `kind` → `mixed`, `levelIds` to'ldiriladi), Online Duel (server kerak), rekord (`bestResult` + yangi `scoreVersion`), pawn structure va endshpil eval.

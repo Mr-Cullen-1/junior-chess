@@ -9,7 +9,10 @@
     "check": "node scripts/check-contract.mjs",
     "assets": "node scripts/build-assets.mjs",
     "preview": "node scripts/preview.mjs",
-    "test:ui": "node scripts/preview.mjs && node scripts/ui-smoke.mjs"
+    "test:ui": "node scripts/preview.mjs && node scripts/ui-smoke.mjs",
+    "test:dist": "node scripts/dist-smoke.mjs",
+    "cover": "node scripts/make-cover.mjs",
+    "handoff": "node scripts/handoff.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
