@@ -3,7 +3,7 @@
 // Natija repoga qo'shiladi, shuning uchun `npm run build` pack ga ham, sharp ga ham muhtoj emas.
 // Manba va qarorlar: docs/DESIGN.md §2, §4, §9, §13.
 import sharp from 'sharp';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -61,6 +61,25 @@ writeFileSync(
     `\nexport const TEXTURES = { ${Object.keys(tiles).map((n) => `'${n}': ${n.replace('-', '_')}`).join(', ')} };\n`,
 );
 
+// ---------- 2b. Mascot (7 poza) va logo ----------
+// Mascot manbasi ~0.9 MB/poza -> 224 px eniga WebP (DESIGN.md §9.1). Hamma poza bir xil o'lchamda (tovon chizig'i saqlanadi).
+mkdirSync(join(OUT, 'mascot'), { recursive: true });
+const POSES = ['wave', 'idle', 'think', 'point', 'explain', 'success', 'retry'];
+let mascotBytes = 0;
+for (const p of POSES) {
+  const buf = await sharp(join(PACK, 'mascot', `mascot-${p}.png`)).resize({ width: 224 }).webp({ quality: 80, alphaQuality: 85, effort: 6 }).toBuffer();
+  mascotBytes += buf.length;
+  writeFileSync(join(OUT, 'mascot', `${p}.webp`), buf);
+}
+writeFileSync(
+  join(OUT, 'mascot.js'),
+  "// AVTOMATIK: scripts/build-assets.mjs.\n" +
+    POSES.map((p) => `import ${p} from './mascot/${p}.webp';`).join('\n') +
+    `\nexport const MASCOT = { ${POSES.join(', ')} };\n`,
+);
+// Logo: asl PNG (oq fonli) — o'zgartirilmaydi; UI da faqat oq "badge" ichida ishlatiladi (DESIGN.md §9.3)
+copyFileSync(join(PACK, 'brand', 'junior-logo-original.png'), join(OUT, 'logo.png'));
+
 // ---------- 3. Ikonlar ----------
 // Paketdagi SVG lar qorong'i fon uchun och rangli (#f8faff / white) — currentColor ga o'tkaziladi.
 // Rangli qismlar (sariq bulb, kubok, yulduz, ...) saqlanadi.
@@ -87,4 +106,4 @@ writeFileSync(
   "// AVTOMATIK: scripts/build-assets.mjs. 64x64 viewBox; rang currentColor.\nexport const ICONS = " + JSON.stringify(icons, null, 2) + ';\n',
 );
 
-console.log(`dona: ${keys.length} ta, ${(pieceBytes / 1024).toFixed(0)} KB (kesish ${crop.width}x${crop.height}) | tekstura: ${(texBytes / 1024).toFixed(0)} KB | ikon: ${Object.keys(icons).length} ta`);
+console.log(`dona: ${keys.length} ta, ${(pieceBytes / 1024).toFixed(0)} KB (kesish ${crop.width}x${crop.height}) | tekstura: ${(texBytes / 1024).toFixed(0)} KB | mascot: ${(mascotBytes / 1024).toFixed(0)} KB | ikon: ${Object.keys(icons).length} ta`);

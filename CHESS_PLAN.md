@@ -148,10 +148,11 @@ Oq / Qora / Tasodifiy. Undo = 2 yarim yurish. Hint = strelka (`createSearch` orq
 
 ### 8. Polish va saqlash holati (2 kun)
 Web Audio tovushlari (foydalanuvchi harakatidan keyin yoqiladi, o'chirib qo'yish mumkin, ovoz ishlamasa o'yin to'xtamaydi), animatsiya 150–200 ms, Game Over modali (Qayta o'ynash / Taxtani ko'rish / Bosh menyu), **saveState ko'rsatish** (`queued`/`saving`/`error`, `onRetrySave`, eski tasdiqlanmagan natijalar ro'yxati), `lang` ga ergashish, instruksiya.
-- [ ] Barcha matnlar uz/ru/en (instruksiya, xato, saqlash holati ham)
-- [ ] `queued`/`saving`/`error` hech qachon "Saqlandi" deb ko'rinmaydi
-- [ ] `lang`/`saveState` o'zgarganda partiya qayta boshlanmaydi
-- [ ] Hajm chegarasidan oshmaydi, `npm run check` yashil
+- [x] Barcha matnlar uz/ru/en (instruksiya, xato, saqlash holati ham) — `tests/i18n.test.js` kalit va o'rin belgilari tengligini tekshiradi; yo'riqnoma dialogi 3 tilda (`test:ui`)
+- [x] `queued`/`saving`/`error` hech qachon "Saqlandi" deb ko'rinmaydi — `describeSave` unit testlari + brauzerda (error, queued); boshlash xatosi o'yin davomida ham ko'rinadi (toast) va "Qayta yuborish" ishlaydi
+- [x] `lang`/`saveState` o'zgarganda partiya qayta boshlanmaydi — `test:ui` (til almashishi partiyani va urinishni saqlaydi; mock host saveState ni doim yangilaydi)
+- [x] Hajm chegarasidan oshmaydi, `npm run check` yashil — 352 KB (byudjet 1.5 MB, chegara 10 MiB); `check` endi tashqi URL va byudjetni ham tekshiradi
+- Qo'shimcha (8-bosqichda qilindi): Web Audio tovushlari (yurish, urish, rokirovka, shoh, g'alaba/mag'lubiyat/durang; birinchi bosishda yoqiladi, Menyu/Sozlamalardan o'chadi, AudioContext buzuq bo'lsa o'yin ishlaydi, unmount da yopiladi); yurish animatsiyasi 170 ms (rokirovkada rux ham; sudrash va reduced-motion da yo'q); mascot (sozlash: wave, AI kartasi: idle/think, natija oynasi: success/retry/explain, yo'riqnoma: explain) va logo; yo'riqnoma dialogi; Sozlamalar (ovoz + mavzu) sozlash ekranida; taxtani ko'rish (Oldin/Keyin, yurishlar ro'yxatidan sakrash)
 
 ### 9. Topshirish paketi va LMS tekshiruvi (0.5–1 kun)
 Qo'llanma 2, 10, 11 bo'limlari bo'yicha.

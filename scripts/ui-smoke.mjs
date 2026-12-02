@@ -19,7 +19,7 @@ const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Sozlash ekranini ochadi (boshlamaydi). */
-async function openSetup(w, h, { lang = 'en', touch = false } = {}) {
+async function openSetup(w, h, { lang = 'en', touch = false, audioFail = false, reduceMotion = false } = {}) {
   const page = await browser.newPage();
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch });
   await page.evaluateOnNewDocument(() => {
@@ -27,6 +27,28 @@ async function openSetup(w, h, { lang = 'en', touch = false } = {}) {
     window.__skew = 0;
     performance.now = () => real() + window.__skew;
   });
+  // Soxta AudioContext: nechta kontekst/osilyator yaratilganini sanaydi (haqiqiy ovoz chalinmaydi)
+  await page.evaluateOnNewDocument((fail) => {
+    window.__osc = 0;
+    window.__ctx = 0;
+    window.__closed = 0;
+    // WAAPI chaqiruvlarini yozib boramiz (vaqtga bog'liq tekshiruv beqaror): qaysi katakdagi dona animatsiya qilindi
+    window.__anim = [];
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = function animate(...a) {
+      const sq = this.closest && this.closest('[data-sq]');
+      window.__anim.push(sq ? sq.dataset.sq : '?');
+      return origAnimate.apply(this, a);
+    };
+    window.AudioContext = class {
+      constructor() { if (fail) throw new Error('audio yo\'q'); window.__ctx++; this.currentTime = 0; this.state = 'running'; this.destination = {}; }
+      resume() { return Promise.resolve(); }
+      close() { window.__closed++; return Promise.resolve(); }
+      createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; }
+      createOscillator() { window.__osc++; return { type: '', frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {}, start() {}, stop() {} }; }
+    };
+  }, audioFail);
+  if (reduceMotion) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(`${PAGE_URL}?lang=${lang}`);
@@ -67,8 +89,8 @@ const openPvc = async (w, h, opts = {}) => {
 const waitMoves = (page, n, timeout = 6000) => page.waitForFunction((k) => document.querySelectorAll('.ch-move').length >= 0 && [...document.querySelectorAll('.ch-move')].filter((e) => e.textContent).length >= k, { timeout }, n);
 
 const open = async (w, h, opts = {}) => {
-  const { lang, touch, ...game } = opts;
-  const page = await openSetup(w, h, { lang, touch });
+  const { lang, touch, audioFail, reduceMotion, ...game } = opts;
+  const page = await openSetup(w, h, { lang, touch, audioFail, reduceMotion });
   await startGame(page, game);
   return page;
 };
@@ -879,10 +901,13 @@ await test("Maslahat: strelka (legal yurish) chiqadi, hisoblash vaqtida taxta va
   await click(p, 'a2'); await click(p, 'a3');          // kitobdan tashqari: qidiruv haqiqatan ishlaydi
   await waitMoves(p, 2);
   await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
-  await act(p, 'hint');
-  assert.equal(await disabled(p, 'hint'), true, 'hisoblash vaqtida o\'chiq');
-  assert.equal(await disabled(p, 'undo'), true);
-  assert.equal(await count(p, '.is-own'), 0, 'hisoblash vaqtida taxta qotadi');
+  // Bosish va tekshiruv bitta sinxron blokda: qidiruv hali yurmagan, holat deterministik
+  const frozen = await p.evaluate(async () => {
+    document.querySelector('[data-act="hint"]').click();
+    await new Promise((r) => setTimeout(r, 0));          // React yangilanishi; qidiruv (>= 300 ms) hali tugamagan
+    return { hint: document.querySelector('[data-act="hint"]').disabled, undo: document.querySelector('[data-act="undo"]').disabled, own: document.querySelectorAll('.is-own').length };
+  });
+  assert.deepEqual(frozen, { hint: true, undo: true, own: 0 }, 'hisoblash vaqtida tugmalar o\'chiq va taxta qotadi');
   await p.waitForSelector('.ch-hint', { timeout: 4000 });
   const h = await p.$eval('.ch-hint', (e) => ({ from: e.dataset.from, to: e.dataset.to, label: e.getAttribute('aria-label') }));
   assert.equal(await count(p, '.ch-sq.is-hint'), 2);
@@ -921,6 +946,183 @@ await test("Maslahat: pauzada va chiqishda bekor qilinadi (xato/yurish yo'q); Pv
   const q = await open(360, 640);
   assert.deepEqual(await q.$$eval('[data-act]', (b) => b.map((x) => x.dataset.act)), ['undo', 'flip', 'draw', 'resign', 'menu']);
   await q.close();
+});
+
+// ================= 8-BOSQICH: tovush, animatsiya, mascot, yordam, ko'rib chiqish, saqlash =================
+const osc = (page) => page.evaluate(() => window.__osc);
+
+await test("tovush: kontekst faqat birinchi bosishdan keyin yaratiladi; yurish, urish, mot (yakun) ovozlari; Menyudan o'chirilsa jim", async () => {
+  const p = await openSetup(360, 640);
+  assert.equal(await p.evaluate(() => window.__ctx), 0, 'kontekst bosishdan oldin yaratilmasligi kerak');
+  await startGame(p, { time: 'none', autoFlip: false });
+  assert.equal(await p.evaluate(() => window.__ctx), 1);
+  const base = await osc(p);
+  await click(p, 'e2'); await click(p, 'e4');
+  assert.equal((await osc(p)) - base, 2, 'oddiy yurish: 2 ovoz');
+  await click(p, 'd7'); await click(p, 'd5');
+  const b2 = await osc(p);
+  await click(p, 'e4'); await click(p, 'd5');
+  assert.equal((await osc(p)) - b2, 2, 'urish: 2 ovoz');
+  await act(p, 'menu');
+  await p.click('[data-setting="sound"]');
+  assert.equal(await p.$eval('[data-setting="sound"]', (e) => e.getAttribute('aria-checked')), 'false');
+  await p.keyboard.press('Escape');
+  const b3 = await osc(p);
+  await click(p, 'e7'); await click(p, 'e6');
+  assert.equal((await osc(p)) - b3, 0, 'o\'chirilgan ovoz chalinmasligi kerak');
+  await p.close();
+  const q = await open(360, 640);
+  await playClicks(q, 'f2f3 e7e5 g2g4');
+  const b4 = await osc(q);
+  await click(q, 'd8'); await click(q, 'h4');          // mot -> yakun ovozi (win: 4 nota), yurish ovozi emas
+  await q.waitForSelector('.ch-dialog');
+  assert.equal((await osc(q)) - b4, 4, 'mot: faqat g\'alaba ovozi');
+  await q.close();
+});
+
+await test("tovush: sozlash ekranidagi Sozlamalar (gear) dan o'chirilsa o'yinda jim; AudioContext buzuq bo'lsa o'yin ishlaydi", async () => {
+  const p = await openSetup(360, 640);
+  await p.click('[data-setup="settings"]');
+  await p.waitForSelector('.ch-dialog');
+  assert.equal(await count(p, '.ch-dialog [data-setting="sound"]'), 1);
+  assert.equal(await count(p, '.ch-dialog .ch-btn'), 1, 'sozlash ekranidagi dialogda o\'yin tugmalari yo\'q (faqat Yopish)');
+  await p.click('[data-setting="sound"]');
+  await p.keyboard.press('Escape');
+  await startGame(p, { time: 'none' });
+  await click(p, 'e2'); await click(p, 'e4');
+  assert.equal(await osc(p), 0);
+  await p.close();
+  const q = await open(360, 640, { audioFail: true });
+  await playClicks(q, 'e2e4 e7e5');
+  assert.deepEqual(await sans(q), ['e4', 'e5']);
+  await q.close();
+});
+
+await test("animatsiya: yurishda dona siljiydi (WAAPI) va tugaydi; sudrash va reduced-motion da yo'q; rokirovkada rux ham siljiydi", async () => {
+  const p = await open(360, 640);
+  const anims = () => p.evaluate(() => window.__anim.slice());
+  await click(p, 'e2'); await click(p, 'e4');
+  assert.deepEqual(await anims(), ['e4']);
+  await sleep(350);
+  assert.equal(await p.evaluate(() => document.querySelector('[data-sq="e4"] .ch-piece').getAnimations().length), 0, 'animatsiya tugashi kerak');
+  assert.equal(await p.evaluate(() => document.querySelector('[data-sq="e4"] .ch-piece').style.zIndex), '', 'z-index tiklanishi kerak');
+  await p.evaluate(() => { window.__anim.length = 0; });
+  await drag(p, 'e7', 'e5');
+  assert.deepEqual(await anims(), [], 'sudralgan dona animatsiyasiz');
+  await playClicks(p, 'g1f3 b8c6 f1c4 g8f6');
+  await p.evaluate(() => { window.__anim.length = 0; });
+  await click(p, 'e1'); await click(p, 'g1');
+  assert.deepEqual((await anims()).sort(), ['f1', 'g1'], 'rokirovka: shoh (g1) va rux (f1)');
+  await p.close();
+  const q = await open(360, 640, { reduceMotion: true });
+  await click(q, 'e2'); await click(q, 'e4');
+  assert.deepEqual(await q.evaluate(() => window.__anim.slice()), []);
+  await q.close();
+});
+
+await test("mascot: sozlashda wave, kompyuter kartasida idle/think, natija oynasida reaksiya (g'alaba success, mag'lubiyat retry, durang explain)", async () => {
+  const p = await openSetup(360, 640);
+  assert.equal(await p.$eval('.ch-setup-mascot', (e) => e.dataset.pose), 'wave');
+  assert.ok(await p.$eval('.ch-setup-mascot', (e) => e.naturalWidth > 0), 'mascot rasmi yuklanmagan');
+  assert.ok(await p.$eval('.ch-logo-badge img', (e) => e.naturalWidth > 0), 'logo yuklanmagan');
+  await startPvc(p, { level: 'easy', color: 'w' });
+  assert.equal(await p.$eval('.ch-card.is-ai .ch-mascot', (e) => e.dataset.pose), 'idle');
+  await click(p, 'e2'); await click(p, 'e4');
+  await p.waitForSelector('.ch-card.is-ai .ch-mascot[data-pose="think"]', { timeout: 2000 });
+  await waitMoves(p, 2);
+  await p.waitForSelector('.ch-card.is-ai .ch-mascot[data-pose="idle"]');
+  await act(p, 'resign'); await dlg(p, 'Resign');
+  await p.waitForSelector('.ch-over-mascot');
+  assert.equal(await p.$eval('.ch-over-mascot', (e) => e.dataset.pose), 'retry');
+  await p.close();
+  const w = await open(360, 640);
+  await playClicks(w, FOOL);
+  await w.waitForSelector('.ch-over-mascot');
+  assert.equal(await w.$eval('.ch-over-mascot', (e) => e.dataset.pose), 'success');
+  await w.close();
+  const d = await open(360, 640);
+  await act(d, 'draw'); await dlg(d, 'Yes, draw');
+  await d.waitForSelector('.ch-over-mascot');
+  assert.equal(await d.$eval('.ch-over-mascot', (e) => e.dataset.pose), 'explain');
+  await d.close();
+});
+
+await test("yo'riqnoma: info tugmasi dialog ochadi (6 band), Esc yopadi, uz/ru/en matnlari, kichik ekranda ham ekranga sig'adi", async () => {
+  for (const [lang, word] of [['en', 'How to play'], ['uz', 'Qanday o\'ynash'], ['ru', 'Как играть']]) {
+    const p = await openSetup(360, 560, { lang });
+    await p.click('[data-setup="help"]');
+    await p.waitForSelector('.ch-help');
+    assert.equal(await count(p, '.ch-help-list li'), 6);
+    assert.ok((await text(p, '.ch-help .ch-dialog-title')).includes(word));
+    const r = await p.evaluate(() => { const b = document.querySelector('.ch-help').getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
+    assert.ok(r[0] >= 0 && r[1] >= 0 && r[2] <= 360 && r[3] <= 560, `dialog ekrandan chiqib ketgan ${r}`);
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => !document.querySelector('.ch-help'));
+    await p.close();
+  }
+});
+
+await test("taxtani ko'rish: tugagach Oldin/Keyin va yurishlar ro'yxati bo'yicha pozitsiyalar; chegarada tugmalar o'chiq; Natija qayta ochadi", async () => {
+  const p = await open(360, 640);
+  await playClicks(p, FOOL);
+  await p.waitForSelector('.ch-dialog');
+  await dlg(p, 'View board');
+  await p.waitForFunction(() => !document.querySelector('.ch-dialog'));
+  assert.deepEqual(await p.$$eval('[data-act]', (b) => b.map((x) => x.dataset.act)), ['prev', 'next', 'flip', 'result', 'again', 'menu']);
+  assert.equal(await disabled(p, 'next'), true);
+  assert.equal(await disabled(p, 'prev'), false);
+  assert.equal(await count(p, '.ch-glow'), 1, 'oxirgi pozitsiyada mot nuri');
+  await act(p, 'prev');                                // Qh4 dan oldin
+  assert.equal(await count(p, '[data-sq="h4"] .ch-piece'), 0);
+  assert.equal(await count(p, '[data-sq="d8"] .ch-piece'), 1);
+  assert.equal(await count(p, '.ch-glow'), 0);
+  assert.equal(await p.$eval('.ch-move.is-current', (e) => e.textContent), 'g4');
+  await p.click('[data-ply="1"]');                     // faqat f3
+  assert.equal(await count(p, '[data-sq="f3"] .ch-piece'), 1);
+  assert.equal(await count(p, '[data-sq="e5"] .ch-piece'), 0);
+  assert.equal(await p.$eval('.ch-move.is-current', (e) => e.textContent), 'f3');
+  await act(p, 'prev');                                // boshlang'ich
+  assert.equal(await count(p, '.ch-piece'), 32);
+  assert.equal(await count(p, '.ch-sq.is-last'), 0);
+  assert.equal(await disabled(p, 'prev'), true);
+  await act(p, 'next');
+  assert.equal(await count(p, '[data-sq="f3"] .ch-piece'), 1);
+  await click(p, 'a2');                                // ko'rish rejimida taxta qotgan
+  assert.equal(await count(p, '.ch-sq.is-selected'), 0);
+  assert.equal((await log(p, 'end')).length, 1, 'ko\'rib chiqish yangi natija yubormasligi kerak');
+  await act(p, 'result');
+  await p.waitForSelector('.ch-dialog');
+  await dlg(p, 'View board');
+  assert.equal(await count(p, '.ch-glow'), 1, 'Natija qayta ochilgach oxirgi pozitsiyaga qaytadi');
+  await p.close();
+});
+
+await test("boshlash xatosi o'yin davomida ko'rinadi (natija hali yuborilmagan bo'lsa ham); 'Qayta yuborish' shu urinishni qayta yuboradi", async () => {
+  const p = await openSetup(360, 640);
+  await p.evaluate(() => { window.__saveMode = 'error'; });
+  await startGame(p, { time: 'none' });
+  await p.waitForSelector('.ch-toast .ch-save.is-error');
+  assert.ok((await text(p, '.ch-toast')).includes('Game start was not saved'));
+  assert.ok(!/Saved/.test(await text(p, '.ch-toast')));
+  await p.click('.ch-toast .ch-retry');
+  await p.waitForFunction(() => !document.querySelector('.ch-toast'));
+  const retries = await log(p, 'retry');
+  assert.equal(retries.length, 1);
+  assert.equal(retries[0].id, (await log(p, 'start'))[0].p.attemptId);
+  await p.close();
+});
+
+await test("unmount: AI qidiruvi, soat, taymerlar va audio tozalanadi; natija yuborilmaydi (cleanup da onAttemptEnd yo'q)", async () => {
+  const p = await openPvc(360, 640, { level: 'hard', color: 'b', time: 'blitz3' });
+  await sleep(300);                                    // kompyuter o'ylayapti, soat yurmoqda
+  const before = await p.evaluate(() => window.__log.length);
+  await p.evaluate(() => window.__unmount());
+  await sleep(1800);                                   // kechikish + qidiruv vaqti o'tib ketadi
+  assert.equal(await p.evaluate(() => window.__log.length), before, 'unmount dan keyin callback chaqirilmasligi kerak');
+  assert.equal((await log(p, 'end')).length, 0, 'cleanup da natija yuborilmaydi');
+  assert.ok((await p.evaluate(() => window.__closed)) >= 1, 'AudioContext yopilmagan');
+  assert.equal(await count(p, '.chess-app'), 0);
+  await p.close();
 });
 
 await test("konsolda xato yo'q", async () => { assert.deepEqual(errors, []); });

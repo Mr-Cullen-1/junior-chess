@@ -157,8 +157,16 @@ export const CSS = `
 /* ---------- sozlash ekrani ---------- */
 .ch-setup{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px 16px 20px}
 .ch-setup-card{width:min(100%,420px);margin:auto 0;display:flex;flex-direction:column;gap:14px}
-.ch-setup-head{text-align:center}
-.ch-setup-title{margin:0;font-size:30px;line-height:1.1;letter-spacing:.5px}
+.ch-topbar{display:flex;align-items:center;gap:8px}
+.ch-topbar-gap{flex:1 1 auto}
+.ch-logo-badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ch-logo-badge img{display:block;height:24px;width:auto}
+.ch-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:12px;border:1px solid var(--stroke);
+  background:var(--surface-2);color:var(--text);cursor:pointer;touch-action:manipulation}
+.ch-icon-btn:hover{background:#343A55}
+.ch-setup-head{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+.ch-setup-mascot{flex:none;width:64px;height:auto;max-height:72px;object-fit:contain}
+.ch-setup-title{margin:0;font-size:28px;line-height:1.1;letter-spacing:.5px}
 .ch-setup-mode{margin-top:4px;color:var(--brand);font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase}
 .ch-setup-sub{margin:6px 0 0;color:var(--text-dim);font-size:13px}
 .ch-group{display:flex;flex-direction:column;gap:8px}
@@ -183,6 +191,8 @@ export const CSS = `
 .ch-switch.is-on .ch-knob{background:var(--brand)}
 .ch-switch.is-on .ch-knob::after{transform:translateX(18px)}
 .ch-start{min-height:56px;font-size:17px}
+.ch-setup-actions{position:sticky;bottom:-20px;z-index:2;display:flex;flex-direction:column;gap:10px;padding:10px 0 20px;
+  background:linear-gradient(to bottom,transparent,var(--stage-bg) 22%)}
 .ch-pending-row,.ch-others .ch-pending-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;
   border-radius:10px;background:var(--surface);border:1px solid var(--stroke);font-size:13px}
 .ch-others{display:flex;flex-direction:column;gap:6px;width:100%}
@@ -210,7 +220,20 @@ export const CSS = `
 .lv-easy .ch-level,.lv-easy .av-ai{color:var(--easy)}
 .lv-normal .ch-level,.lv-normal .av-ai{color:var(--normal)}
 .lv-hard .ch-level,.lv-hard .av-ai{color:var(--hard)}
-.ch-avatar.av-ai{background:var(--surface-2);border-color:currentColor;font-size:13px;letter-spacing:.5px}
+.ch-avatar.av-ai{position:relative;overflow:hidden;background:var(--surface-2);border-color:currentColor;font-size:13px;letter-spacing:.5px}
+.ch-avatar.av-ai .ch-mascot{position:absolute;left:50%;top:6%;width:150%;height:auto;transform:translateX(-50%)}
+.ch-mascot{display:block;pointer-events:none;-webkit-user-drag:none;animation:ch-fade .18s ease-out}
+.ch-over-mascot{width:112px;height:auto;max-height:124px;object-fit:contain}
+.ch-help-head{display:flex;align-items:center;gap:12px}
+.ch-help-head .ch-dialog-title{text-align:left}
+.ch-help-mascot{flex:none;width:72px;height:auto;max-height:80px;object-fit:contain}
+.ch-help{max-height:100%}
+.ch-help-list{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:8px;color:var(--text);font-size:14px;line-height:1.35;overflow:auto;-webkit-user-select:text;user-select:text}
+.ch-toast{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:45;max-width:calc(100% - 20px);display:flex;justify-content:center;
+  padding:4px;border-radius:16px;background:var(--surface-solid);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+button.ch-move{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:2px 6px;min-height:28px}
+button.ch-move:hover{background:rgba(255,255,255,.08)}
+button.ch-move.is-current{background:var(--brand);color:var(--brand-ink)}
 .ch-card.is-ai.lv-easy.is-active{border-color:var(--easy);box-shadow:0 0 14px rgba(52,211,153,.2)}
 .ch-card.is-ai.lv-normal.is-active{border-color:var(--normal);box-shadow:0 0 14px rgba(96,165,250,.22)}
 .ch-card.is-ai.lv-hard.is-active{border-color:var(--hard);box-shadow:0 0 14px rgba(245,158,11,.22)}
@@ -240,6 +263,7 @@ export const CSS = `
 @media (prefers-reduced-motion:reduce){
   .ch-spin{animation:none}
   .ch-hint{animation:none}
+  .ch-mascot{animation:none}
   .ch-dots i{animation:none;opacity:.7}
   .ch-knob,.ch-knob::after{transition:none}
   .ch-glow{animation:none;opacity:.85}

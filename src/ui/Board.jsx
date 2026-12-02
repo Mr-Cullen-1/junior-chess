@@ -3,10 +3,28 @@ import { PIECE_IMG } from './assets/pieces.js';
 import { TEXTURES } from './assets/textures.js';
 import { BOARD_THEMES, DEFAULT_BOARD_THEME } from './theme.js';
 import { colorName, pieceName, t } from './i18n.js';
-import { groupTargets, hintArrow, isCapture, moveFocus, squareFromPoint, squaresInOrder } from './gameModel.js';
+import { groupTargets, hintArrow, isCapture, moveFocus, screenPos, squareFromPoint, squaresInOrder } from './gameModel.js';
 import PromotionPicker from './PromotionPicker.jsx';
 
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
+const SLIDE_MS = 170;           // dona yurish animatsiyasi (150–200 ms)
+
+/** `to` katagidagi donani `from` katagidan siljib kelayotgandek ko'rsatadi (WAAPI; yo'q bo'lsa — hech narsa). */
+function slide(grid, from, to, flipped, sq) {
+  const el = grid.querySelector(`[data-sq="${to}"] .ch-piece`);
+  if (!el || typeof el.animate !== 'function') return;
+  const a = screenPos(from, flipped);
+  const b = screenPos(to, flipped);
+  el.style.zIndex = '5';
+  const done = () => { el.style.zIndex = ''; };
+  const anim = el.animate(
+    [{ transform: `translate(${(a.col - b.col) * sq}px, ${(a.row - b.row) * sq}px)` }, { transform: 'translate(0, 0)' }],
+    { duration: SLIDE_MS, easing: 'cubic-bezier(.2, .8, .2, 1)' },
+  );
+  anim.onfinish = done;
+  anim.oncancel = done;
+}
+
 const DRAG_THRESHOLD = 6; // px: bundan kam siljish — oddiy bosish (click)
 
 /**
@@ -22,6 +40,8 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
   const gridRef = useRef(null);
   const ghostRef = useRef(null);
   const dragRef = useRef(null);
+  const prevLen = useRef(view.moves.length);
+  const skipAnim = useRef(-1);         // sudrab tashlangan yurish allaqachon joyida: shu yurish (yarim yurishlar soni) animatsiyasiz
 
   const theme = BOARD_THEMES[themeId] || BOARD_THEMES[DEFAULT_BOARD_THEME];
   const squares = useMemo(() => squaresInOrder(flipped), [flipped]);
@@ -58,6 +78,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
   };
 
   const onPointerDown = (e) => {
+    skipAnim.current = -1;                       // yangi bosish: eski "sudrab tashlash" belgisi bekor (masalan, promotion bekor qilingan)
     if (!interactive || promo) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const s = pointToSquare(e);
@@ -104,7 +125,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
         const lift = d.touch ? sq * 0.55 : 0;
         const r = gridRef.current.getBoundingClientRect();
         const to = squareFromPoint(e.clientX - r.left, e.clientY - r.top - lift, r.width, flipped);
-        if (to && to !== d.from && targets.has(to)) tryMove(d.from, to);
+        if (to && to !== d.from && targets.has(to)) { skipAnim.current = view.moves.length + 1; tryMove(d.from, to); }
       }
     } else if (!cancelled && d.wasSelected) {
       setSelected(null);   // tanlangan donaga qayta bosish — bekor
@@ -112,6 +133,25 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
   };
 
   useLayoutEffect(() => { if (dragging) placeGhost(); });
+
+  // ----- Yurish animatsiyasi: faqat bitta yangi yarim yurish (undo, sakrash, sudrash — yo'q), reduced-motion da — yo'q -----
+  useLayoutEffect(() => {
+    const len = view.moves.length;
+    const prev = prevLen.current;
+    prevLen.current = len;
+    const m = view.last;
+    if (len !== prev + 1 || !m || !gridRef.current) return;
+    const skipped = skipAnim.current === len;
+    skipAnim.current = -1;
+    if (skipped) return;
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    slide(gridRef.current, m.from, m.to, flipped, sq);
+    if (m.flags === 'k' || m.flags === 'q') {                       // rokirovka: rux ham siljiydi
+      const r = m.from[1];
+      if (m.flags === 'k') slide(gridRef.current, `h${r}`, `f${r}`, flipped, sq);
+      else slide(gridRef.current, `a${r}`, `d${r}`, flipped, sq);
+    }
+  }, [view.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ----- Klaviatura -----
   const onKeyDown = (e) => {

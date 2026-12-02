@@ -46,4 +46,6 @@ function Host() {
     </div>
   );
 }
-createRoot(document.getElementById('app')).render(<Host />);
+const root = createRoot(document.getElementById('app'));
+root.render(<Host />);
+window.__unmount = () => root.unmount();      // testlar uchun: unmount da hamma taymer/audio tozalanishi kerak (qoida 10)

@@ -3,7 +3,9 @@ import Board from './Board.jsx';
 import MoveList from './MoveList.jsx';
 import SetupScreen from './SetupScreen.jsx';
 import { PlayerCard, MaterialBar, ActionBar, ClockText } from './Hud.jsx';
-import { MenuDialog, ConfirmDialog, ResignDialog, PauseOverlay, GameOverDialog } from './Dialogs.jsx';
+import { MenuDialog, HelpDialog, ConfirmDialog, ResignDialog, PauseOverlay, GameOverDialog, SaveChip } from './Dialogs.jsx';
+import { createSound } from './sound.js';
+import { viewAt } from './review.js';
 import { useGame } from './useGame.js';
 import { Attempt, outcomeFor } from './attempt.js';
 import { describeSave, unconfirmed } from './save.js';
@@ -86,6 +88,9 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const [hint, setHint] = useState(null);                  // { from, to } — maslahat strelkasi
   const [hinting, setHinting] = useState(false);            // maslahat hisoblanmoqda (taxta qotadi)
   const hintJob = useRef(null);
+  const [soundOn, setSoundOn] = useState(true);              // sessiya ichida (saqlanmaydi, A.8)
+  const [reviewPly, setReviewPly] = useState(null);          // taxtani ko'rish: null = oxirgi pozitsiya
+  const soundRef = useRef(null);
 
   // Callback va saveState havolalari ref orqali o'qiladi: ular yangilansa partiya qayta boshlanmaydi (qoida 10)
   const cb = useRef({});
@@ -145,6 +150,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
     setPaused(false);
     setDialog(null);
     setFinal(null);
+    setReviewPly(null);
     const payload = a.start();
     if (cb.current.onAttemptStart) cb.current.onAttemptStart(payload);
     setScreen('game');
@@ -279,6 +285,33 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
     return () => clearTimeout(id);
   }, [hint]);
 
+  // ---------- tovush (Web Audio; birinchi bosishda yoqiladi, o'chirish mumkin, xato o'yinni to'xtatmaydi) ----------
+  useEffect(() => {
+    const snd = createSound();
+    soundRef.current = snd;
+    return () => { snd.dispose(); soundRef.current = null; };
+  }, []);
+  useEffect(() => { if (soundRef.current) soundRef.current.setEnabled(soundOn); }, [soundOn]);
+
+  const prevMoves = useRef(0);
+  useEffect(() => {
+    const len = view.moves.length;
+    const snd = soundRef.current;
+    if (snd && screen === 'game' && len === prevMoves.current + 1 && !view.over) {   // faqat yangi yurish (undo/reset emas); mot — yakun ovozi
+      const m = view.last;
+      snd.play(view.inCheck ? 'check' : (m.flags === 'k' || m.flags === 'q') ? 'castle' : m.captured ? 'capture' : 'move');
+    }
+    prevMoves.current = len;
+  }, [view.version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const snd = soundRef.current;
+    if (!snd || screen !== 'game' || !view.over) return;
+    const hc = session ? session.humanColor : null;
+    const humanWon = hc && view.result === (hc === 'w' ? '1-0' : '0-1');
+    snd.play(view.result === '1/2-1/2' ? 'draw' : hc ? (humanWon ? 'win' : 'lose') : 'win');
+  }, [screen, view.over]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const goSetup = useCallback(() => { setDialog(null); setScreen('setup'); }, []);
 
   const leave = useCallback((then) => {                  // then: 'exit' | 'menu'
@@ -308,7 +341,14 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const sq = Math.max(0, Math.floor(avail / 8));
   const boardPx = sq * 8 + 2 * FRAME;
 
-  const summary = useMemo(() => capturedSummary(view.moves), [view.moves]);
+  // Taxtani ko'rish (o'yin tugagach, natija oynasi yopilgan): tanlangan yarim yurishdagi pozitsiya
+  const inReview = screen === 'game' && view.over && resultDismissed;
+  const shownPly = reviewPly === null ? view.moves.length : Math.min(reviewPly, view.moves.length);
+  const boardView = useMemo(
+    () => (inReview && shownPly < view.moves.length ? viewAt(view.moves, shownPly) : view),
+    [inReview, shownPly, view],
+  );
+  const summary = useMemo(() => capturedSummary(boardView.moves), [boardView.moves]);
   const share = materialShare(summary.diff);
   const sans = useMemo(() => view.moves.map((m) => m.san), [view.moves]);
 
@@ -346,8 +386,10 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
 
   const actions = view.over
     ? [
+      { id: 'prev', icon: 'back', label: 'actPrev', disabled: !inReview || shownPly <= 0, onClick: () => setReviewPly(Math.max(0, shownPly - 1)) },
+      { id: 'next', icon: 'arrow-right', label: 'actNext', disabled: !inReview || shownPly >= view.moves.length, onClick: () => setReviewPly(Math.min(view.moves.length, shownPly + 1)) },
       { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
-      { id: 'result', icon: 'trophy', label: 'actResult', onClick: () => setResultDismissed(false) },
+      { id: 'result', icon: 'trophy', label: 'actResult', onClick: () => { setReviewPly(null); setResultDismissed(false); } },
       { id: 'again', icon: 'restart', label: 'actAgain', primary: true, onClick: () => startGame(config) },
       { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
     ]
@@ -370,7 +412,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const board = sq > 0 && (
     <Board
       lang={lang}
-      view={view}
+      view={boardView}
       flipped={flipped}
       sq={sq}
       themeId={themeId}
@@ -394,9 +436,18 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const pendingOthers = pendingAll.filter((p) => p.attemptId !== currentId);
 
   const showOver = screen === 'game' && view.over && !resultDismissed && !dialog;
+  // Urinish boshlanishi saqlanmagan bo'lsa (natija hali yuborilmagan bo'lsa ham) — o'yin davomida ko'rinadi (guide §7)
+  const liveAttempt = attemptRef.current;
+  const startSave = screen === 'game' && liveAttempt.active ? describeSave(saveState, liveAttempt.id) : null;
 
   return (
-    <div ref={rootRef} className={`chess-app ${wide ? 'ch-wide' : 'ch-tall'} ${compact ? 'ch-compact' : ''}`} style={rootStyle}>
+    <div
+      ref={rootRef}
+      className={`chess-app ${wide ? 'ch-wide' : 'ch-tall'} ${compact ? 'ch-compact' : ''}`}
+      style={rootStyle}
+      onPointerDown={() => { if (soundRef.current) soundRef.current.unlock(); }}
+      onKeyDown={() => { if (soundRef.current) soundRef.current.unlock(); }}
+    >
       <style>{CSS}</style>
 
       {screen === 'setup' ? (
@@ -408,6 +459,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onExit={() => { if (cb.current.onExit) cb.current.onExit(); }}
           pending={pendingAll}
           onRetry={retry}
+          onHelp={() => setDialog('help')}
+          onSettings={() => setDialog('settings')}
         />
       ) : (
         <div className="ch-stage">
@@ -421,7 +474,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
               </div>
               <aside className="ch-side">
                 {card(topColor)}
-                <MoveList lang={lang} sans={sans} variant="list" />
+                <MoveList lang={lang} sans={sans} variant="list" current={shownPly} onSelect={inReview ? setReviewPly : undefined} />
                 {card(bottomColor)}
                 <ActionBar lang={lang} actions={actions} />
               </aside>
@@ -432,7 +485,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
               <div className="ch-col"><MaterialBar lang={lang} share={share} diff={summary.diff} flipped={flipped} /></div>
               <div className="ch-slot" ref={slotRef}>{board}</div>
               <div className="ch-col">{card(bottomColor)}</div>
-              {!compact && <div className="ch-col"><MoveList lang={lang} sans={sans} variant="strip" /></div>}
+              {!compact && <div className="ch-col"><MoveList lang={lang} sans={sans} variant="strip" current={shownPly} onSelect={inReview ? setReviewPly : undefined} /></div>}
               <div className="ch-col"><ActionBar lang={lang} actions={actions} /></div>
             </div>
           )}
@@ -441,11 +494,20 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
 
       <div className="ch-sr" role="status" aria-live="polite">{screen === 'game' ? liveText : ''}</div>
 
+      {screen === 'setup' && dialog === 'help' && <HelpDialog lang={lang} onClose={() => setDialog(null)} />}
+      {screen === 'setup' && dialog === 'settings' && (
+        <MenuDialog lang={lang} inGame={false} themeId={themeId} onTheme={setThemeId} sound={soundOn} onSound={setSoundOn} onClose={() => setDialog(null)} />
+      )}
+      {startSave && startSave.startError && (
+        <div className="ch-toast"><SaveChip lang={lang} save={startSave} onRetry={() => retry(liveAttempt.id)} /></div>
+      )}
       {screen === 'game' && dialog === 'menu' && (
         <MenuDialog
           lang={lang}
           themeId={themeId}
           onTheme={setThemeId}
+          sound={soundOn}
+          onSound={setSoundOn}
           onMainMenu={() => { setDialog(null); leave('menu'); }}
           onExit={() => { setDialog(null); leave('exit'); }}
           onClose={() => setDialog(null)}

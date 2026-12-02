@@ -17,6 +17,7 @@ check(!/\bnew\s+Worker\b/.test(src), 'Web Worker ishlatilgan (runtime da yo`q)')
 check(!/\b(localStorage|sessionStorage|indexedDB)\b/.test(src), 'localStorage/IndexedDB ishlatilgan');
 check(!/\bfetch\s*\(/.test(src), 'fetch ishlatilgan');
 check(!/@font-face/.test(src), '@font-face ishlatilgan');
+check(!/https?:\/\//.test(src), 'tashqi URL (http/https) topildi — rasm/skript/shrift tashqi manbadan yuklanmasligi kerak');
 check(!/\breact-dom\b/.test(src), 'react-dom ishlatilgan');
 
 // default export va literal manifest
@@ -48,4 +49,6 @@ if (errors.length) {
   console.error('KONTRAKT XATOLARI:\n - ' + errors.join('\n - '));
   process.exit(1);
 }
-console.log(`kontrakt OK (${(statSync(FILE).size / 1024).toFixed(1)} KB)`);
+const kb = statSync(FILE).size / 1024;
+if (kb > 1536) console.warn(`OGOHLANTIRISH: hajm ${kb.toFixed(0)} KB > 1.5 MB byudjeti (DESIGN.md §13); chegara 10 MiB`);
+console.log(`kontrakt OK (${kb.toFixed(1)} KB)`);

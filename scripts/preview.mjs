@@ -9,7 +9,7 @@ await build({
   bundle: true,
   format: 'iife',
   jsx: 'automatic',
-  loader: { '.jsx': 'jsx', '.webp': 'dataurl' },
+  loader: { '.jsx': 'jsx', '.webp': 'dataurl', '.png': 'dataurl' },
   define: { 'process.env.NODE_ENV': '"production"' },
   charset: 'utf8',
   logLevel: 'warning',

@@ -1,4 +1,6 @@
 import Icon from './Icon.jsx';
+import Mascot from './Mascot.jsx';
+import logo from './assets/logo.png';
 import { SaveChip } from './Dialogs.jsx';
 import { TIME_CONTROLS } from './clock.js';
 import { LEVEL_IDS } from '../ai/levels.js';
@@ -12,14 +14,23 @@ const COLORS = ['w', 'r', 'b'];   // oq, tasodifiy, qora
  * Pastda eski, hali tasdiqlanmagan natijalar alohida ro'yxatda (guide §7: yangi partiya ularni yashirmasin).
  * Ekran sig'masa faqat shu ichki ramka skroll qiladi.
  */
-export default function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry }) {
+export default function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry, onHelp, onSettings }) {
   const pvp = config.mode === 'pvp';
   return (
     <div className="ch-setup">
       <div className="ch-setup-card">
+        <div className="ch-topbar">
+          <span className="ch-logo-badge"><img src={logo} alt="Junior" draggable={false} /></span>
+          <span className="ch-topbar-gap" />
+          <button type="button" className="ch-icon-btn" data-setup="help" aria-label={t(lang, 'help')} onClick={onHelp}><Icon name="info" size={22} /></button>
+          <button type="button" className="ch-icon-btn" data-setup="settings" aria-label={t(lang, 'settingsTitle')} onClick={onSettings}><Icon name="gear" size={22} /></button>
+        </div>
         <header className="ch-setup-head">
-          <h1 className="ch-setup-title">{t(lang, 'appTitle')}</h1>
-          <p className="ch-setup-sub">{t(lang, pvp ? 'setupSubtitle' : 'setupSubtitlePvc')}</p>
+          <Mascot pose="wave" className="ch-setup-mascot" />
+          <div>
+            <h1 className="ch-setup-title">{t(lang, 'appTitle')}</h1>
+            <p className="ch-setup-sub">{t(lang, pvp ? 'setupSubtitle' : 'setupSubtitlePvc')}</p>
+          </div>
         </header>
 
         <div className="ch-seg" role="radiogroup" aria-label={t(lang, 'appTitle')}>
@@ -134,14 +145,16 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
           </button>
         )}
 
-        <button type="button" className="ch-btn wide is-primary ch-start" onClick={onStart}>
-          <Icon name="play" size={22} />
-          <span>{t(lang, 'startGame')}</span>
-        </button>
-        <button type="button" className="ch-btn wide" onClick={onExit}>
-          <Icon name="back" size={20} />
-          <span>{t(lang, 'exit')}</span>
-        </button>
+        <div className="ch-setup-actions">
+          <button type="button" className="ch-btn wide is-primary ch-start" onClick={onStart}>
+            <Icon name="play" size={22} />
+            <span>{t(lang, 'startGame')}</span>
+          </button>
+          <button type="button" className="ch-btn wide" onClick={onExit}>
+            <Icon name="back" size={20} />
+            <span>{t(lang, 'exit')}</span>
+          </button>
+        </div>
 
         {pending.length > 0 && (
           <section className="ch-group ch-pending" aria-label={t(lang, 'pendingTitle')}>

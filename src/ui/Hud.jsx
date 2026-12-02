@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PIECE_IMG } from './assets/pieces.js';
 import Icon from './Icon.jsx';
+import Mascot from './Mascot.jsx';
 import { colorName, t } from './i18n.js';
 import { formatClock, remaining } from './clock.js';
 
@@ -46,7 +47,7 @@ export function PlayerCard({ lang, color, name, active, inCheck, outcome, captur
       className={`ch-card ${active ? 'is-active' : ''} ${inCheck && active ? 'is-check' : ''} ${ai ? `is-ai lv-${ai.level}` : ''}`}
       aria-label={name}
     >
-      <span className={`ch-avatar ${ai ? 'av-ai' : `av-${color}`}`} aria-hidden="true">{ai ? 'AI' : name.slice(0, 1).toUpperCase()}</span>
+      <span className={`ch-avatar ${ai ? 'av-ai' : `av-${color}`}`} aria-hidden="true">{ai ? <Mascot pose={thinking ? 'think' : 'idle'} /> : name.slice(0, 1).toUpperCase()}</span>
       <div className="ch-card-main">
         <div className="ch-card-name">
           <span className="ch-name">{name}</span>

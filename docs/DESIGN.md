@@ -249,7 +249,7 @@ Paketdagi 3D — **tayyor rasmlar**, haqiqiy 3D model emas: donalar old tomondan
 
 ## 13. Asset pipeline
 
-> **Holat:** 3-bosqichda `scripts/build-assets.mjs` (`npm run assets`) yozildi: 12 dona (176 px WebP, 63 KB), 4 tekstura, 22 ikon (17 paketdan + 5 o'zimiz chizgan: flip, draw, resign, gear, clock) -> `src/ui/assets/` (repoga qo'shiladi, shuning uchun `npm run build` pack ga ham, `sharp` ga ham muhtoj emas). **Mascot hali yo'q** (8-bosqich).
+> **Holat:** 3-bosqichda `scripts/build-assets.mjs` (`npm run assets`) yozildi: 12 dona (176 px WebP, 63 KB), 4 tekstura, 22 ikon (17 paketdan + 5 o'zimiz chizgan: flip, draw, resign, gear, clock) -> `src/ui/assets/` (repoga qo'shiladi, shuning uchun `npm run build` pack ga ham, `sharp` ga ham muhtoj emas). Mascot (7 poza, 224 px WebP, jami 67 KB) va logo (asl PNG) 8-bosqichda qo'shildi.
 
 - Manba: `chess_game_assets_pack/` (git ga qo'shilishi sizning qaroringiz: ~12 MB, asosan mascot va referenslar). Build ga faqat kerakli fayllar kiradi.
 - `scripts/build-assets.mjs` (devDependency `sharp`, faqat build vaqtida): 

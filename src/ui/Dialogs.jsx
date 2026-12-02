@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Icon from './Icon.jsx';
 import { BOARD_THEMES } from './theme.js';
+import Mascot from './Mascot.jsx';
 import { colorName, t } from './i18n.js';
 
 function useModal(onClose) {
@@ -59,13 +60,17 @@ export function SaveChip({ lang, save, onRetry }) {
 }
 
 /** Menyu: taxta mavzusi (sessiya ichida; saqlanmaydi), yangi o'yin (bosh menyuga), chiqish. */
-export function MenuDialog({ lang, themeId, onTheme, onMainMenu, onExit, onClose }) {
+export function MenuDialog({ lang, themeId, onTheme, sound, onSound, inGame = true, onMainMenu, onExit, onClose }) {
   const ref = useModal(onClose);
   const names = { wood: 'themeWood', marble: 'themeMarble', cyber: 'themeCyber' };
   return (
     <div className="ch-overlay" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="ch-dialog" role="dialog" aria-modal="true" aria-label={t(lang, 'menuTitle')} ref={ref}>
-        <h2 className="ch-dialog-title">{t(lang, 'menuTitle')}</h2>
+      <div className="ch-dialog" role="dialog" aria-modal="true" aria-label={t(lang, inGame ? 'menuTitle' : 'settingsTitle')} ref={ref}>
+        <h2 className="ch-dialog-title">{t(lang, inGame ? 'menuTitle' : 'settingsTitle')}</h2>
+        <button type="button" role="switch" aria-checked={sound} className={`ch-switch ${sound ? 'is-on' : ''}`} data-setting="sound" onClick={() => onSound(!sound)}>
+          <span className="ch-switch-text"><strong><Icon name={sound ? 'sound-on' : 'sound-off'} size={18} /> {t(lang, 'soundLabel')}</strong></span>
+          <span className="ch-knob" aria-hidden="true" />
+        </button>
         <div className="ch-label">{t(lang, 'boardTheme')}</div>
         <div className="ch-themes">
           {Object.values(BOARD_THEMES).map((th) => (
@@ -81,16 +86,43 @@ export function MenuDialog({ lang, themeId, onTheme, onMainMenu, onExit, onClose
             </button>
           ))}
         </div>
-        <button type="button" className="ch-btn wide" onClick={onMainMenu}>
-          <Icon name="restart" size={20} />
-          <span>{t(lang, 'newGame')}</span>
-        </button>
-        <button type="button" className="ch-btn wide" onClick={onExit}>
-          <Icon name="back" size={20} />
-          <span>{t(lang, 'exit')}</span>
-        </button>
+        {inGame && (
+          <button type="button" className="ch-btn wide" onClick={onMainMenu}>
+            <Icon name="restart" size={20} />
+            <span>{t(lang, 'newGame')}</span>
+          </button>
+        )}
+        {inGame && (
+          <button type="button" className="ch-btn wide" onClick={onExit}>
+            <Icon name="back" size={20} />
+            <span>{t(lang, 'exit')}</span>
+          </button>
+        )}
         <button type="button" className="ch-btn wide" onClick={onClose}>
           <Icon name="close" size={20} />
+          <span>{t(lang, 'close')}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Qisqa yo'riqnoma (uz/ru/en). Matn uzun bo'lsa faqat shu dialog ichida skroll qiladi. */
+export function HelpDialog({ lang, onClose }) {
+  const ref = useModal(onClose);
+  const items = ['helpMove', 'helpSpecial', 'helpEnd', 'helpClock', 'helpAi', 'helpSave'];
+  return (
+    <div className="ch-overlay" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="ch-dialog ch-help" role="dialog" aria-modal="true" aria-label={t(lang, 'helpTitle')} ref={ref}>
+        <div className="ch-help-head">
+          <Mascot pose="explain" className="ch-help-mascot" />
+          <h2 className="ch-dialog-title">{t(lang, 'helpTitle')}</h2>
+        </div>
+        <ul className="ch-help-list">
+          {items.map((k) => <li key={k}>{t(lang, k)}</li>)}
+        </ul>
+        <button type="button" className="ch-btn wide is-primary" onClick={onClose}>
+          <Icon name="check" size={20} />
           <span>{t(lang, 'close')}</span>
         </button>
       </div>
@@ -162,14 +194,14 @@ const REASON_KEY = {
 };
 
 /** O'yin tugadi oynasi: natija, sabab, ko'rsatkichlar, saqlash holati va 3 amal (qayta o'ynash / taxtani ko'rish / bosh menyu). */
-export function GameOverDialog({ lang, result, reason, title: titleProp, trophy, moves, seconds, save, onRetry, others = [], onRetryOther, onPlayAgain, onViewBoard, onMainMenu }) {
+export function GameOverDialog({ lang, result, reason, title: titleProp, trophy, pose, moves, seconds, save, onRetry, others = [], onRetryOther, onPlayAgain, onViewBoard, onMainMenu }) {
   const ref = useModal(onViewBoard);
   const title = titleProp || (result === '1-0' ? t(lang, 'whiteWins') : result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw'));
   const draw = result === '1/2-1/2';
   return (
     <div className="ch-overlay">
       <div className="ch-dialog ch-over" role="dialog" aria-modal="true" aria-label={t(lang, 'gameOver')} ref={ref}>
-        <Icon name={trophy === undefined ? (draw ? 'info' : 'trophy') : trophy ? 'trophy' : 'info'} size={56} className="ch-over-icon" />
+        <Mascot pose={pose || (draw ? 'explain' : (trophy === false ? 'retry' : 'success'))} className="ch-over-mascot" />
         <h2 className="ch-dialog-title">{title}</h2>
         <div className="ch-chips">
           {REASON_KEY[reason] && <span className="ch-chip reason">{t(lang, REASON_KEY[reason])}</span>}

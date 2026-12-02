@@ -36,7 +36,7 @@ const options = {
   bundle: true,
   format: 'esm',
   jsx: 'preserve',
-  loader: { '.jsx': 'jsx', '.webp': 'dataurl' },
+  loader: { '.jsx': 'jsx', '.webp': 'dataurl', '.png': 'dataurl' },
   external: ['react'],
   charset: 'utf8',
   legalComments: 'none',
