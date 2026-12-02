@@ -5,6 +5,7 @@ PvP (bitta qurilmada ikki o'yinchi) va kompyuterga qarshi (Easy / Normal / Hard)
 ## Tezkor boshlash
 ```powershell
 npm install
+npm start           # o'yinni brauzerda ochish: http://localhost:5173/?lang=uz (kod o'zgarsa o'zi yangilanadi)
 npm test            # engine (perft, qoidalar, SAN), AI, soat, urinish modeli, i18n, ovoz
 npm run build       # dist/chess.jsx
 npm run check       # kontrakt tekshiruvi

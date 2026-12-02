@@ -79,7 +79,8 @@ npm install
 npm test          # node --test (perft va qoida testlari)
 npm run build     # dist/chess.jsx (+ post-process)
 npm run check     # dist/chess.jsx ni LMS kontrakti bo'yicha tekshirish
-npm run dev       # build --watch
+npm run dev       # build --watch (faqat dist/chess.jsx; brauzerda ochilmaydi)
+npm start         # lokal dev-server: http://localhost:5173/?lang=uz (mock host, avtomatik qayta yig'iladi va yangilanadi)
 npm run assets    # chess_game_assets_pack/ -> src/ui/assets/ (kichraytirilgan dona/tekstura/ikon; faqat asset o'zgarganda)
 npm run preview   # preview/index.html — o'yinni LMS siz brauzerda ochish (mock host, ?w=360&h=640&lang=uz)
 node scripts/selfplay.mjs normal easy 10 [--seed N]   # AI vs AI (ranglar navbatma-navbat), natija + step() uzunliklari
