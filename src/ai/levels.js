@@ -11,7 +11,13 @@
 // tieMargin    — eng yaxshidan shuncha cp ichidagi yurishlardan tasodifiy biri (o'yin xilma-xil bo'lishi uchun)
 // delay        — [min, max] ms: "o'ylash" sun'iy kechikishi (qidiruv tez bitsa ham shuncha kutiladi)
 // sliceMs      — step() bo'lagi uzunligi (UI chizishi uchun orasida navbat beriladi)
-// splitPlies   — daraxtning nechta tepa qatlami aniq stekda yuradi (to'xtash nuqtalari); standart 2. Ko'proq = mayda bo'laklar
+// splitPlies   — daraxtning nechta tepa qatlami aniq stekda yuradi (to'xtash nuqtalari). Berilmasa: iteratsiya chuqurligi - unitDepth
+// unitDepth    — rekursiv (bo'linmas) pastki daraxt chuqurligi; kichikroq = mayda bo'laklar (Hard: 1, boshqalar: 0; o'lchangan: 2 da eng uzun step ~60 ms, 1 da ~26 ms)
+// Faqat Hard:
+// iterative    — iterative deepening (1..depth), `depth` = maksimal chuqurlik
+// timeMs       — qidiruv vaqt limiti (ms); keyingi iteratsiya sig'masa boshlanmaydi, limitga yetsa to'xtatiladi
+// tt           — transposition table; killers — killer yurishlar + history tartibi
+// book         — debyut kitobi (`bookPlies` yarim yurishgacha)
 export const LEVELS = {
   easy: {
     id: 'easy', depth: 2, eval: 'material', alphaBeta: false, ordering: false, qs: false, drawDetect: false,
@@ -20,6 +26,11 @@ export const LEVELS = {
   normal: {
     id: 'normal', depth: 3, eval: 'pst', alphaBeta: true, ordering: true, qs: true, drawDetect: true,
     blunderRate: 0.05, topN: 3, blunderMargin: 30, tieMargin: 10, delay: [500, 900], sliceMs: 25, splitPlies: 3,
+  },
+  hard: {
+    id: 'hard', depth: 6, iterative: true, timeMs: 2000, eval: 'full', alphaBeta: true, ordering: true, qs: true,
+    tt: true, killers: true, book: true, bookPlies: 12, drawDetect: true,
+    blunderRate: 0, topN: 1, blunderMargin: 0, tieMargin: 0, delay: [700, 1200], sliceMs: 25, unitDepth: 1,
   },
 };
 

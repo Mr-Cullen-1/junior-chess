@@ -1,6 +1,7 @@
 // AI vs AI: ikki daraja bir-biriga qarshi N ta o'yin. Ishlatish:
 //   node scripts/selfplay.mjs normal easy 10            # A=normal, B=easy, 10 o'yin (ranglar navbatma-navbat)
 //   node scripts/selfplay.mjs normal easy 20 --seed 7 --open 4 --maxPly 300
+//   node scripts/selfplay.mjs hard normal 10 --time 500   # Hard ga yurishiga 500 ms (standart 2000)
 // Har yurish createSearch().step() orqali hisoblanadi (UI dagi yo'l bilan bir xil), step uzunliklari o'lchanadi.
 import { Position } from '../src/engine/position.js';
 import { createSearch } from '../src/ai/search.js';
@@ -13,6 +14,8 @@ const games = Number(N);
 const seed = flag('seed', 1);
 const openPlies = flag('open', 4);          // o'yin boshida tasodifiy yurishlar (xilma-xillik uchun)
 const maxPly = flag('maxPly', 300);
+const timeMs = flag('time', undefined);        // Hard uchun vaqt limiti (ms), masalan --time 500
+const maxDepth = flag('depth', undefined);     // Hard uchun maksimal chuqurlik
 
 function rng(s) {
   let a = s;
@@ -27,7 +30,7 @@ function rng(s) {
 const stats = { [A]: { moves: 0, ms: 0, maxMove: 0, steps: 0, maxStep: 0, nodes: 0 }, [B]: { moves: 0, ms: 0, maxMove: 0, steps: 0, maxStep: 0, nodes: 0 } };
 
 function think(pos, level, r) {
-  const s = createSearch(pos, level, { rng: r });
+  const s = createSearch(pos, level, { rng: r, ...(timeMs !== undefined ? { timeMs } : {}), ...(maxDepth !== undefined ? { maxDepth } : {}) });
   const st = stats[level];
   const t0 = performance.now();
   let res;

@@ -2,6 +2,7 @@
 // musibat = navbatdagi tomon ustun. Rejimlar:
 //   'material' — faqat dona qiymatlari (Easy)
 //   'pst'      — material + dona-katak jadvallari (Normal); qirol jadvali o'yin oxirida almashadi
+//   'full'     — pst + piyoda tuzilishi (qo'sh, yakka, o'tgan), fil juftligi, rux ustunlari (Hard)
 // Jadvallar: Tomasz Michniewski "Simplified Evaluation Function" (umumiy foydalanishdagi standart jadval).
 import { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, BLACK } from '../engine/board.js';
 
@@ -121,5 +122,83 @@ export function evaluate(pos, mode) {
     if (p & BLACK) score -= VALUE[t] + table[rank * 8 + file];            // qora uchun jadval ko'zguda
     else score += VALUE[t] + table[(7 - rank) * 8 + file];
   }
+  if (mode === 'full') score += structure(b, endgame);
   return pos.side === 0 ? score : 0 - score;   // 0 - 0 = +0 (-0 emas)
+}
+
+// ---------- 'full' (Hard): piyoda tuzilishi, fil juftligi, rux ustunlari ----------
+const BISHOP_PAIR = 30;
+const DOUBLED = -12;                 // har ortiqcha piyoda uchun
+const ISOLATED = -14;
+const PASSED = [0, 8, 14, 26, 46, 78, 124, 0];   // siljish (1..6 qator) bo'yicha; o'yin oxirida 1.6x
+const ROOK_OPEN = 18;
+const ROOK_SEMI = 8;
+
+// Vaqtinchalik buferlar (qayta ishlatiladi): [rang][ustun]
+const pawnCnt = [new Int8Array(8), new Int8Array(8)];
+const pawnHigh = [new Int8Array(8), new Int8Array(8)];   // eng ilgari surilgan piyoda qatori (oq: eng yuqori, qora: eng past)
+const pawnLow = [new Int8Array(8), new Int8Array(8)];    // eng orqadagi
+const pawnList = [new Int16Array(8), new Int16Array(8)];
+const rookFiles = [new Int8Array(10), new Int8Array(10)];   // promotion tufayli 2 tadan ko`p rux bo`lishi mumkin
+
+/** Oq nuqtai nazaridan qo'shimcha baho (cp). */
+function structure(b, endgame) {
+  let wp = 0; let bp = 0; let wr = 0; let br = 0; let wb = 0; let bbs = 0;
+  for (let c = 0; c < 2; c++) { pawnCnt[c].fill(0); pawnHigh[c].fill(-1); pawnLow[c].fill(8); }
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 0x88) { sq += 7; continue; }
+    const p = b[sq];
+    if (!p) continue;
+    const t = p & 7;
+    const c = p & BLACK ? 1 : 0;
+    const f = sq & 7;
+    const r = sq >> 4;
+    if (t === PAWN) {
+      pawnCnt[c][f]++;
+      if (r > pawnHigh[c][f]) pawnHigh[c][f] = r;
+      if (r < pawnLow[c][f]) pawnLow[c][f] = r;
+      if (c) pawnList[1][bp++] = sq; else pawnList[0][wp++] = sq;
+    } else if (t === ROOK) {
+      if (c) rookFiles[1][br++] = f; else rookFiles[0][wr++] = f;
+    } else if (t === BISHOP) {
+      if (c) bbs++; else wb++;
+    }
+  }
+  let s = 0;
+  if (wb >= 2) s += BISHOP_PAIR;
+  if (bbs >= 2) s -= BISHOP_PAIR;
+  for (let f = 0; f < 8; f++) {
+    if (pawnCnt[0][f] > 1) s += DOUBLED * (pawnCnt[0][f] - 1);
+    if (pawnCnt[1][f] > 1) s -= DOUBLED * (pawnCnt[1][f] - 1);
+  }
+  const mul = endgame ? 1.6 : 1;
+  for (let i = 0; i < wp; i++) {                       // oq piyodalar
+    const sq = pawnList[0][i];
+    const f = sq & 7;
+    const r = sq >> 4;
+    if (!(f > 0 && pawnCnt[0][f - 1]) && !(f < 7 && pawnCnt[0][f + 1])) s += ISOLATED;
+    let passed = pawnHigh[1][f] <= r;
+    if (f > 0 && pawnHigh[1][f - 1] > r) passed = false;
+    if (f < 7 && pawnHigh[1][f + 1] > r) passed = false;
+    if (passed) s += Math.round(PASSED[r] * mul);
+  }
+  for (let i = 0; i < bp; i++) {                       // qora piyodalar (ko'zguda)
+    const sq = pawnList[1][i];
+    const f = sq & 7;
+    const r = sq >> 4;
+    if (!(f > 0 && pawnCnt[1][f - 1]) && !(f < 7 && pawnCnt[1][f + 1])) s -= ISOLATED;
+    let passed = pawnLow[0][f] >= r;
+    if (f > 0 && pawnLow[0][f - 1] < r) passed = false;
+    if (f < 7 && pawnLow[0][f + 1] < r) passed = false;
+    if (passed) s -= Math.round(PASSED[7 - r] * mul);
+  }
+  for (let i = 0; i < wr; i++) {
+    const f = rookFiles[0][i];
+    if (!pawnCnt[0][f]) s += pawnCnt[1][f] ? ROOK_SEMI : ROOK_OPEN;
+  }
+  for (let i = 0; i < br; i++) {
+    const f = rookFiles[1][i];
+    if (!pawnCnt[1][f]) s -= pawnCnt[0][f] ? ROOK_SEMI : ROOK_OPEN;
+  }
+  return s;
 }

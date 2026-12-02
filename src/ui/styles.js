@@ -188,7 +188,7 @@ export const CSS = `
 .ch-seg-btn{flex:1 1 0;min-height:44px;padding:4px 8px;border:0;border-radius:10px;background:transparent;color:var(--text-dim);
   font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}
 .ch-seg-btn.is-on{background:var(--brand);color:var(--brand-ink)}
-.ch-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.ch-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .ch-level-btn{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;
   border-radius:12px;border:2px solid var(--stroke);background:var(--surface-2);cursor:pointer;touch-action:manipulation}
 .ch-level-btn strong{font-size:15px}

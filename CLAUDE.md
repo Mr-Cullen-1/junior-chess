@@ -88,7 +88,8 @@ node scripts/shot.mjs out.png 360 640 uz e2e4,e7e5 [wood|marble|cyber]   # skrin
 ```
 
 ### AI (src/ai/)
-- `eval.js` (material / pst), `levels.js` (daraja sozlamalari, `thinkDelay`), `search.js` (`bestMove` sinxron, `createSearch().step()` bo'lakli; bir kod yo'li). Tasodif faqat yakuniy tanlovda (`opts.rng`) — testlar deterministik.
+- `eval.js` (material / pst / full), `levels.js` (daraja sozlamalari, `thinkDelay`), `search.js` (`bestMove` sinxron, `createSearch().step()` bo'lakli; bir kod yo'li), `tt.js` (transposition table), `book.js` (debyut kitobi, xesh bo'yicha). Tasodif faqat yakuniy tanlovda va kitobda (`opts.rng`) — testlar deterministik; Hard da vaqt limiti (`timeMs`) natijani mashinaga bog'laydi, shuning uchun deterministik testlarda `timeMs: Infinity, maxDepth: N` beriladi.
+- Qidiruv tugunlari `begin/next/apply/end` primitivlari orqali yuradi: rekursiv `negamax` va bo'lakli aniq stek sikli bir xil mantiqdan foydalanadi (Easy/Normal/Hard bitta kod yo'li).
 - AI tezlik uchun engine ning ichki API sidan foydalanadi (`pos._legal/_make/_unmake/_toPublic`, `generatePseudo`) — bu AI va engine bir qatlam bo'lgani uchun ruxsat; UI esa faqat ochiq API va `createSearch`/`runSearch` (`src/ui/aiRunner.js`) dan foydalanadi.
 - `createSearch` har step() oxirida `pos` ni asl holatida qoldiradi (UI o'qishi xavfsiz). UI qidiruvni pauza/yangi o'yin/unmount da `job.cancel()` bilan to'xtatadi.
 

@@ -639,10 +639,10 @@ await test("touch: bosib-yurish va sudrash (barmoq), touch-action: none; sozlash
 });
 
 // ================= KOMPYUTERGA QARSHI (PvPC) =================
-await test("PvPC sozlash: rejim tanlagich, 2 daraja, 3 rang; ismlar va Auto-Flip yo'q", async () => {
+await test("PvPC sozlash: rejim tanlagich, 3 daraja, 3 rang; ismlar va Auto-Flip yo'q", async () => {
   const p = await openSetup(360, 640);
   await p.click('.ch-seg-btn:nth-child(2)');
-  assert.equal(await count(p, '[data-level]'), 2);
+  assert.equal(await count(p, '[data-level]'), 3);
   assert.equal(await count(p, '[data-color]'), 3);
   assert.equal(await count(p, '.ch-input'), 0);
   assert.equal(await count(p, '.ch-switch'), 0);
@@ -777,6 +777,35 @@ await test("PvPC: Easy bilan bir necha yurish almashinuvi; natija yuborilmaydi, 
   assert.ok(n >= 1, 'hech bo\'lmaganda bitta yurish juftligi o\'ynalishi kerak');
   assert.equal((await log(p, 'start')).length, 1);
   assert.equal((await log(p, 'end')).length, 0);
+  await p.close();
+});
+
+await test("PvPC Hard: modeId hard; kitobdan birinchi yurish; keyin har javob <= 3.5 s va sahifa qotmaydi (rAF oralig'i < 150 ms)", async () => {
+  const p = await openPvc(360, 640, { level: 'hard', color: 'b' });
+  assert.equal((await log(p, 'start'))[0].p.modeId, 'hard');
+  assert.ok((await text(p, '.ch-card.is-ai')).includes('Hard'));
+  await p.evaluate(() => {
+    window.__gap = 0;
+    let last = performance.now();
+    const loop = () => { const n = performance.now(); window.__gap = Math.max(window.__gap, n - last); last = n; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+  await waitMoves(p, 1, 8000);                              // kitob: 700-1200 ms
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  // kitobdan chiqish uchun g'alati yurishlar; har javob vaqtini o'lchaymiz
+  let worst = 0;
+  for (const mv of ['a7a6', 'h7h6', 'b7b6']) {
+    const before = (await sans(p)).length;
+    const t0 = Date.now();
+    await click(p, mv.slice(0, 2)); await click(p, mv.slice(2));
+    if ((await sans(p)).length === before) break;          // yurish noqonuniy bo'lib qoldi (kompyuter yo'lni to'sgan)
+    await waitMoves(p, before + 2, 8000);
+    worst = Math.max(worst, Date.now() - t0);
+    await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  }
+  assert.ok(worst <= 3500, `kompyuter javobi ${worst} ms`);
+  const gap = await p.evaluate(() => window.__gap);
+  assert.ok(gap < 150, `eng uzun kadr oralig'i ${gap.toFixed(0)} ms`);
   await p.close();
 });
 

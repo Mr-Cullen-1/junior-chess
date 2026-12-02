@@ -4,7 +4,7 @@ import { TIME_CONTROLS } from './clock.js';
 import { LEVEL_IDS } from '../ai/levels.js';
 import { colorName, t } from './i18n.js';
 
-const LEVEL_KEYS = { easy: ['lvEasy', 'lvEasyDesc'], normal: ['lvNormal', 'lvNormalDesc'] };
+const LEVEL_KEYS = { easy: ['lvEasy', 'lvEasyDesc'], normal: ['lvNormal', 'lvNormalDesc'], hard: ['lvHard', 'lvHardDesc'] };
 const COLORS = ['w', 'r', 'b'];   // oq, tasodifiy, qora
 
 /**

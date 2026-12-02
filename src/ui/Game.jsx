@@ -67,7 +67,7 @@ function useBox() {
 }
 
 const DEFAULT_CONFIG = { mode: 'pvp', level: 'easy', color: 'w', names: { w: '', b: '' }, time: DEFAULT_TIME_CONTROL, autoFlip: true };
-const LEVEL_LABEL = { easy: 'lvEasy', normal: 'lvNormal' };
+const LEVEL_LABEL = { easy: 'lvEasy', normal: 'lvNormal', hard: 'lvHard' };
 
 export default function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetrySave, onExit }) {
   const lang = normLang(langProp);

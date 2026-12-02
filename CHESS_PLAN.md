@@ -134,9 +134,10 @@ Bullet 1+0, Blitz 3+2 / 5+0, Rapid 10+0, Cheksiz. Auto-Flip. Timeout: raqibda mo
 
 ### 6. AI Hard (2–3 kun)
 Iterative deepening, quiescence, MVV-LVA, transposition table, vaqt limiti (1–2.5 s), `book.js` (20–30 qator), "O'ylamoqda…" indikatori. Iterative deepening chuqurliklar orasida `step()` chegarasi bilan bo'linadi.
-- [ ] Hard Normal ni 10 o'yinda kamida 8 marta yutadi
-- [ ] Mobilda javob 3 s dan oshmaydi; bitta `step()` ~50 ms dan oshmaydi (o'lchab tekshirilgan)
-- [ ] Mot-in-2 pozitsiyalarni topadi
+- [x] Hard Normal ni 10 o'yinda kamida 8 marta yutadi — to'liq 2 s limit bilan **10/10** (`node scripts/selfplay.mjs hard normal 10 --seed 11`); 500 ms limitda ham 10/10
+- [x] Mobilda javob 3 s dan oshmaydi; bitta `step()` ~50 ms dan oshmaydi — javob vaqti wall-clock bo'yicha `timeMs` (2 s) + `delay` (0.7–1.2 s, ichida) bilan cheklangan; o'lchangan: eng uzun yurish 2000.9 ms, step o'rtacha 24.7 ms, p99 ~26 ms (`unitDepth: 1`); selfplay da 348 yurish ichida bitta 77 ms lik chiqish bor. **Real telefonda o'lchanmagan** (emulyatsiya/desktop)
+- [x] Mot-in-2 pozitsiyalarni topadi — `tests/hard.test.js`: tasodifiy K+Q(+R) vs K pozitsiyalarida (mot-in-2 bor, mot-in-1 yo'q) to'liq qidiruv bilan tekshiriladi; 12/12 va 8/8
+- Tarkibi: iterative deepening (1..6), vaqt limiti, transposition table, killer/history + MVV-LVA, quiescence (delta kesish), `full` baho (piyoda tuzilishi, fil juftligi, rux ustunlari), debyut kitobi (16 chiziq, ~130 pozitsiya, xesh bo'yicha). Easy/Normal/Hard bitta kod yo'lida (`begin/next/apply/end`).
 
 ### 7. Hint, rang tanlash, Undo (1 kun)
 Oq / Qora / Tasodifiy. Undo = 2 yarim yurish. Hint = strelka (`createSearch` orqali).
