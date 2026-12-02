@@ -3,6 +3,7 @@ import Icon from './Icon.jsx';
 import { BOARD_THEMES } from './theme.js';
 import Mascot from './Mascot.jsx';
 import { ART } from './assets/art.js';
+import ViewToggle from './ViewToggle.jsx';
 import { colorName, t } from './i18n.js';
 
 function useModal(onClose) {
@@ -108,9 +109,9 @@ export function SaveChip({ lang, save, onRetry }) {
 }
 
 /** Menyu: taxta mavzusi (sessiya ichida; saqlanmaydi), yangi o'yin (bosh menyuga), chiqish. */
-export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, sound, onSound, inGame = true, onMainMenu, onExit, onClose }) {
+export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, pieceStyle, onPieceStyle, sound, onSound, inGame = true, onMainMenu, onExit, onClose }) {
   const ref = useModal(onClose);
-  const names = { royal: 'themeRoyal', wood: 'themeWood', marble: 'themeMarble', cyber: 'themeCyber' };
+  const names = { cream: 'themeCream', royal: 'themeRoyal', wood: 'themeWood', marble: 'themeMarble', cyber: 'themeCyber' };
   return (
     <div className="ch-overlay" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="ch-dialog" role="dialog" aria-modal="true" aria-label={t(lang, inGame ? 'menuTitle' : 'settingsTitle')} ref={ref}>
@@ -128,6 +129,8 @@ export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, sound, 
             </button>
           ))}
         </div>
+        <div className="ch-label">{t(lang, 'pieceStyle')}</div>
+        <ViewToggle lang={lang} value={pieceStyle} onChange={onPieceStyle} />
         <div className="ch-label">{t(lang, 'boardTheme')}</div>
         <div className="ch-themes">
           {Object.values(BOARD_THEMES).map((th) => (

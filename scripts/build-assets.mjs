@@ -45,6 +45,31 @@ writeFileSync(
     `export const PIECE_ASPECT = ${(crop.width / crop.height).toFixed(4)}; // en / bo'y\n`,
 );
 
+// ---------- 1b. 3D donalar (satin fildon / abanos; "3D / 2D" ko'rinish tanlovi) ----------
+// Manba: 05_3d_elements/ (512x512, shaffof). 2D dagi kabi umumiy kesish qutisi, balandligi 224 px.
+const piece3d = (color, t) => join(PACK, '05_3d_elements', `3d_${color === 'w' ? 'white' : 'black'}_${NAMES[t]}.png`);
+let box3 = { l: 1e9, t: 1e9, r: -1, b: -1 };
+for (const key of keys) {
+  const { info } = await sharp(piece3d(key[0], key[1])).trim({ threshold: 8 }).toBuffer({ resolveWithObject: true });
+  const l = -info.trimOffsetLeft, t = -info.trimOffsetTop;
+  box3 = { l: Math.min(box3.l, l), t: Math.min(box3.t, t), r: Math.max(box3.r, l + info.width), b: Math.max(box3.b, t + info.height) };
+}
+const crop3 = { left: box3.l, top: box3.t, width: box3.r - box3.l, height: box3.b - box3.t };
+mkdirSync(join(OUT, 'pieces3d'), { recursive: true });
+let piece3dBytes = 0;
+for (const key of keys) {
+  const buf = await sharp(piece3d(key[0], key[1])).extract(crop3).resize({ height: 224 }).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toBuffer();
+  piece3dBytes += buf.length;
+  writeFileSync(join(OUT, 'pieces3d', `${key}.webp`), buf);
+}
+writeFileSync(
+  join(OUT, 'pieces3d.js'),
+  "// AVTOMATIK: scripts/build-assets.mjs. Qo'lda o'zgartirma.\n" +
+    keys.map((k) => `import ${k} from './pieces3d/${k}.webp';`).join('\n') +
+    `\nexport const PIECE_IMG_3D = { ${keys.join(', ')} };\n` +
+    `export const PIECE_ASPECT_3D = ${(crop3.width / crop3.height).toFixed(4)};\n`,
+);
+
 // ---------- 2. Taxta teksturalari (tile swatch dan) ----------
 const SW = join(PACK, '03_2d_boards', 'board_2d_tile_swatches_all.png');
 const tiles = { 'wood-light': 72, 'wood-dark': 232, 'marble-light': 452, 'marble-dark': 612 };
@@ -103,7 +128,7 @@ writeFileSync(
 // Paketdagi SVG lar qorong'i fon uchun och rangli (#f8faff / white) — currentColor ga o'tkaziladi.
 // Rangli qismlar (sariq bulb, kubok, yulduz, ...) saqlanadi.
 const PACK_ICONS = ['undo', 'bulb', 'sound-on', 'sound-off', 'restart', 'play', 'pause', 'check', 'close', 'back', 'info',
-  'attention', 'arrow-right', 'redo', 'infinity', 'star', 'trophy'];
+  'attention', 'arrow-right', 'redo', 'infinity', 'star', 'trophy', 'layers'];
 const icons = {};
 for (const name of PACK_ICONS) {
   const svg = readFileSync(join(PACK, 'icons', `${name}.svg`), 'utf8');
@@ -128,4 +153,4 @@ writeFileSync(
   "// AVTOMATIK: scripts/build-assets.mjs. 64x64 viewBox; rang currentColor.\nexport const ICONS = " + JSON.stringify(icons, null, 2) + ';\n',
 );
 
-console.log(`dona: ${keys.length} ta, ${(pieceBytes / 1024).toFixed(0)} KB (kesish ${crop.width}x${crop.height}) | tekstura: ${(texBytes / 1024).toFixed(0)} KB | mascot: ${(mascotBytes / 1024).toFixed(0)} KB | bezak: ${(artBytes / 1024).toFixed(0)} KB | ikon: ${Object.keys(icons).length} ta`);
+console.log(`dona: ${keys.length} ta, ${(pieceBytes / 1024).toFixed(0)} KB (kesish ${crop.width}x${crop.height}) | 3D dona: ${(piece3dBytes / 1024).toFixed(0)} KB | tekstura: ${(texBytes / 1024).toFixed(0)} KB | mascot: ${(mascotBytes / 1024).toFixed(0)} KB | bezak: ${(artBytes / 1024).toFixed(0)} KB | ikon: ${Object.keys(icons).length} ta`);

@@ -1,4 +1,4 @@
-// Skrinshot: node scripts/shot.mjs <chiqish.png> [w] [h] [lang] [yurishlar, vergul bilan: e2e4,e7e5] [royal|wood|marble|cyber]
+// Skrinshot: node scripts/shot.mjs <chiqish.png> [w] [h] [lang] [yurishlar, vergul bilan: e2e4,e7e5] [cream|royal|wood|marble|cyber]
 // Muhit: TIME=1..5 (vaqt chipi, 5 = cheksiz), AUTOFLIP=1, SETUP_ONLY=1 (faqat sozlash ekrani), DARK=1 (qorong'i mavzu),
 //   PVC=easy|normal|hard (kompyuterga qarshi), PAGE=preview-dev (boshqa yig'ma papka), RESIGN=1 (taslim -> natija oynasi), MENU=1 (menyu oynasi)
 import puppeteer from 'puppeteer-core';
@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const [out, w = '360', h = '640', lang = 'uz', seq = '', theme = 'royal'] = process.argv.slice(2);
+const [out, w = '360', h = '640', lang = 'uz', seq = '', theme = 'cream'] = process.argv.slice(2);
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: +w, height: +h, deviceScaleFactor: 2 });
@@ -31,9 +31,9 @@ for (const mv of seq.split(',').filter(Boolean)) {
     await page.mouse.click(tx, ty);
   }
 }
-if (theme !== 'royal') {
+if (theme !== 'cream') {
   await page.click('[data-act="menu"]');
-  await page.click(`.ch-theme:nth-child(${{ wood: 2, marble: 3, cyber: 4 }[theme]})`);
+  await page.click(`.ch-theme:nth-child(${{ royal: 2, wood: 3, marble: 4, cyber: 5 }[theme]})`);
   await page.keyboard.press('Escape');
 }
 if (process.env.RESIGN) {

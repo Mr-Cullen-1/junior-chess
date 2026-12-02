@@ -272,8 +272,13 @@ Oldingi o'yinlar (Block Puzzle, Bridge Master, MathFishing) bilan bir til:
 - **Fon:** pastel marjon + lavanda nur dog'lari, xira shaxmat naqshi; qorong'i mavzuda indigo.
 - **Kartalar:** oq, 18–28 px radius, 2 px chegara + pastki qirra (`--edge`), yumshoq soya.
 - **Tugmalar (qalin 3D):** 2 px chegara + 4 px pastki qirra, bosilganda 3 px cho'kadi. Oddiy = oq, asosiy = binafsha (`--violet`), bosh CTA ("O'yinni boshlash", "Qayta o'ynash") = Junior to'q sarig'i (`--brand`).
-- **Taxta:** standart `royal` (lavanda / binafsha kataklar), indigo ramka va atrofida binafsha nur; wood / marble / cyber ixtiyoriy.
+- **Taxta:** standart `cream` (krem / karamel kataklar, krem ramka, indigo asos); `royal` (lavanda), wood / marble / cyber ixtiyoriy. Qonuniy yurish nuqtalari yashil.
 - **Murabbiy:** robot + nutq pufagi (holatga qarab poza va matn: "Sening navbating", "Men o'ylayapman…", "Shoh xavf ostida!").
 - **Natija oynasi:** robot + kubok + tanga, 1–3 yulduz, konfetti (g'alaba), yurishlar/vaqt sanash animatsiyasi.
 - **Animatsiyalar:** dona sirpanib qo'nadi, urishda halqa, faol o'yinchi pulsi, soat past vaqtda urishi, shoh xavfida karta silkinishi. Kirish animatsiyalari faqat shaffoflik (bosish koordinatalari siljimasligi uchun). `prefers-reduced-motion` da hammasi o'chadi.
 - **Bezak assetlari:** `GameLab_Final_Design_Package/04_Assets/3D` (kubok, tanga, kristall, sovg'a) → `npm run assets` → `src/ui/assets/art/` (manba papka repoga kirmaydi).
+
+### 14.1 Kirish va o'yin ekrani maketlari (asosiy konsepsiya)
+- **Kirish:** ikki katta rejim kartasi (Duel / AI ga qarshi), tanlangani to'q sariq chegara; pastda bitta panel (vaqt, rang, daraja, 3D/2D, ovoz), o'ng ustunda to'q sariq "O'yinni boshlash".
+- **O'yin (keng):** yuqori panel = logotip | robot + "Junior Chess" + rejim nishoni | ovoz, mavzu, Menyu. Chapda vertikal baho chizig'i (+N yashil nishon), markazda taxta, o'ngda AI kartasi (binafsha chegara) → "Yurishlar tarixi" → o'yinchi kartasi (to'q sariq chegara) → amallar qatori ("3D / 2D", Orqaga, Maslahat (yashil), Burish, Taslim).
+- **Donalar:** standart 3D (satin) to'plami, "3D / 2D" tugmasi bilan 2D ga almashadi (`src/ui/pieces.js`). Maketdagi izometrik taxta takrorlanmaydi — tekis (yuqoridan) ko'rinish.

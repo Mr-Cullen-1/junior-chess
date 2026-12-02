@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { PIECE_IMG } from './assets/pieces.js';
+import { usePieces } from './pieces.js';
 import { TEXTURES } from './assets/textures.js';
 import { BOARD_THEMES, DEFAULT_BOARD_THEME } from './theme.js';
 import { colorName, pieceName, t } from './i18n.js';
@@ -39,6 +39,7 @@ const DRAG_THRESHOLD = 6; // px: bundan kam siljish — oddiy bosish (click)
  * Qoidalarni bilmaydi: legal yurishlarni `movesFrom(sq)` dan oladi, yurishni `onMove(from, to, promotion)` ga beradi.
  */
 function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMove, hint }) {
+  const PIECE_IMG = usePieces();
   const [selected, setSelected] = useState(null);
   const [focusSq, setFocusSq] = useState('e2');
   const [dragging, setDragging] = useState(false);

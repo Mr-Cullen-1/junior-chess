@@ -37,6 +37,7 @@ export default function MoveList({ lang, sans, variant, current, onSelect }) {
 
   return (
     <div className={`ch-moves ch-moves-${variant}`} ref={boxRef} role="log" aria-label={t(lang, 'moves')}>
+      {variant === 'list' && <div className="ch-moves-title">{t(lang, 'movesHistory')}</div>}
       {rows.length === 0 && <span className="ch-moves-empty">{t(lang, 'noMoves')}</span>}
       {rows.map((r, i) => (
         <div className="ch-move-row" key={r.n}>

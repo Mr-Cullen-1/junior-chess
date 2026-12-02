@@ -20,12 +20,13 @@ const COMMON = {
   brand: JUNIOR.orange,               // Junior brendi: bosh CTA ("O'yinni boshlash"), faol aksent, logotip
   brandHover: '#FB6A47',
   brandPressed: '#D9401D',
-  brandEdge: '#BE3515',               // 3D tugmaning pastki qirrasi (bosh CTA)
+  brandEdge: '#BE3515',
+  brandSoft: 'rgba(250, 79, 40, 0.13)',   // tanlangan vaqt chipi foni               // 3D tugmaning pastki qirrasi (bosh CTA)
   violet: JUNIOR.purple,              // oddiy asosiy tugma, tanlov, taxta halqasi
   violetEdge: '#4A2BD0',              // 3D qirra
   onViolet: '#FFFFFF',
   gold: '#FFCF27',                    // yulduz, kubok, "g'olib"
-  legal: '#A3E635',                   // legal yurish nuqtasi, hint, tanlangan katak (taxta ustida)
+  legal: '#2FBF6B',                   // legal yurish nuqtasi, hint, tanlangan katak (taxta ustida)
   capture: '#F59E0B',                 // urish mumkin (halqa)
   lastMove: 'rgba(255, 207, 39, 0.35)',
   radius: '16px',
@@ -58,7 +59,7 @@ export const UI_THEMES = {
     knobOff: '#CFC6D3',
     violetSoft: '#EEE9FF',            // tanlangan element / pufak foni
     glow: 'rgba(255, 255, 255, 0.55)',   // taxta orqasidagi yorug' dog'
-    clockBg: JUNIOR.navy, clockFg: '#FFFFFF',
+    clockBg: '#ECE9F6', clockFg: JUNIOR.navy,
     disabledBg: '#ECEBF5', disabledFg: '#7D7A99',
     edge: '#DAD3F3',                  // oq karta / ikkilamchi tugma pastki qirrasi (3D)
     edgeStrong: '#BFB5EA',
@@ -117,6 +118,11 @@ export const DEFAULT_UI_THEME = 'light';
 
 // 3) Taxta mavzulari. Faqat taxtaga ta'sir qiladi (sahna foni UI mavzusidan).
 export const BOARD_THEMES = {
+  cream: {                            // standart (o'yin maketi): krem va karamel kataklar, krem ramka, indigo asos
+    id: 'cream', light: '#F8EED6', dark: '#C98C50', frame: '#F2E4C3', accent: '#C98C50',
+    white: '#F3ECD8', black: '#24211E', texture: false,
+    coordLight: '#B06F32', coordDark: '#FBF1DC', lastMove: 'rgba(255, 207, 39, 0.34)',
+  },
   royal: {                            // standart: binafsha-lavanda taxta (Junior GameLab uslubi), ramka atrofida nur
     id: 'royal', light: '#EEE9FF', dark: '#8A74F2', frame: '#3B2A9E', accent: '#A794FF',
     white: '#F3ECD8', black: '#24211E', texture: false,
@@ -138,7 +144,7 @@ export const BOARD_THEMES = {
     coordLight: '#9FB3D1', coordDark: '#6F85A8',
   },
 };
-export const DEFAULT_BOARD_THEME = 'royal';
+export const DEFAULT_BOARD_THEME = 'cream';
 
 const kebab = (s) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 

@@ -21,6 +21,7 @@ import { thinkDelay } from '../ai/levels.js';
 import { colorName, normLang, t } from './i18n.js';
 import { DEFAULT_BOARD_THEME, DEFAULT_UI_THEME, themeVars } from './theme.js';
 import { PIECE_IMG } from './assets/pieces.js';
+import { DEFAULT_PIECE_STYLE, PieceStyleContext } from './pieces.js';
 import { CSS } from './styles.js';
 
 export const gameCenterManifest = {
@@ -86,6 +87,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const [session, setSession] = useState(null);            // o'ynalayotgan partiya sozlamalari (setup dan nusxa)
   const [flipped, setFlipped] = useState(false);
   const [themeId, setThemeId] = useState(DEFAULT_BOARD_THEME);
+  const [pieceStyle, setPieceStyle] = useState(DEFAULT_PIECE_STYLE);   // '3d' | '2d' (sessiya ichida)
   const [uiTheme, setUiTheme] = useState(DEFAULT_UI_THEME);   // och (standart) / qorong'i; sessiya ichida
   const [dialog, setDialog] = useState(null);              // null | menu | resign | draw | leave-exit | leave-menu
   const [resultDismissed, setResultDismissed] = useState(false);
@@ -371,7 +373,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const sans = useMemo(() => view.moves.map((m) => m.san), [view.moves]);
 
   const nameOf = (color) => {
-    if (humanColor) return color === humanColor ? t(lang, 'you') : t(lang, 'computer');
+    if (humanColor) return color === humanColor ? `${t(lang, 'you')} (${colorName(lang, color)})` : `AI · ${t(lang, LEVEL_LABEL[aiLevel])}`;
     const typed = session && session.names[color] ? session.names[color].trim() : '';
     return typed || colorName(lang, color);
   };
@@ -438,6 +440,12 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
         { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
       ];
 
+  // Keng maket: Menyu yuqori panelga ko'chadi, o'rniga "3D / 2D" tugmasi
+  const wideActions = [
+    { id: 'view', text: '3D / 2D', icon: 'layers', violet: true, pressed: pieceStyle === '3d', onClick: () => setPieceStyle((v) => (v === '3d' ? '2d' : '3d')) },
+    ...actions.filter((a) => a.id !== 'menu'),
+  ];
+
   const board = sq > 0 && (
     <Board
       lang={lang}
@@ -470,6 +478,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const startSave = screen === 'game' && liveAttempt.active ? describeSave(saveState, liveAttempt.id) : null;
 
   return (
+    <PieceStyleContext.Provider value={pieceStyle}>
     <div
       ref={rootRef}
       className={`chess-app ${wide ? 'ch-wide' : 'ch-tall'} ${compact ? 'ch-compact' : ''} ${uiTheme === 'dark' ? 'is-dark' : ''}`}
@@ -497,6 +506,12 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onSettings={() => setDialog('settings')}
           wide={wide}
           short={root.h > 0 && root.h < 600}
+          sound={soundOn}
+          onSound={setSoundOn}
+          dark={uiTheme === 'dark'}
+          onTheme={setUiTheme}
+          pieceStyle={pieceStyle}
+          onPieceStyle={setPieceStyle}
         />
       ) : (
         <div className="ch-stage">
@@ -510,7 +525,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
                   onSound={setSoundOn}
                   dark={uiTheme === 'dark'}
                   onTheme={setUiTheme}
-                  onExit={() => leave('exit')}
+                  onMenu={() => setDialog('menu')}
                 />
               )}
               <div className="ch-body" style={{ width: bodyW }}>
@@ -521,11 +536,10 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
                   </div>
                 </div>
                 <aside className="ch-side" style={{ width: sideW }}>
-                  {root.h >= 640 && <Coach pose={coach.pose} text={coachText} tone={coach.tone} />}
                   {card(topColor)}
                   <MoveList lang={lang} sans={sans} variant="list" current={shownPly} onSelect={inReview ? setReviewPly : undefined} />
                   {card(bottomColor)}
-                  <ActionBar lang={lang} actions={actions} />
+                  <ActionBar lang={lang} actions={showBar ? wideActions : actions} />
                 </aside>
               </div>
             </>
@@ -547,7 +561,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
 
       {screen === 'setup' && dialog === 'help' && <HelpDialog lang={lang} onClose={() => setDialog(null)} />}
       {screen === 'setup' && dialog === 'settings' && (
-        <MenuDialog lang={lang} inGame={false} themeId={themeId} onTheme={setThemeId} uiTheme={uiTheme} onUiTheme={setUiTheme} sound={soundOn} onSound={setSoundOn} onClose={() => setDialog(null)} />
+        <MenuDialog lang={lang} inGame={false} themeId={themeId} onTheme={setThemeId} uiTheme={uiTheme} onUiTheme={setUiTheme} pieceStyle={pieceStyle} onPieceStyle={setPieceStyle} sound={soundOn} onSound={setSoundOn} onClose={() => setDialog(null)} />
       )}
       {startSave && startSave.startError && (
         <div className="ch-toast"><SaveChip lang={lang} save={startSave} onRetry={() => retry(liveAttempt.id)} /></div>
@@ -559,6 +573,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onTheme={setThemeId}
           uiTheme={uiTheme}
           onUiTheme={setUiTheme}
+          pieceStyle={pieceStyle}
+          onPieceStyle={setPieceStyle}
           sound={soundOn}
           onSound={setSoundOn}
           onMainMenu={() => { setDialog(null); leave('menu'); }}
@@ -624,5 +640,6 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       )}
       {screen === 'game' && paused && <PauseOverlay lang={lang} onResume={resumeGame} />}
     </div>
+    </PieceStyleContext.Provider>
   );
 }

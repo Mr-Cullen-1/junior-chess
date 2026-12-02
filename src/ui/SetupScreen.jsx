@@ -1,8 +1,8 @@
 import Icon from './Icon.jsx';
 import Mascot from './Mascot.jsx';
 import logo from './assets/logo.png';
-import { PIECE_IMG } from './assets/pieces.js';
-import { ART } from './assets/art.js';
+import { usePieces } from './pieces.js';
+import ViewToggle from './ViewToggle.jsx';
 import { SaveChip } from './Dialogs.jsx';
 import { TIME_CONTROLS } from './clock.js';
 import { LEVEL_IDS } from '../ai/levels.js';
@@ -18,8 +18,15 @@ const COLORS = ['w', 'r', 'b'];   // oq, tasodifiy, qora
  * "boshlash" tugmasi pastda yopishib turadi.
  * Eski, hali tasdiqlanmagan natijalar alohida ro'yxatda (guide §7: yangi partiya ularni yashirmasin).
  */
-export default function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry, onHelp, onSettings, wide, short }) {
+/** Yaltiroq 4 uchli yulduzcha (bezak). */
+const Spark = ({ cls }) => (
+  <svg className={`ch-spark ${cls}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" /></svg>
+);
+
+export default function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry, onHelp, onSettings, wide, short, sound, onSound, dark, onTheme, pieceStyle, onPieceStyle }) {
+  const PIECE_IMG = usePieces();
   const pvp = config.mode === 'pvp';
+  const view = <ViewToggle lang={lang} value={pieceStyle} onChange={onPieceStyle} />;
 
   const players = (
     <section className="ch-group" aria-label={t(lang, 'players')}>
@@ -87,7 +94,7 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
 
   const colors = (
     <section className="ch-group" aria-label={t(lang, 'yourColor')}>
-      <div className="ch-label">{t(lang, 'yourColor')}</div>
+      <div className="ch-label">{t(lang, 'colorAndView')}</div>
       <div className="ch-colors" role="radiogroup" aria-label={t(lang, 'yourColor')}>
         {COLORS.map((c) => (
           <button
@@ -99,15 +106,19 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
             data-color={c}
             onClick={() => onConfig({ color: c })}
           >
-            {c === 'r' ? <span className="ch-color-q" aria-hidden="true">?</span> : <img src={PIECE_IMG[`${c}p`]} alt="" draggable={false} />}
-            <span>{c === 'r' ? t(lang, 'colorRandom') : colorName(lang, c)}</span>
+            <span className="ch-color-tile" aria-hidden="true">
+              {c === 'r' ? <span className="ch-color-q">?</span> : <img src={PIECE_IMG[`${c}p`]} alt="" draggable={false} />}
+            </span>
+            <span className="ch-color-name">{c === 'r' ? t(lang, 'colorRandom') : colorName(lang, c)}</span>
           </button>
         ))}
+        {view}
       </div>
     </section>
   );
 
   const flip = (
+    <div className="ch-group ch-flipgroup">
     <button
       type="button"
       role="switch"
@@ -121,6 +132,8 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
       </span>
       <span className="ch-knob" aria-hidden="true" />
     </button>
+    {view}
+    </div>
   );
 
   const actions = (
@@ -143,7 +156,7 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
       onClick={() => onConfig({ mode: m })}
     >
       <span className="ch-mode-check" aria-hidden="true"><Icon name="check" size={16} /></span>
-      <img className="ch-mode-deco" src={m === 'pvp' ? ART.gem : ART.coin} alt="" draggable={false} />
+      <Spark cls="s1" /><Spark cls="s2" /><Spark cls="s3" />
       <span className="ch-mode-art" aria-hidden="true">
         {m === 'pvp' ? (
           <>
@@ -182,6 +195,12 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
             </div>
           </header>
           <div className="ch-topbar-right">
+            {wide && (
+              <>
+                <button type="button" className="ch-icon-btn" data-setup="sound" aria-pressed={sound} aria-label={t(lang, 'soundLabel')} onClick={() => onSound(!sound)}><Icon name={sound ? 'sound-on' : 'sound-off'} size={22} /></button>
+                <button type="button" className="ch-icon-btn" data-setup="theme" aria-pressed={dark} aria-label={t(lang, 'uiTheme')} onClick={() => onTheme(dark ? 'light' : 'dark')}><Icon name={dark ? 'sun' : 'moon'} size={22} /></button>
+              </>
+            )}
             <button type="button" className="ch-icon-btn" data-setup="help" aria-label={t(lang, 'help')} onClick={onHelp}><Icon name="info" size={22} /></button>
             <button type="button" className="ch-icon-btn" data-setup="settings" aria-label={t(lang, 'settingsTitle')} onClick={onSettings}><Icon name="gear" size={22} /></button>
             <button type="button" className="ch-btn ch-exit" data-setup="exit" onClick={onExit}>
@@ -195,10 +214,10 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
           {['pvp', 'pvc'].map(modeCard)}
         </div>
 
-        <div className="ch-panel">
+        <div className={`ch-panel ${pvp ? 'is-pvp' : 'is-pvc'}`}>
           {pvp ? players : levels}
-          {time}
-          {pvp ? flip : colors}
+          {pvp ? time : colors}
+          {pvp ? flip : time}
           {wide && actions}
         </div>
         {!wide && actions}

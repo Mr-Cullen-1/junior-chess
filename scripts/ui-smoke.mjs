@@ -601,8 +601,8 @@ await test("lang prop o'zgarsa partiya qayta boshlanmaydi va urinish qayta boshl
 await test('menyu: mavzu almashadi, Esc yopadi, fokus qaytadi', async () => {
   await act(page, 'menu');
   await page.waitForSelector('.ch-dialog');
-  assert.equal(await count(page, '.theme-royal'), 1);                 // standart taxta — binafsha (royal)
-  await page.click('.ch-theme:nth-child(3)');
+  assert.equal(await count(page, '.theme-cream'), 1);                 // standart taxta — krem
+  await page.click('.ch-theme:nth-child(4)');
   assert.equal(await count(page, '.theme-marble'), 1);
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.ch-dialog'));
@@ -610,7 +610,7 @@ await test('menyu: mavzu almashadi, Esc yopadi, fokus qaytadi', async () => {
   await act(page, 'menu');
   await page.click('.ch-theme:nth-child(1)');
   await page.keyboard.press('Escape');
-  assert.equal(await count(page, '.theme-royal'), 1);
+  assert.equal(await count(page, '.theme-cream'), 1);
 });
 await page.close();
 
@@ -733,7 +733,7 @@ await test("PvPC tasodifiy rang: ikki natijadan biri izchil (kompyuter oq bo'lsa
   const p = await openPvc(360, 640, { level: 'easy', color: 'r' });
   const flipped = (await p.$eval('.ch-sq', (e) => e.dataset.sq)) === 'h1';
   if (flipped) { await waitMoves(p, 1); assert.equal((await sans(p)).length, 1); }
-  else { await sleep(300); assert.equal((await sans(p)).length, 0); assert.equal(await p.$eval('[aria-label="You"]', (e) => e.classList.contains('is-active')), true); }
+  else { await sleep(300); assert.equal((await sans(p)).length, 0); assert.equal(await p.$eval('[aria-label^="You"]', (e) => e.classList.contains('is-active')), true); }
   await p.close();
 });
 
@@ -848,7 +848,7 @@ await test("PvPC Orqaga: 2 yarim yurishni qaytaradi (kompyuterniki va o'zimiznik
   assert.equal(await disabled(p, 'undo'), true);
   await sleep(1500);                                   // kompyuter qayta yurmasligi kerak
   assert.deepEqual(await sans(p), []);
-  assert.equal(await p.$eval('[aria-label="You"]', (e) => e.classList.contains('is-active')), true);
+  assert.equal(await p.$eval('[aria-label^="You"]', (e) => e.classList.contains('is-active')), true);
   await click(p, 'd2'); await click(p, 'd4');          // qayta o'ynash mumkin
   await waitMoves(p, 2);
   assert.equal((await log(p, 'start')).length, 1);
