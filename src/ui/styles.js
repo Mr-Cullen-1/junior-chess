@@ -183,6 +183,40 @@ export const CSS = `
 .ch-others{display:flex;flex-direction:column;gap:6px;width:100%}
 .ch-pending-text{color:var(--text-dim)}
 
+/* ---------- rejim, daraja, rang tanlash ---------- */
+.ch-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--stroke)}
+.ch-seg-btn{flex:1 1 0;min-height:44px;padding:4px 8px;border:0;border-radius:10px;background:transparent;color:var(--text-dim);
+  font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}
+.ch-seg-btn.is-on{background:var(--brand);color:var(--brand-ink)}
+.ch-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.ch-level-btn{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;
+  border-radius:12px;border:2px solid var(--stroke);background:var(--surface-2);cursor:pointer;touch-action:manipulation}
+.ch-level-btn strong{font-size:15px}
+.ch-level-btn span{font-size:11px;color:var(--text-dim)}
+.ch-level-btn.lv-easy.is-on{border-color:var(--easy);background:rgba(52,211,153,.12)}
+.ch-level-btn.lv-normal.is-on{border-color:var(--normal);background:rgba(96,165,250,.12)}
+.ch-level-btn.lv-hard.is-on{border-color:var(--hard);background:rgba(245,158,11,.12)}
+.ch-colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ch-color-dot{display:block;width:22px;height:22px;border-radius:50%;border:2px solid #F3ECD8}
+.ch-color-dot.av-w{background:#F3ECD8}
+.ch-color-dot.av-b{background:#24211E}
+.ch-color-dot.dual{background:linear-gradient(90deg,#F3ECD8 50%,#24211E 50%)}
+.ch-level{flex:none;margin-right:8px;padding:0 8px;border-radius:99px;border:1px solid currentColor;font-size:11px;line-height:16px;font-weight:800}
+.lv-easy .ch-level,.lv-easy .av-ai{color:var(--easy)}
+.lv-normal .ch-level,.lv-normal .av-ai{color:var(--normal)}
+.lv-hard .ch-level,.lv-hard .av-ai{color:var(--hard)}
+.ch-avatar.av-ai{background:var(--surface-2);border-color:currentColor;font-size:13px;letter-spacing:.5px}
+.ch-card.is-ai.lv-easy.is-active{border-color:var(--easy);box-shadow:0 0 14px rgba(52,211,153,.2)}
+.ch-card.is-ai.lv-normal.is-active{border-color:var(--normal);box-shadow:0 0 14px rgba(96,165,250,.22)}
+.ch-card.is-ai.lv-hard.is-active{border-color:var(--hard);box-shadow:0 0 14px rgba(245,158,11,.22)}
+.ch-card.is-ai.is-check{border-color:var(--check)}
+.ch-chip.think{color:var(--text);background:rgba(255,255,255,.1)}
+.ch-dots{display:inline-flex;gap:3px;margin-left:2px}
+.ch-dots i{width:4px;height:4px;border-radius:50%;background:currentColor;animation:ch-dot 1s infinite ease-in-out}
+.ch-dots i:nth-child(2){animation-delay:.15s}
+.ch-dots i:nth-child(3){animation-delay:.3s}
+@keyframes ch-dot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
 /* ---------- saqlash holati ---------- */
 .ch-save{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);color:var(--text-dim)}
 .ch-save.is-queued{color:var(--warn);background:rgba(245,158,11,.14)}
@@ -199,6 +233,7 @@ export const CSS = `
 
 @media (prefers-reduced-motion:reduce){
   .ch-spin{animation:none}
+  .ch-dots i{animation:none;opacity:.7}
   .ch-knob,.ch-knob::after{transition:none}
   .ch-glow{animation:none;opacity:.85}
   .ch-dialog{animation:none}

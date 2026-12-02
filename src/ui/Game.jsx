@@ -12,6 +12,9 @@ import {
   DEFAULT_TIME_CONTROL, createClock, flagged, pauseClock, resumeClock, startClock, stopClock, switchClock, timeControlById,
 } from './clock.js';
 import { capturedSummary, materialShare } from './gameModel.js';
+import { runSearch } from './aiRunner.js';
+import { createSearch } from '../ai/search.js';
+import { thinkDelay } from '../ai/levels.js';
 import { colorName, normLang, t } from './i18n.js';
 import { DEFAULT_BOARD_THEME, themeVars } from './theme.js';
 import { CSS } from './styles.js';
@@ -63,7 +66,8 @@ function useBox() {
   return [ref, box];
 }
 
-const DEFAULT_CONFIG = { names: { w: '', b: '' }, time: DEFAULT_TIME_CONTROL, autoFlip: true };
+const DEFAULT_CONFIG = { mode: 'pvp', level: 'easy', color: 'w', names: { w: '', b: '' }, time: DEFAULT_TIME_CONTROL, autoFlip: true };
+const LEVEL_LABEL = { easy: 'lvEasy', normal: 'lvNormal' };
 
 export default function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetrySave, onExit }) {
   const lang = normLang(langProp);
@@ -102,7 +106,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       reason,
       metrics: { moves },
       data: buildData({
-        result, reason, playerColor: null, san: v.moves.map((m) => m.san),
+        result, reason, playerColor: s.humanColor, san: v.moves.map((m) => m.san),
         timeControl: s.tc.base == null ? 'none' : s.tc.label,
       }),
     });
@@ -115,8 +119,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
 
   /** Pozitsiya yoki vaqt/taslim/durang bilan tugagan partiya -> natija. Qayta chaqirilsa e'tiborsiz (guard Attempt da). */
   useEffect(() => {
-    if (screen === 'game' && view.over) finishAttempt(outcomeFor('pvp', view.result, null), view.result, view.reason);
-  }, [screen, view.over, view.result, view.reason, finishAttempt]);
+    if (screen === 'game' && view.over && session) finishAttempt(outcomeFor(session.modeId, view.result, session.humanColor), view.result, view.reason);
+  }, [screen, session, view.over, view.result, view.reason, finishAttempt]);
 
   const abortAttempt = useCallback(() => finishAttempt('aborted', null, 'player_exit'), [finishAttempt]);
 
@@ -124,12 +128,16 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
     const a = attemptRef.current;
     if (a.active) abortAttempt();                         // bir vaqtda bitta tugallanmagan urinish
     const tc = timeControlById(cfg.time);
+    const pvp = cfg.mode === 'pvp';
+    const modeId = pvp ? 'pvp' : cfg.level;
+    const humanColor = pvp ? null : (cfg.color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : cfg.color);
+    a.modeId = modeId;
     resetGame();
     clockHist.current = [];
     const c = createClock(tc);
     clockRef.current = c ? startClock(c, performance.now(), 'w') : null;
-    setSession({ tc, names: cfg.names, autoFlip: cfg.autoFlip });
-    setFlipped(false);
+    setSession({ modeId, humanColor, tc, names: cfg.names, autoFlip: pvp && cfg.autoFlip });
+    setFlipped(humanColor === 'b');
     setResultDismissed(false);
     setPaused(false);
     setDialog(null);
@@ -212,11 +220,32 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
     if (prev) clockRef.current = { ...prev, since: performance.now() };
   }, [undoMove]);
 
+  // ---------- kompyuter yurishi ----------
+  const humanColor = session ? session.humanColor : null;
+  const aiColor = humanColor ? (humanColor === 'w' ? 'b' : 'w') : null;
+  const aiTurn = screen === 'game' && !!aiColor && !view.over && !paused && view.turn === aiColor;
+  const aiLevel = session ? session.modeId : null;
+
+  useEffect(() => {
+    if (!aiTurn) return undefined;
+    // Qidiruv bo'laklab yuradi (aiRunner): orasida brauzer chizadi. Pauza / yangi o'yin / unmount — bekor qilinadi.
+    const job = runSearch(createSearch(position(), aiLevel), {
+      minDelayMs: thinkDelay(aiLevel),
+      onMove: (mv) => { if (mv) onMove(mv.from, mv.to, mv.promotion); },
+      onError: () => {                                  // kutilmagan xato: o'yin to'xtab qolmasin — birinchi legal yurish
+        const first = position().legalMoves()[0];
+        if (first) onMove(first.from, first.to, first.promotion);
+      },
+    });
+    return () => job.cancel();
+  }, [aiTurn, aiLevel, view.version, position, onMove]);
+
   const goSetup = useCallback(() => { setDialog(null); setScreen('setup'); }, []);
 
   const leave = useCallback((then) => {                  // then: 'exit' | 'menu'
     const a = attemptRef.current;
-    if (live.current.view.over && a.active) finishAttempt(outcomeFor('pvp', live.current.view.result, null), live.current.view.result, live.current.view.reason);
+    const { view: lv, session: ls } = live.current;
+    if (lv.over && a.active) finishAttempt(outcomeFor(ls.modeId, lv.result, ls.humanColor), lv.result, lv.reason);
     if (a.active) {
       if (live.current.view.moves.length > 0) { setDialog(then === 'exit' ? 'leave-exit' : 'leave-menu'); return; }
       abortAttempt();
@@ -245,6 +274,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const sans = useMemo(() => view.moves.map((m) => m.san), [view.moves]);
 
   const nameOf = (color) => {
+    if (humanColor) return color === humanColor ? t(lang, 'you') : t(lang, 'computer');
     const typed = session && session.names[color] ? session.names[color].trim() : '';
     return typed || colorName(lang, color);
   };
@@ -268,6 +298,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       captured={summary[color]}
       advantage={color === 'w' ? Math.max(0, summary.diff) : Math.max(0, -summary.diff)}
       clock={hasClock ? <ClockText lang={lang} clockRef={clockRef} color={color} /> : null}
+      ai={aiColor === color ? { level: aiLevel, label: t(lang, LEVEL_LABEL[aiLevel]) } : null}
+      thinking={aiTurn && aiColor === color}
     />
   );
   const topColor = flipped ? 'w' : 'b';
@@ -280,13 +312,19 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       { id: 'again', icon: 'restart', label: 'actAgain', primary: true, onClick: () => startGame(config) },
       { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
     ]
-    : [
-      { id: 'undo', icon: 'undo', label: 'undo', disabled: !view.moves.length || paused, onClick: undo },
-      { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
-      { id: 'draw', icon: 'draw', label: 'actDraw', disabled: paused, onClick: () => setDialog('draw') },
-      { id: 'resign', icon: 'resign', label: 'actResign', disabled: paused, onClick: () => setDialog('resign') },
-      { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
-    ];
+    : humanColor
+      ? [   // kompyuterga qarshi: Undo/Hint 7-bosqichda; Durang taklifi yo'q (kompyuter rozi bo'lmaydi)
+        { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
+        { id: 'resign', icon: 'resign', label: 'actResign', disabled: paused, onClick: () => setDialog('resign') },
+        { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
+      ]
+      : [
+        { id: 'undo', icon: 'undo', label: 'undo', disabled: !view.moves.length || paused, onClick: undo },
+        { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
+        { id: 'draw', icon: 'draw', label: 'actDraw', disabled: paused, onClick: () => setDialog('draw') },
+        { id: 'resign', icon: 'resign', label: 'actResign', disabled: paused, onClick: () => setDialog('resign') },
+        { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
+      ];
 
   const board = sq > 0 && (
     <Board
@@ -295,7 +333,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       flipped={flipped}
       sq={sq}
       themeId={themeId}
-      interactive={!view.over && !paused}
+      interactive={!view.over && !paused && (!humanColor || view.turn === humanColor)}
       movesFrom={movesFrom}
       onMove={onMove}
     />
@@ -305,7 +343,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const rootStyle = { ...themeVars(themeId), '--col': `${boardPx}px`, '--board-px': `${boardPx}px` };
 
   const histText = (h) => {
-    const base = h.outcome === 'aborted' ? t(lang, 'aborted') : h.result === '1-0' ? t(lang, 'whiteWins') : h.result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw');
+    const base = h.outcome === 'aborted' ? t(lang, 'aborted') : h.outcome === 'success' ? t(lang, 'youWin') : h.outcome === 'failure' ? t(lang, 'compWins') : h.result === '1-0' ? t(lang, 'whiteWins') : h.result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw');
     return `${base} · ${t(lang, 'movesCount')}: ${h.moves}`;
   };
   const pendingAll = unconfirmed(history, saveState).map((h) => ({ ...h, text: histText(h) }));
@@ -371,7 +409,17 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onClose={() => setDialog(null)}
         />
       )}
-      {screen === 'game' && dialog === 'resign' && (
+      {screen === 'game' && dialog === 'resign' && humanColor && (
+        <ConfirmDialog
+          lang={lang}
+          title={t(lang, 'resignYouTitle')}
+          body={t(lang, 'resignYouBody')}
+          confirmLabel={t(lang, 'actResign')}
+          onConfirm={() => { setDialog(null); const r = resignResult(humanColor); endGame(r.result, r.reason); }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {screen === 'game' && dialog === 'resign' && !humanColor && (
         <ResignDialog
           lang={lang}
           names={{ w: nameOf('w'), b: nameOf('b') }}
@@ -404,6 +452,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           lang={lang}
           result={view.result}
           reason={view.reason}
+          title={humanColor ? (view.result === '1/2-1/2' ? t(lang, 'draw') : t(lang, view.result === (humanColor === 'w' ? '1-0' : '0-1') ? 'youWin' : 'compWins')) : undefined}
+          trophy={humanColor ? view.result === (humanColor === 'w' ? '1-0' : '0-1') : undefined}
           moves={view.moves.length}
           seconds={final ? final.seconds : 0}
           save={final ? describeSave(saveState, final.attemptId) : null}

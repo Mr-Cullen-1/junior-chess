@@ -37,7 +37,7 @@ async function openSetup(w, h, { lang = 'en', touch = false } = {}) {
 const TIMES = { bullet: 1, blitz3: 2, blitz5: 3, rapid: 4, none: 5 };
 /** Sozlash ekranida vaqt va Auto-Flip ni tanlab "O'yinni boshlash" ni bosadi. */
 async function startGame(page, { time = 'none', autoFlip = false, names } = {}) {
-  await page.click(`.ch-time:nth-child(${TIMES[time]})`);
+  await page.click(`.ch-times .ch-time:nth-child(${TIMES[time]})`);
   const on = await page.$eval('.ch-switch', (e) => e.getAttribute('aria-checked') === 'true');
   if (on !== autoFlip) await page.click('.ch-switch');
   if (names) {
@@ -48,6 +48,24 @@ async function startGame(page, { time = 'none', autoFlip = false, names } = {}) 
   await page.waitForSelector('.ch-board');
   await settle(page);
 }
+/** Kompyuterga qarshi: rejim, daraja, rang, vaqt tanlab boshlaydi. */
+async function startPvc(page, { level = 'easy', color = 'w', time = 'none' } = {}) {
+  await page.click('.ch-seg-btn:nth-child(2)');
+  await page.click(`[data-level="${level}"]`);
+  await page.click(`[data-color="${color}"]`);
+  await page.click(`.ch-times .ch-time:nth-child(${TIMES[time]})`);
+  await page.click('.ch-start');
+  await page.waitForSelector('.ch-board');
+  await settle(page);
+}
+const openPvc = async (w, h, opts = {}) => {
+  const { lang, touch, ...game } = opts;
+  const page = await openSetup(w, h, { lang, touch });
+  await startPvc(page, game);
+  return page;
+};
+const waitMoves = (page, n, timeout = 6000) => page.waitForFunction((k) => document.querySelectorAll('.ch-move').length >= 0 && [...document.querySelectorAll('.ch-move')].filter((e) => e.textContent).length >= k, { timeout }, n);
+
 const open = async (w, h, opts = {}) => {
   const { lang, touch, ...game } = opts;
   const page = await openSetup(w, h, { lang, touch });
@@ -131,7 +149,7 @@ for (const [w, h] of SIZES) {
 await test("sozlash ekrani: standart qiymatlar; 'O'yinni boshlash' roppa-rosa bitta onAttemptStart (levelId: null, UUID, modeId pvp)", async () => {
   const p = await openSetup(360, 640);
   assert.equal(await count(p, '.ch-board'), 0);
-  assert.equal(await p.$eval('.ch-time.is-on strong', (e) => e.textContent), '5+0');
+  assert.equal(await p.$eval('.ch-times .ch-time.is-on strong', (e) => e.textContent), '5+0');
   assert.equal(await p.$eval('.ch-switch', (e) => e.getAttribute('aria-checked')), 'true');
   assert.equal((await log(p, 'start')).length, 0, 'ekran ochilganda urinish boshlanmasligi kerak');
   await p.click('.ch-start');
@@ -541,7 +559,7 @@ await test('klaviatura: strelkalar + Enter bilan yurish (oq e4 -> e5)', async ()
   await page.keyboard.press('Enter');
   assert.equal(await page.$eval('.ch-sq.is-selected', (e) => e.dataset.sq), 'e4');
   await page.keyboard.press('ArrowUp');
-  assert.equal(await page.evaluate(() => document.activeElement.dataset.sq), 'e5');
+  await page.waitForFunction(() => document.activeElement && document.activeElement.dataset.sq === 'e5');   // fokus rAF da ko'chadi
   await page.keyboard.press('Enter');
   assert.deepEqual(await sans(page), ['e4', 'd5', 'e5']);
 });
@@ -601,7 +619,7 @@ await test('promotion: axb8 -> 4 dona, hech biri oldindan tanlanmagan, Esc bekor
 
 await test("touch: bosib-yurish va sudrash (barmoq), touch-action: none; sozlash ekrani ham touch bilan", async () => {
   const p = await openSetup(360, 640, { touch: true });
-  await p.tap('.ch-time:nth-child(5)');
+  await p.tap('.ch-times .ch-time:nth-child(5)');
   await p.tap('.ch-start');
   await p.waitForSelector('.ch-board');
   await settle(p);
@@ -617,6 +635,148 @@ await test("touch: bosib-yurish va sudrash (barmoq), touch-action: none; sozlash
   await h.end();
   assert.deepEqual(await sans(p), ['e4', 'd5']);
   assert.equal(await p.$eval('.ch-grid', (g) => getComputedStyle(g).touchAction), 'none');
+  await p.close();
+});
+
+// ================= KOMPYUTERGA QARSHI (PvPC) =================
+await test("PvPC sozlash: rejim tanlagich, 2 daraja, 3 rang; ismlar va Auto-Flip yo'q", async () => {
+  const p = await openSetup(360, 640);
+  await p.click('.ch-seg-btn:nth-child(2)');
+  assert.equal(await count(p, '[data-level]'), 2);
+  assert.equal(await count(p, '[data-color]'), 3);
+  assert.equal(await count(p, '.ch-input'), 0);
+  assert.equal(await count(p, '.ch-switch'), 0);
+  const m = await p.evaluate(layoutProbe);
+  assert.ok(!m.overflowX && !m.docScroll, 'PvPC sozlash ekrani gorizontal skroll');
+  assert.ok(m.btns.every(([bw, bh]) => bw >= 44 && bh >= 44), `tugma < 44px: ${JSON.stringify(m.btns)}`);
+  await p.click('.ch-seg-btn:nth-child(1)');
+  assert.equal(await count(p, '.ch-input'), 2);
+  await p.close();
+});
+
+await test("PvPC Easy (oq): modeId easy; kompyuter o'ylayotganda 'O'ylamoqda' chipi va taxta qotgan; keyin javob beradi, taxta ochiladi", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'w' });
+  const start = (await log(p, 'start'))[0].p;
+  assert.equal(start.modeId, 'easy');
+  assert.equal(start.levelId, null);
+  assert.equal(await count(p, '.ch-card.is-ai'), 1);
+  assert.ok((await text(p, '.ch-card.is-ai')).includes('Easy'));
+  await click(p, 'e2'); await click(p, 'e4');
+  await p.waitForSelector('.ch-card.is-ai .ch-chip.think', { timeout: 2000 });
+  assert.equal(await count(p, '.is-own'), 0, 'kompyuter yurayotganda taxta qotishi kerak');
+  assert.equal(await count(p, '.ch-sq.is-selected'), 0);
+  await waitMoves(p, 2);
+  await p.waitForFunction(() => !document.querySelector('.ch-chip.think') && document.querySelectorAll('.is-own').length > 0);
+  assert.equal((await sans(p)).length, 2);
+  assert.equal(await p.$eval('.ch-card.is-ai', (e) => e.classList.contains('is-active')), false);
+  await p.close();
+});
+
+await test("PvPC: harakatlar paneli (Burish, Taslim, Menyu) — Durang/Orqaga yo'q; taslim -> failure, data.playerColor, reason resign", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'w' });
+  assert.deepEqual(await p.$$eval('[data-act]', (b) => b.map((x) => x.dataset.act)), ['flip', 'resign', 'menu']);
+  await act(p, 'resign');
+  await p.waitForSelector('.ch-dialog');
+  assert.ok((await text(p, '.ch-dialog-title')).includes('Resign?'));
+  await dlg(p, 'Cancel');
+  await sleep(100);
+  assert.equal((await log(p, 'end')).length, 0);
+  await act(p, 'resign');
+  await dlg(p, 'Resign');
+  await p.waitForFunction(() => document.querySelector('.ch-dialog-title')?.textContent === 'Computer wins');
+  const ends = await log(p, 'end');
+  assert.equal(ends.length, 1);
+  assert.equal(ends[0].r.outcome, 'failure');
+  assert.equal(ends[0].r.reason, 'resign');
+  assert.equal(ends[0].r.data.playerColor, 'w');
+  assert.equal(ends[0].r.data.result, '0-1');
+  await p.close();
+});
+
+await test("PvPC: odam qora tanlasa kompyuter (oq) birinchi yuradi, taxta qora pastda aylangan", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'b' });
+  assert.equal(await p.$eval('.ch-sq', (e) => e.dataset.sq), 'h1');
+  assert.equal(await p.$eval('.ch-card.is-ai', (e) => e.classList.contains('is-active')), true);
+  await waitMoves(p, 1);
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  assert.equal((await sans(p)).length, 1);
+  // endi qora yuradi: oq dona tanlanmaydi, qora tanlanadi
+  await click(p, 'e7');
+  assert.equal(await count(p, '.ch-sq.is-selected'), 1);
+  await p.close();
+});
+
+await test("PvPC tasodifiy rang: ikki natijadan biri izchil (kompyuter oq bo'lsa birinchi yurish qiladi)", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'r' });
+  const flipped = (await p.$eval('.ch-sq', (e) => e.dataset.sq)) === 'h1';
+  if (flipped) { await waitMoves(p, 1); assert.equal((await sans(p)).length, 1); }
+  else { await sleep(300); assert.equal((await sans(p)).length, 0); assert.equal(await p.$eval('[aria-label="You"]', (e) => e.classList.contains('is-active')), true); }
+  await p.close();
+});
+
+await test("PvPC Normal: modeId normal, javob beradi; o'ylash vaqtida sahifa qotmaydi (rAF oralig'i < 150 ms)", async () => {
+  const p = await openPvc(360, 640, { level: 'normal', color: 'b' });   // kompyuter darhol o'ylaydi
+  assert.equal((await log(p, 'start'))[0].p.modeId, 'normal');
+  await p.evaluate(() => {
+    window.__gap = 0;
+    let last = performance.now();
+    const loop = () => { const n = performance.now(); window.__gap = Math.max(window.__gap, n - last); last = n; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+  await waitMoves(p, 1, 8000);
+  await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0);
+  await playClicks(p, 'e7e5');
+  await waitMoves(p, 3, 8000);
+  const gap = await p.evaluate(() => window.__gap);
+  assert.ok(gap < 150, `eng uzun kadr oralig'i ${gap.toFixed(0)} ms`);
+  await p.close();
+});
+
+await test("PvPC: vkladka yashirinsa kompyuter qidiruvi to'xtaydi (yurish qilmaydi), qaytib 'Davom etish' bosilsa davom etadi", async () => {
+  const p = await openPvc(360, 640, { level: 'normal', color: 'b' });
+  await setHidden(p, true);
+  await sleep(1500);                         // kompyuter kechikishi (500-900 ms) dan uzoqroq
+  assert.equal((await sans(p)).length, 0, 'yashirin vkladkada kompyuter yurmasligi kerak');
+  await setHidden(p, false);
+  await p.click('.ch-dialog .ch-btn');       // Davom etish
+  await waitMoves(p, 1, 8000);
+  assert.equal((await log(p, 'end')).length, 0);
+  await p.close();
+});
+
+await test("PvPC: kompyuter o'ylayotganda chiqish — aborted + player_exit, keyin onExit; keyin xato/yurish yo'q", async () => {
+  const p = await openPvc(360, 640, { level: 'normal', color: 'b' });
+  await act(p, 'menu');
+  await dlg(p, 'Exit');
+  await sleep(1500);
+  assert.deepEqual(await p.evaluate(() => window.__log.map((e) => e.type)), ['start', 'end', 'exit']);
+  const r = (await log(p, 'end'))[0].r;
+  assert.equal(r.outcome, 'aborted');
+  assert.equal(r.reason, 'player_exit');
+  assert.deepEqual(r.metrics, { moves: 0 });
+  await p.close();
+});
+
+await test("PvPC: Easy bilan bir necha yurish almashinuvi; natija yuborilmaydi, urinish bitta", async () => {
+  const p = await openPvc(360, 640, { level: 'easy', color: 'w' });
+  const plan = ['e2e4', 'g1f3', 'f1c4', 'e1g1'];
+  let n = 0;
+  for (const mv of plan) {
+    const before = (await sans(p)).length;
+    const [from, to] = [mv.slice(0, 2), mv.slice(2)];
+    await p.waitForFunction(() => document.querySelectorAll('.is-own').length > 0, { timeout: 6000 });
+    if (!(await p.evaluate((f) => { const e = document.querySelector(`[data-sq="${f}"]`); return e && e.classList.contains('is-own'); }, from))) break;   // kompyuter yo'lni to'sgan bo'lishi mumkin
+    await click(p, from);
+    const legal = await count(p, '.ch-dot, .ch-ring');
+    if (!legal) break;
+    await click(p, to);
+    if ((await sans(p)).length === before) break;       // noqonuniy bo'lib qoldi (tasodifiy javob) — to'xtatamiz
+    await waitMoves(p, before + 2, 8000);
+    n++;
+  }
+  assert.ok(n >= 1, 'hech bo\'lmaganda bitta yurish juftligi o\'ynalishi kerak');
+  assert.equal((await log(p, 'start')).length, 1);
+  assert.equal((await log(p, 'end')).length, 0);
   await p.close();
 });
 

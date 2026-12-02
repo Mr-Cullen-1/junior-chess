@@ -126,10 +126,11 @@ Bullet 1+0, Blitz 3+2 / 5+0, Rapid 10+0, Cheksiz. Auto-Flip. Timeout: raqibda mo
 
 ### 5. AI Easy → Normal (2 kun)
 `eval.js` (material, PST), `search.js` (minimax → alpha-beta + capture ordering; `bestMove` va `createSearch().step()`), `levels.js`. Worker yo'q (A.3).
-- [ ] UI qotmaydi: `step()` bo'laklari qisqa, orasida brauzer chizadi
-- [ ] `bestMove` va `createSearch` bir xil yurish beradi (bir xil seed/tasodifiysiz rejimda)
-- [ ] Easy ba'zida xato qiladi, lekin 1 yurishlik motni ko'radi
-- [ ] Normal Easy ni 10 o'yinda kamida 8 marta yutadi (AI vs AI skript)
+- [x] UI qotmaydi: `step()` bo'laklari qisqa, orasida brauzer chizadi — `selfplay.mjs`: eng uzun step ~27 ms (sliceMs 25); brauzerda `test:ui`: Normal o'ylayotganda rAF oralig'i < 150 ms. Tepa 3 qatlam aniq stekda (`splitPlies`), pauzada pozitsiya asl holatga qaytariladi
+- [x] `bestMove` va `createSearch` bir xil yurish beradi (bir xil seed/tasodifiysiz rejimda) — `tests/ai.test.js` (ikkala daraja, bir nechta pozitsiya, har xil `sliceMs`/`splitPlies`)
+- [x] Easy ba'zida xato qiladi, lekin 1 yurishlik motni ko'radi — xato ulushi ~19% (testda 8–35%), mot-in-1 hatto "xato" tasodifida ham topiladi
+- [x] Normal Easy ni 10 o'yinda kamida 8 marta yutadi (AI vs AI skript) — 4 xil seed × 10 o'yin = **40/40** (`node scripts/selfplay.mjs normal easy 10 --seed N`)
+- Qo'shimcha (UI): PvPC rejimi — sozlash ekranida rejim tanlagich, daraja (Easy/Normal), rang (Oq/Tasodifiy/Qora — 7-bosqichdagi rang tanlash shu yerda qilindi), "O'ylamoqda…" belgisi, taslim; `modeId` = daraja, `outcome` success/failure/finished; pauzada qidiruv to'xtaydi. Undo/Hint — 7-bosqichda, Hard — 6-bosqichda.
 
 ### 6. AI Hard (2–3 kun)
 Iterative deepening, quiescence, MVV-LVA, transposition table, vaqt limiti (1–2.5 s), `book.js` (20–30 qator), "O'ylamoqda…" indikatori. Iterative deepening chuqurliklar orasida `step()` chegarasi bilan bo'linadi.
@@ -140,6 +141,7 @@ Iterative deepening, quiescence, MVV-LVA, transposition table, vaqt limiti (1–
 ### 7. Hint, rang tanlash, Undo (1 kun)
 Oq / Qora / Tasodifiy. Undo = 2 yarim yurish. Hint = strelka (`createSearch` orqali).
 - [ ] AI o'ylayotganda Undo/Hint bloklanadi
+- (Rang tanlash — Oq / Qora / Tasodifiy — 5-bosqichda allaqachon qo'shilgan; qolgani: Undo = 2 yarim yurish, Hint.)
 
 ### 8. Polish va saqlash holati (2 kun)
 Web Audio tovushlari (foydalanuvchi harakatidan keyin yoqiladi, o'chirib qo'yish mumkin, ovoz ishlamasa o'yin to'xtamaydi), animatsiya 150–200 ms, Game Over modali (Qayta o'ynash / Taxtani ko'rish / Bosh menyu), **saveState ko'rsatish** (`queued`/`saving`/`error`, `onRetrySave`, eski tasdiqlanmagan natijalar ro'yxati), `lang` ga ergashish, instruksiya.

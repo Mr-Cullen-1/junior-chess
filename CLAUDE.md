@@ -82,9 +82,15 @@ npm run check     # dist/chess.jsx ni LMS kontrakti bo'yicha tekshirish
 npm run dev       # build --watch
 npm run assets    # chess_game_assets_pack/ -> src/ui/assets/ (kichraytirilgan dona/tekstura/ikon; faqat asset o'zgarganda)
 npm run preview   # preview/index.html — o'yinni LMS siz brauzerda ochish (mock host, ?w=360&h=640&lang=uz)
+node scripts/selfplay.mjs normal easy 10 [--seed N]   # AI vs AI (ranglar navbatma-navbat), natija + step() uzunliklari
 npm run test:ui   # haqiqiy Chrome da UI tekshiruvi (maket 9 o'lchamda, click/drag/touch/klaviatura, promotion, mot) — Chrome kerak
 node scripts/shot.mjs out.png 360 640 uz e2e4,e7e5 [wood|marble|cyber]   # skrinshot (yurishlar bosish bilan)
 ```
+
+### AI (src/ai/)
+- `eval.js` (material / pst), `levels.js` (daraja sozlamalari, `thinkDelay`), `search.js` (`bestMove` sinxron, `createSearch().step()` bo'lakli; bir kod yo'li). Tasodif faqat yakuniy tanlovda (`opts.rng`) — testlar deterministik.
+- AI tezlik uchun engine ning ichki API sidan foydalanadi (`pos._legal/_make/_unmake/_toPublic`, `generatePseudo`) — bu AI va engine bir qatlam bo'lgani uchun ruxsat; UI esa faqat ochiq API va `createSearch`/`runSearch` (`src/ui/aiRunner.js`) dan foydalanadi.
+- `createSearch` har step() oxirida `pos` ni asl holatida qoldiradi (UI o'qishi xavfsiz). UI qidiruvni pauza/yangi o'yin/unmount da `job.cancel()` bilan to'xtatadi.
 
 ### Ish tartibi
 - Bosqichlarni B bo'limdagi tartibda bajar. Har bosqich oxirida `npm test`, `npm run build` va `npm run check` yashil.

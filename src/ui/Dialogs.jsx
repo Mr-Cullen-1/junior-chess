@@ -162,14 +162,14 @@ const REASON_KEY = {
 };
 
 /** O'yin tugadi oynasi: natija, sabab, ko'rsatkichlar, saqlash holati va 3 amal (qayta o'ynash / taxtani ko'rish / bosh menyu). */
-export function GameOverDialog({ lang, result, reason, moves, seconds, save, onRetry, others = [], onRetryOther, onPlayAgain, onViewBoard, onMainMenu }) {
+export function GameOverDialog({ lang, result, reason, title: titleProp, trophy, moves, seconds, save, onRetry, others = [], onRetryOther, onPlayAgain, onViewBoard, onMainMenu }) {
   const ref = useModal(onViewBoard);
-  const title = result === '1-0' ? t(lang, 'whiteWins') : result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw');
+  const title = titleProp || (result === '1-0' ? t(lang, 'whiteWins') : result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw'));
   const draw = result === '1/2-1/2';
   return (
     <div className="ch-overlay">
       <div className="ch-dialog ch-over" role="dialog" aria-modal="true" aria-label={t(lang, 'gameOver')} ref={ref}>
-        <Icon name={draw ? 'info' : 'trophy'} size={56} className="ch-over-icon" />
+        <Icon name={trophy === undefined ? (draw ? 'info' : 'trophy') : trophy ? 'trophy' : 'info'} size={56} className="ch-over-icon" />
         <h2 className="ch-dialog-title">{title}</h2>
         <div className="ch-chips">
           {REASON_KEY[reason] && <span className="ch-chip reason">{t(lang, REASON_KEY[reason])}</span>}

@@ -31,17 +31,22 @@ export function ClockText({ lang, clockRef, color }) {
 }
 
 /** Oq / qora o'yinchi kartasi: avatar, ism, holat, urilgan donalar, material farqi, (4-bosqichdan) soat. */
-export function PlayerCard({ lang, color, name, active, inCheck, outcome, captured, advantage, clock }) {
+export function PlayerCard({ lang, color, name, active, inCheck, outcome, captured, advantage, clock, ai, thinking }) {
   const enemy = color === 'w' ? 'b' : 'w';
   let status = null;
   if (outcome === 'win') status = { cls: 'win', text: t(lang, 'winner') };
   else if (outcome === 'draw') status = { cls: 'draw', icon: 'info', text: t(lang, 'draw') };
   else if (active && inCheck) status = { cls: 'check', text: t(lang, 'check') };
+  else if (active && thinking) status = { cls: 'think', text: t(lang, 'thinking'), dots: true };
   else if (active) status = { cls: 'turn', text: t(lang, 'toMove') };
 
+  // `ai` = { level: 'easy'|'normal'|'hard', label } — kompyuter kartasi: "AI" avatar va daraja rangi (mascot keyin)
   return (
-    <section className={`ch-card ${active ? 'is-active' : ''} ${inCheck && active ? 'is-check' : ''}`} aria-label={name}>
-      <span className={`ch-avatar av-${color}`} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+    <section
+      className={`ch-card ${active ? 'is-active' : ''} ${inCheck && active ? 'is-check' : ''} ${ai ? `is-ai lv-${ai.level}` : ''}`}
+      aria-label={name}
+    >
+      <span className={`ch-avatar ${ai ? 'av-ai' : `av-${color}`}`} aria-hidden="true">{ai ? 'AI' : name.slice(0, 1).toUpperCase()}</span>
       <div className="ch-card-main">
         <div className="ch-card-name">
           <span className="ch-name">{name}</span>
@@ -49,10 +54,12 @@ export function PlayerCard({ lang, color, name, active, inCheck, outcome, captur
             <span className={`ch-chip ${status.cls}`} role="status">
               {status.icon && <Icon name={status.icon} size={14} />}
               {status.text}
+              {status.dots && <span className="ch-dots" aria-hidden="true"><i /><i /><i /></span>}
             </span>
           )}
         </div>
         <div className="ch-captured" aria-label={t(lang, 'captured')}>
+          {ai && <span className="ch-level">{ai.label}</span>}
           {captured.map((p, i) => (
             <img key={i} src={PIECE_IMG[enemy + p]} alt="" draggable={false} />
           ))}
