@@ -6,6 +6,12 @@
 - `GameLab-AUTHOR-GUIDE.md` — LMS qabul qilish kontrakti (`contractVersion: 1`, React 18.3.1). Loyihada `docs/GameLab-AUTHOR-GUIDE.md` sifatida turadi. Shubha bo'lsa — shu fayl hal qiladi.
 - Har bosqich oxirida `npm run check` (dist/chess.jsx ni kontrakt bo'yicha tekshiradi) yashil bo'lishi shart.
 
+### Dizayn
+- Dizayn konsepsiyasi: `docs/DESIGN.md` (token tizimi, maket, ekranlar, asset qarorlari). UI (3-bosqich va keyin) shunga mos yoziladi.
+- Rang/shrift/burchak qiymatlari kodga qattiq yozilmaydi — `src/ui/theme.js` tokenlaridan olinadi (`themeVars()` → `.chess-app` ildiziga CSS o'zgaruvchilar). Junior brend ranglari shu yerda.
+- Asset manbasi: `chess_game_assets_pack/`. Rasmga "pishirilgan" matn/koordinata ishlatilmaydi (i18n va flip uchun CSS/SVG da quriladi). Faqat 2D donalar 1:1 ishlatiladi.
+- Mascot (7 poza, ~0.9 MB/dona) build da ~256 px WebP ga kichraytiriladi; logo faqat asl PNG oq badge ichida (DESIGN.md §9).
+
 ### Yakuniy natija — BITTA `.jsx` fayl
 - Game Lab o'yinni JSX formatida qabul qiladi. Ishlash paytida kod `src/` da modullarga bo'lingan; `npm run build` uni **`dist/chess.jsx`** ga yig'adi (esbuild, `jsx: 'preserve'`, `react` external, so'ng post-process).
 - `dist/chess.jsx` talablari: birinchi qator `// @junior-gamecenter v1`; literal `export const gameCenterManifest = {...}`; `export default` — `Game` komponenti (props: `context, lang, content, progress, saveState, onAttemptStart, onAttemptEnd, onRetrySave, onExit, onEvent`). Manifest `src/ui/Game.jsx` ichida literal yoziladi (funksiya chaqiruvi, spread, `Object.freeze`, hisoblanadigan kalit yo'q).
@@ -56,8 +62,15 @@ pos.makeMove(move)        // holatni o'zgartiradi, history ga yozadi
 pos.unmakeMove()
 pos.inCheck()
 pos.status()              // { over, result:'1-0'|'0-1'|'1/2-1/2'|null, reason:'checkmate'|'stalemate'|'insufficient'|'fifty'|'repetition'|null }
-pos.hasMatingMaterial(color)  // timeout qoidasi uchun (4-bosqich)
+pos.hasMatingMaterial(color)  // 'w'|'b'; timeout qoidasi uchun (4-bosqich). Yetarsiz material = ikkala tomonda yo'q
 pos.perft(depth)          // faqat test uchun, tez bo'lishi kerak
+
+// 2-bosqichdan: har bir yurish obyektida `san`, `piece`, `color`, `captured?`; flags — 'n' oddiy · 'b' 2 katak · 'c' urish ·
+// 'e' en passant · 'p' promotion · 'k'/'q' rokirovka (kombinatsiya: 'cp').
+pos.makeMove(m)           // m: { from, to, promotion? } | 'e2e4' | SAN ('Nf3', 'O-O', 'e8=Q'); yurishni (san bilan) qaytaradi
+pos.legalMovesFrom('e2')  // UI nuqtalari uchun
+pos.pieceAt('e4')         // { color, type } | null
+pos.hash / pos.repetitionCount()   // Zobrist (64 bit, incremental); takrorlanish hisobi
 ```
 
 ### Buyruqlar
@@ -67,6 +80,10 @@ npm test          # node --test (perft va qoida testlari)
 npm run build     # dist/chess.jsx (+ post-process)
 npm run check     # dist/chess.jsx ni LMS kontrakti bo'yicha tekshirish
 npm run dev       # build --watch
+npm run assets    # chess_game_assets_pack/ -> src/ui/assets/ (kichraytirilgan dona/tekstura/ikon; faqat asset o'zgarganda)
+npm run preview   # preview/index.html — o'yinni LMS siz brauzerda ochish (mock host, ?w=360&h=640&lang=uz)
+npm run test:ui   # haqiqiy Chrome da UI tekshiruvi (maket 9 o'lchamda, click/drag/touch/klaviatura, promotion, mot) — Chrome kerak
+node scripts/shot.mjs out.png 360 640 uz e2e4,e7e5 [wood|marble|cyber]   # skrinshot (yurishlar bosish bilan)
 ```
 
 ### Ish tartibi

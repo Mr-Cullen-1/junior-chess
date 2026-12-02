@@ -1,0 +1,90 @@
+// Asset pipeline (faqat dizayner/dasturchi mashinasida: `npm run assets`).
+// chess_game_assets_pack/ -> src/ui/assets/ (kichraytirilgan WebP + ikonlar moduli).
+// Natija repoga qo'shiladi, shuning uchun `npm run build` pack ga ham, sharp ga ham muhtoj emas.
+// Manba va qarorlar: docs/DESIGN.md §2, §4, §9, §13.
+import sharp from 'sharp';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const PACK = join(ROOT, 'chess_game_assets_pack');
+const OUT = join(ROOT, 'src/ui/assets');
+mkdirSync(join(OUT, 'pieces'), { recursive: true });
+mkdirSync(join(OUT, 'textures'), { recursive: true });
+
+// ---------- 1. Donalar ----------
+// Hamma donaga umumiy kesish qutisi (baza chizig'i va masshtab saqlanadi), balandligi 176 px.
+const NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+const pieceFile = (color, t) => join(PACK, '04_2d_pieces', `2d_${color === 'w' ? 'white' : 'black'}_${NAMES[t]}.png`);
+const keys = [];
+for (const c of ['w', 'b']) for (const t of Object.keys(NAMES)) keys.push(c + t);
+
+let box = { l: 1e9, t: 1e9, r: -1, b: -1 };
+for (const key of keys) {
+  const { info } = await sharp(pieceFile(key[0], key[1])).trim({ threshold: 8 }).toBuffer({ resolveWithObject: true });
+  const l = -info.trimOffsetLeft, t = -info.trimOffsetTop;
+  box = { l: Math.min(box.l, l), t: Math.min(box.t, t), r: Math.max(box.r, l + info.width), b: Math.max(box.b, t + info.height) };
+}
+const crop = { left: box.l, top: box.t, width: box.r - box.l, height: box.b - box.t };
+let pieceBytes = 0;
+for (const key of keys) {
+  const buf = await sharp(pieceFile(key[0], key[1]))
+    .extract(crop)
+    .resize({ height: 176 })
+    .webp({ quality: 86, alphaQuality: 90, effort: 6 })
+    .toBuffer();
+  pieceBytes += buf.length;
+  writeFileSync(join(OUT, 'pieces', `${key}.webp`), buf);
+}
+writeFileSync(
+  join(OUT, 'pieces.js'),
+  '// AVTOMATIK: scripts/build-assets.mjs. Qo\'lda o\'zgartirma.\n' +
+    keys.map((k) => `import ${k} from './pieces/${k}.webp';`).join('\n') +
+    `\nexport const PIECE_IMG = { ${keys.join(', ')} };\n` +
+    `export const PIECE_ASPECT = ${(crop.width / crop.height).toFixed(4)}; // en / bo'y\n`,
+);
+
+// ---------- 2. Taxta teksturalari (tile swatch dan) ----------
+const SW = join(PACK, '03_2d_boards', 'board_2d_tile_swatches_all.png');
+const tiles = { 'wood-light': 72, 'wood-dark': 232, 'marble-light': 452, 'marble-dark': 612 };
+let texBytes = 0;
+for (const [name, x] of Object.entries(tiles)) {
+  const buf = await sharp(SW).extract({ left: x + 8, top: 183, width: 124, height: 124 }).resize(96, 96).webp({ quality: 80, effort: 6 }).toBuffer();
+  texBytes += buf.length;
+  writeFileSync(join(OUT, 'textures', `${name}.webp`), buf);
+}
+writeFileSync(
+  join(OUT, 'textures.js'),
+  "// AVTOMATIK: scripts/build-assets.mjs.\n" +
+    Object.keys(tiles).map((n) => `import ${n.replace('-', '_')} from './textures/${n}.webp';`).join('\n') +
+    `\nexport const TEXTURES = { ${Object.keys(tiles).map((n) => `'${n}': ${n.replace('-', '_')}`).join(', ')} };\n`,
+);
+
+// ---------- 3. Ikonlar ----------
+// Paketdagi SVG lar qorong'i fon uchun och rangli (#f8faff / white) — currentColor ga o'tkaziladi.
+// Rangli qismlar (sariq bulb, kubok, yulduz, ...) saqlanadi.
+const PACK_ICONS = ['undo', 'bulb', 'sound-on', 'sound-off', 'restart', 'play', 'pause', 'check', 'close', 'back', 'info',
+  'attention', 'arrow-right', 'redo', 'infinity', 'star', 'trophy'];
+const icons = {};
+for (const name of PACK_ICONS) {
+  const svg = readFileSync(join(PACK, 'icons', `${name}.svg`), 'utf8');
+  const inner = svg.replace(/<svg[^>]*>/, '').replace('</svg>', '').replace('<defs></defs>', '');
+  icons[name] = inner.replace(/#f8faff/gi, 'currentColor').replace(/(fill|stroke)="white"/g, '$1="currentColor"');
+}
+// Paketda yo'q ikonlar — o'sha uslubda (64x64, kontur 5, yumaloq uchlar) o'zimiz chizdik.
+const G = (d) => `<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+Object.assign(icons, {
+  menu: G('<path d="M12 20h40M12 32h40M12 44h40"/>'),
+  flip: G('<path d="M20 52V14m0 0-9 9m9-9 9 9M44 12v38m0 0-9-9m9 9 9-9"/>'),
+  draw: G('<path d="M14 24h36M14 40h36"/>'),
+  resign: G('<path d="M16 58V8m0 5h32l-8 12 8 12H16"/>'),
+  gear: G('<circle cx="32" cy="32" r="10"/><path d="M32 6v9m0 34v9M6 32h9m34 0h9M14 14l6 6m24 24 6 6M50 14l-6 6M20 44l-6 6"/>'),
+  clock: G('<circle cx="32" cy="32" r="23"/><path d="M32 17v16l10 7"/>'),
+});
+writeFileSync(
+  join(OUT, 'icons.js'),
+  "// AVTOMATIK: scripts/build-assets.mjs. 64x64 viewBox; rang currentColor.\nexport const ICONS = " + JSON.stringify(icons, null, 2) + ';\n',
+);
+
+console.log(`dona: ${keys.length} ta, ${(pieceBytes / 1024).toFixed(0)} KB (kesish ${crop.width}x${crop.height}) | tekstura: ${(texBytes / 1024).toFixed(0)} KB | ikon: ${Object.keys(icons).length} ta`);

@@ -1,0 +1,26 @@
+// AVTOMATIK: scripts/build-assets.mjs. 64x64 viewBox; rang currentColor.
+export const ICONS = {
+  "undo": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m24 16-12 12 12 11m-11-11h22c21 0 22 26 1 26\"/></g>",
+  "bulb": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M23 43c0-10-8-9-8-21a17 17 0 0 1 34 0c0 12-8 11-8 21Z\" fill=\"#ffda32\" stroke=\"#fff2a4\" stroke-width=\"2\"/><path d=\"M25 49h14m-13 7h12M32 42V27m-6-4 6 5 6-5\" stroke=\"#cf8a1a\" stroke-width=\"3\"/></g>",
+  "sound-on": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 26h10l12-10v32L22 38H12Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M41 24q8 8 0 16m6-23q15 15 0 30\"/></g>",
+  "sound-off": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 26h10l12-10v32L20 38H10Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"m41 25 13 14m0-14L41 39\"/></g>",
+  "restart": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 19a22 22 0 1 1-4 23M15 8v15H2\"/></g>",
+  "play": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M23 14 51 32 23 50Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linejoin=\"round\"/></g>",
+  "pause": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"19\" y=\"15\" width=\"9\" height=\"34\" rx=\"3\" fill=\"currentColor\"/><rect x=\"36\" y=\"15\" width=\"9\" height=\"34\" rx=\"3\" fill=\"currentColor\"/></g>",
+  "check": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m13 33 12 12 27-29\"/></g>",
+  "close": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m19 19 26 26m0-26L19 45\"/></g>",
+  "back": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M47 32H17m14-15L16 32l15 15\"/></g>",
+  "info": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"32\" r=\"23\"/><path d=\"M32 29v17\"/><circle cx=\"32\" cy=\"20\" r=\"2\" fill=\"currentColor\"/></g>",
+  "attention": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m13 12 8 16m11-22v17m16-11-8 16\" stroke=\"#ffdf37\" stroke-width=\"7\"/></g>",
+  "arrow-right": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 32H47M33 17l15 15-15 15\"/></g>",
+  "redo": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m40 16 12 12-12 11m11-11H29C8 28 7 54 28 54\"/></g>",
+  "infinity": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 32C19 9 6 19 6 32s13 23 26 0 26-13 26 0-13 23-26 0Z\" stroke=\"#ffdb31\"/></g>",
+  "star": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m32 6 8 17 19 3-14 14 3 19-16-9-16 9 3-19L5 26l19-3Z\" fill=\"#ffcf27\" stroke=\"#fff29b\" stroke-width=\"2\"/></g>",
+  "trophy": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12h24v16q0 15-12 15T20 28Zm0 5H10v8q0 13 14 12m20-20h10v8q0 13-14 12M32 43v11m-12 2h24\" stroke=\"#ffe68a\" fill=\"#ffbd19\" stroke-width=\"3\"/></g>",
+  "menu": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20h40M12 32h40M12 44h40\"/></g>",
+  "flip": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 52V14m0 0-9 9m9-9 9 9M44 12v38m0 0-9-9m9 9 9-9\"/></g>",
+  "draw": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 24h36M14 40h36\"/></g>",
+  "resign": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 58V8m0 5h32l-8 12 8 12H16\"/></g>",
+  "gear": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"32\" r=\"10\"/><path d=\"M32 6v9m0 34v9M6 32h9m34 0h9M14 14l6 6m24 24 6 6M50 14l-6 6M20 44l-6 6\"/></g>",
+  "clock": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"32\" cy=\"32\" r=\"23\"/><path d=\"M32 17v16l10 7\"/></g>"
+};

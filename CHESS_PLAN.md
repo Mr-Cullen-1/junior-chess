@@ -99,29 +99,30 @@ Qo'llanmadan C jadvali to'ldirilgan. Qolgan ochiq narsalar: (a) avto-ijro uchun 
 
 ### 1. Engine yadrosi (2–3 kun)
 `src/engine/board.js`, `movegen.js`, `position.js`: FEN parse/serialize, psevdo-legal → legal, makeMove/unmakeMove.
-- [ ] Perft boshlang'ich pozitsiya: 20 / 400 / 8902 / 197281
-- [ ] Kiwipete 48 / 2039 / 97862, Position 3, 4, 5 testlari o'tadi
-- [ ] perft(4) boshlang'ich pozitsiyada 1 soniyadan kam
+- [x] Perft boshlang'ich pozitsiya: 20 / 400 / 8902 / 197281
+- [x] Kiwipete 48 / 2039 / 97862, Position 3, 4, 5 testlari o'tadi (+ Position 6 va 4-pozitsiyaning ko'zgudagi aksi)
+- [x] perft(4) boshlang'ich pozitsiyada 1 soniyadan kam (~45–85 ms; chuqur `PERFT_DEEP=1` rejimi ham yashil, startpos depth 5 ≈ 0.7 s)
 
 ### 2. Maxsus qoidalar va tugash (1–2 kun)
 Rokirovka, en passant, promotion (4 variant), mot, pat, yetarsiz material, 50 yurish, 3 marta takrorlanish (Zobrist), `san` (Nf3, exd5, O-O, e8=Q+, Qh4#).
-- [ ] Har qoidaga kamida 3 ta test
-- [ ] Mot/pat/durang pozitsiyalar to'plami
-- [ ] SAN noaniqlik testlari (Nbd7, R1a3)
+- [x] Har qoidaga kamida 3 ta test (mot 4, pat 3, yetarsiz material 4, 50 yurish 3, takrorlanish 5, xesh 3, rokirovka/en passant/promotion 1-bosqich testlarida)
+- [x] Mot/pat/durang pozitsiyalar to'plami (`tests/rules.test.js`; tasodifiy o'yinlarda status izchilligi ham tekshiriladi)
+- [x] SAN noaniqlik testlari (Nbd2/Nfd2, R1a3/R5a3, Qa1c3/Q3c3/Qcc3, pin bo'lgan dona) + tasodifiy o'yinlarda SAN xossalari
 
 ### 3. Board UI, PvP local (2–3 kun)
 `Board.jsx`, `MoveList.jsx`, `PromotionPicker.jsx`, `Hud.jsx`. Click-to-move + drag&drop, legal nuqtalar, urish halqasi, oxirgi yurish sariq, shoh ostida qizil glow, promotion overlay (ustun ustida), SAN tarixi, Undo. Ildiz `.chess-app`, `100%×100%`, skrollsiz.
-- [ ] 360px va 1280px da ishlaydi (skrollsiz, ildiz konteynerga sig'adi)
-- [ ] Mot gacha to'liq o'yin o'ynab ko'rildi
-- [ ] Koordinatalar (a–h, 1–8) kataklar burchagida
-- [ ] Touch bilan hamma amal bajariladi (hover/o'ng tugma kerak emas)
+- [x] 360px va 1280px da ishlaydi (skrollsiz, ildiz konteynerga sig'adi) — `npm run test:ui` 9 xil o'lchamda (360×560 dan 1920×1080 gacha) tekshiradi
+- [x] Mot gacha to'liq o'yin o'ynab ko'rildi — avtomatik (ahmoq mati, 3 marta takrorlanish, promotion) + qo'lda skrinshotlar
+- [x] Koordinatalar (a–h, 1–8) kataklar burchagida
+- [x] Touch bilan hamma amal bajariladi (hover/o'ng tugma kerak emas) — touch emulyatsiyasida tap va drag tekshirilgan; **real telefonda hali sinalmagan**
 
 ### 4. Soat, PvP sozlamalari va urinish hayotiy sikli (1–1.5 kun)
 Bullet 1+0, Blitz 3+2 / 5+0, Rapid 10+0, Cheksiz. Auto-Flip. Timeout: raqibda mot materiali bo'lsa mag'lubiyat, bo'lmasa durang. **Vkladka yashirinsa soat to'xtaydi** (A.9). `onAttemptStart/End` shu bosqichda ulanadi (A dagi urinish modeli).
-- [ ] Soat `performance.now` bilan aniq; vkladka yashirinsa to'xtaydi, qaytganda darhol timeout bo'lmaydi
-- [ ] Timeout testlari
-- [ ] Bir o'yin = bir urinish; `onAttemptEnd` bir marta (ikki marta bosish/qayta chizish dublikat bermaydi)
-- [ ] Chiqish: faol urinishda `aborted` + `player_exit`, keyin `onExit`
+- [x] Soat `performance.now` bilan aniq; vkladka yashirinsa to'xtaydi, qaytganda darhol timeout bo'lmaydi — `src/ui/clock.js` (sof, `tests/clock.test.js`), UI: `test:ui` (pauza + 10 daqiqa fon)
+- [x] Timeout testlari — `tests/attempt.test.js` (`timeoutResult`: mot materiali bor/yo'q) + `test:ui` (1+0 soat tugashi)
+- [x] Bir o'yin = bir urinish; `onAttemptEnd` bir marta (ikki marta bosish/qayta chizish dublikat bermaydi) — `Attempt.end()` guard (unit) + `test:ui` (modal qayta ochish, flip, lang o'zgarishi)
+- [x] Chiqish: faol urinishda `aborted` + `player_exit`, keyin `onExit` — tartib `test:ui` da tekshiriladi (`start, end, exit`)
+- Qo'shimcha: Draw (kelishilgan durang) va Resign (taslim) tugmalari, saqlash holati chipi (`describeSave`), eski tasdiqlanmagan natijalar ro'yxati. Pastki panel: Orqaga · Burish · Durang · Taslim · Menyu (Sozlamalar/Yangi o'yin/Chiqish — Menyu ichida).
 
 ### 5. AI Easy → Normal (2 kun)
 `eval.js` (material, PST), `search.js` (minimax → alpha-beta + capture ordering; `bestMove` va `createSearch().step()`), `levels.js`. Worker yo'q (A.3).

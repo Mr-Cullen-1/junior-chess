@@ -1,0 +1,221 @@
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PIECE_IMG } from './assets/pieces.js';
+import { TEXTURES } from './assets/textures.js';
+import { BOARD_THEMES, DEFAULT_BOARD_THEME } from './theme.js';
+import { colorName, pieceName, t } from './i18n.js';
+import { groupTargets, isCapture, moveFocus, squareFromPoint, squaresInOrder } from './gameModel.js';
+import PromotionPicker from './PromotionPicker.jsx';
+
+const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
+const DRAG_THRESHOLD = 6; // px: bundan kam siljish — oddiy bosish (click)
+
+/**
+ * Taxta. Ikki usul: bosib-bosib yurish (click-to-move) va sudrash (drag & drop) — ikkalasi ham touch bilan ishlaydi.
+ * Klaviatura: strelkalar — katakni almashtirish, Enter/Space — tanlash/yurish, Esc — bekor qilish.
+ * Qoidalarni bilmaydi: legal yurishlarni `movesFrom(sq)` dan oladi, yurishni `onMove(from, to, promotion)` ga beradi.
+ */
+function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMove }) {
+  const [selected, setSelected] = useState(null);
+  const [focusSq, setFocusSq] = useState('e2');
+  const [dragging, setDragging] = useState(false);
+  const [promo, setPromo] = useState(null); // { from, to, moves }
+  const gridRef = useRef(null);
+  const ghostRef = useRef(null);
+  const dragRef = useRef(null);
+
+  const theme = BOARD_THEMES[themeId] || BOARD_THEMES[DEFAULT_BOARD_THEME];
+  const squares = useMemo(() => squaresInOrder(flipped), [flipped]);
+
+  // Pozitsiya o'zgarsa (yurish, undo, yangi o'yin) — tanlov va promotion yopiladi
+  useEffect(() => { setSelected(null); setPromo(null); setDragging(false); dragRef.current = null; }, [view.version]);
+  useEffect(() => { if (!interactive) { setSelected(null); setPromo(null); } }, [interactive]);
+
+  const targets = useMemo(() => (selected ? groupTargets(movesFrom(selected)) : new Map()), [selected, view.version, movesFrom]);
+
+  const isOwn = useCallback((s) => view.board[s] && view.board[s].color === view.turn, [view]);
+
+  const tryMove = useCallback((from, to) => {
+    const list = targets.get(to);
+    if (!list) return false;
+    if (list[0].promotion) { setPromo({ from, to }); setSelected(null); return true; }
+    setSelected(null);
+    onMove(from, to);
+    return true;
+  }, [targets, onMove]);
+
+  // Bosish (sichqoncha/touch/klaviatura uchun umumiy mantiq)
+  const activate = useCallback((s) => {
+    if (!interactive || promo) return;
+    if (selected && targets.has(s)) { tryMove(selected, s); return; }
+    if (isOwn(s)) setSelected(selected === s ? null : s);
+    else setSelected(null);
+  }, [interactive, promo, selected, targets, tryMove, isOwn]);
+
+  // ----- Pointer (click + drag) -----
+  const pointToSquare = (e) => {
+    const r = gridRef.current.getBoundingClientRect();
+    return squareFromPoint(e.clientX - r.left, e.clientY - r.top, r.width, flipped);
+  };
+
+  const onPointerDown = (e) => {
+    if (!interactive || promo) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const s = pointToSquare(e);
+    if (!s) return;
+    setFocusSq(s);
+    if (selected && targets.has(s)) { tryMove(selected, s); e.preventDefault(); return; }
+    if (isOwn(s)) {
+      dragRef.current = {
+        id: e.pointerId, from: s, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
+        active: false, wasSelected: selected === s, touch: e.pointerType !== 'mouse',
+      };
+      setSelected(s);
+      try { gridRef.current.setPointerCapture(e.pointerId); } catch { /* ba'zi brauzerlar */ }
+    } else {
+      setSelected(null);
+    }
+  };
+
+  const placeGhost = () => {
+    const d = dragRef.current;
+    const el = ghostRef.current;
+    if (!d || !el) return;
+    const r = gridRef.current.getBoundingClientRect();
+    const lift = d.touch ? sq * 0.55 : 0;       // barmoq donani yopmasligi uchun
+    el.style.transform = `translate(${d.x - r.left - el.offsetWidth / 2}px, ${d.y - r.top - el.offsetHeight / 2 - lift}px)`;
+  };
+
+  const onPointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (!d.active && Math.hypot(d.x - d.x0, d.y - d.y0) > DRAG_THRESHOLD) { d.active = true; setDragging(true); }
+    if (d.active) placeGhost();
+  };
+
+  const finishPointer = (e, cancelled) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    dragRef.current = null;
+    try { gridRef.current.releasePointerCapture(e.pointerId); } catch { /* yo'q */ }
+    if (d.active) {
+      setDragging(false);
+      if (!cancelled) {
+        const lift = d.touch ? sq * 0.55 : 0;
+        const r = gridRef.current.getBoundingClientRect();
+        const to = squareFromPoint(e.clientX - r.left, e.clientY - r.top - lift, r.width, flipped);
+        if (to && to !== d.from && targets.has(to)) tryMove(d.from, to);
+      }
+    } else if (!cancelled && d.wasSelected) {
+      setSelected(null);   // tanlangan donaga qayta bosish — bekor
+    }
+  };
+
+  useLayoutEffect(() => { if (dragging) placeGhost(); });
+
+  // ----- Klaviatura -----
+  const onKeyDown = (e) => {
+    if (promo) return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const next = moveFocus(focusSq, e.key, flipped);
+      setFocusSq(next);
+      requestAnimationFrame(() => gridRef.current?.querySelector(`[data-sq="${next}"]`)?.focus());
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      activate(focusSq);
+    } else if (e.key === 'Escape') {
+      setSelected(null);
+    }
+  };
+
+  const confirmPromotion = (piece) => {
+    const p = promo;
+    setPromo(null);
+    onMove(p.from, p.to, piece);
+  };
+
+  const dragFrom = dragging && dragRef.current ? dragRef.current.from : null;
+  const dragPiece = dragFrom ? view.board[dragFrom] : null;
+  const last = view.last;
+
+  const frameStyle = { '--sq': `${sq}px` };
+  if (theme.texture) {
+    frameStyle['--tex-light'] = `url(${TEXTURES[`${theme.id}-light`]})`;
+    frameStyle['--tex-dark'] = `url(${TEXTURES[`${theme.id}-dark`]})`;
+  }
+
+  return (
+    <div className={`ch-board theme-${theme.id}`} style={frameStyle}>
+      <div
+        className="ch-grid"
+        ref={gridRef}
+        role="grid"
+        aria-label={t(lang, 'board')}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={(e) => finishPointer(e, false)}
+        onPointerCancel={(e) => finishPointer(e, true)}
+        onKeyDown={onKeyDown}
+      >
+        {ROWS.map((row) => (
+          <div role="row" className="ch-row" key={row}>
+        {squares.slice(row * 8, row * 8 + 8).map((s, col) => {
+          const piece = view.board[s];
+          const light = (s.charCodeAt(0) - 97 + Number(s[1])) % 2 === 0;
+          const targetList = targets.get(s);
+          const cls = ['ch-sq', light ? 'is-light' : 'is-dark'];
+          if (last && (s === last.from || s === last.to)) cls.push('is-last');
+          if (selected === s) cls.push('is-selected');
+          if (targetList) cls.push(isCapture(targetList[0]) ? 'is-capture' : 'is-target');
+          if (view.checkSq === s) cls.push('is-check');
+          if (dragFrom === s) cls.push('is-drag-src');
+          if (interactive && !promo && isOwn(s)) cls.push('is-own');
+
+          let label = piece
+            ? t(lang, 'square', { square: s, piece: t(lang, 'pieceOf', { color: colorName(lang, piece.color), piece: pieceName(lang, piece.type) }) })
+            : t(lang, 'squareEmpty', { square: s });
+          if (selected === s) label += `, ${t(lang, 'selected')}`;
+          if (targetList) label += `, ${t(lang, isCapture(targetList[0]) ? 'captureMove' : 'legalMove')}`;
+
+          return (
+            <div
+              key={s}
+              role="gridcell"
+              data-sq={s}
+              className={cls.join(' ')}
+              aria-label={label}
+              aria-selected={selected === s}
+              tabIndex={s === focusSq ? 0 : -1}
+              onFocus={() => setFocusSq(s)}
+            >
+              {view.checkSq === s && <span className="ch-glow" />}
+              {piece && <img className={`ch-piece piece-${piece.type}`} src={PIECE_IMG[piece.color + piece.type]} alt="" draggable={false} />}
+              {targetList && <span className={isCapture(targetList[0]) ? 'ch-ring' : 'ch-dot'} />}
+              {col === 0 && <span className="ch-coord ch-rank">{s[1]}</span>}
+              {row === 7 && <span className="ch-coord ch-file">{s[0]}</span>}
+            </div>
+          );
+        })}
+          </div>
+        ))}
+        {dragPiece && (
+          <img ref={ghostRef} className={`ch-ghost piece-${dragPiece.type}`} src={PIECE_IMG[dragPiece.color + dragPiece.type]} alt="" draggable={false} />
+        )}
+      </div>
+      {promo && (
+        <PromotionPicker
+          lang={lang}
+          to={promo.to}
+          color={view.turn}
+          flipped={flipped}
+          sq={sq}
+          onPick={confirmPromotion}
+          onCancel={() => setPromo(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+export default memo(Board);

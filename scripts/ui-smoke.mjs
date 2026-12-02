@@ -1,0 +1,627 @@
+// UI tekshiruvi haqiqiy brauzerda (Chrome headless): `npm run test:ui`. Chrome yo'li: CHROME_PATH yoki standart o'rnatish.
+// Mock platforma (scripts/preview/entry.jsx) callbacklarni window.__log ga yozadi. Bu LMS backend ini isbotlamaydi.
+// Vaqt: performance.now() ga `window.__skew` qo'shiladi — soat/pauza/timeout testlari real kutishsiz.
+import puppeteer from 'puppeteer-core';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import assert from 'node:assert/strict';
+
+const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const PAGE_URL = pathToFileURL(resolve('preview/index.html')).href;
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+let failed = 0;
+let passed = 0;
+const errors = [];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// maket ikki bosqichda o'rnashadi (o'lcham o'lchanadi -> compact/katta); o'lchashdan oldin kutamiz
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 80)))));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Sozlash ekranini ochadi (boshlamaydi). */
+async function openSetup(w, h, { lang = 'en', touch = false } = {}) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: w, height: h, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch });
+  await page.evaluateOnNewDocument(() => {
+    const real = performance.now.bind(performance);
+    window.__skew = 0;
+    performance.now = () => real() + window.__skew;
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(`${PAGE_URL}?lang=${lang}`);
+  await page.waitForSelector('.ch-setup');
+  await settle(page);
+  return page;
+}
+const TIMES = { bullet: 1, blitz3: 2, blitz5: 3, rapid: 4, none: 5 };
+/** Sozlash ekranida vaqt va Auto-Flip ni tanlab "O'yinni boshlash" ni bosadi. */
+async function startGame(page, { time = 'none', autoFlip = false, names } = {}) {
+  await page.click(`.ch-time:nth-child(${TIMES[time]})`);
+  const on = await page.$eval('.ch-switch', (e) => e.getAttribute('aria-checked') === 'true');
+  if (on !== autoFlip) await page.click('.ch-switch');
+  if (names) {
+    const inputs = await page.$$('.ch-input');
+    for (let i = 0; i < 2; i++) if (names[i] != null) { await inputs[i].click({ clickCount: 3 }); await inputs[i].type(names[i]); }
+  }
+  await page.click('.ch-start');
+  await page.waitForSelector('.ch-board');
+  await settle(page);
+}
+const open = async (w, h, opts = {}) => {
+  const { lang, touch, ...game } = opts;
+  const page = await openSetup(w, h, { lang, touch });
+  await startGame(page, game);
+  return page;
+};
+
+const center = (page, sq) => page.evaluate((s) => {
+  const r = document.querySelector(`[data-sq="${s}"]`).getBoundingClientRect();
+  return [r.x + r.width / 2, r.y + r.height / 2];
+}, sq);
+const click = async (page, sq) => { const [x, y] = await center(page, sq); await page.mouse.click(x, y); };
+const drag = async (page, from, to) => {
+  const [x1, y1] = await center(page, from);
+  const [x2, y2] = await center(page, to);
+  await page.mouse.move(x1, y1);
+  await page.mouse.down();
+  await page.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, { steps: 4 });
+  await page.mouse.move(x2, y2, { steps: 4 });
+  await page.mouse.up();
+};
+const sans = (page) => page.$$eval('.ch-move', (els) => els.map((e) => e.textContent).filter(Boolean));
+const count = (page, sel) => page.$$eval(sel, (e) => e.length);
+const text = (page, sel) => page.$eval(sel, (e) => e.textContent);
+const playClicks = async (page, seq) => { for (const mv of seq.split(' ')) { await click(page, mv.slice(0, 2)); await click(page, mv.slice(2, 4)); } };
+const dlg = (page, label) => page.evaluate((l) => { const b = [...document.querySelectorAll('.ch-dialog .ch-btn')].find((x) => x.textContent.trim() === l); if (!b) throw new Error('dialog tugmasi topilmadi: ' + l); b.click(); }, label);
+const act = (page, id) => page.click(`[data-act="${id}"]`);
+const log = (page, type) => page.evaluate((ty) => window.__log.filter((e) => e.type === ty), type);
+const skew = (page, ms) => page.evaluate((m) => { window.__skew += m; }, ms);
+const clocks = (page) => page.$$eval('.ch-clock', (e) => e.map((x) => x.textContent));
+const FOOL = 'f2f3 e7e5 g2g4 d8h4';   // ahmoq mati: qora g'alaba
+
+async function setHidden(page, hidden) {
+  await page.evaluate((hd) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hd });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hd ? 'hidden' : 'visible') });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+}
+
+async function test(name, fn) {
+  try { await fn(); passed++; console.log('  ok   ', name); }
+  catch (e) { failed++; console.log('  FAIL ', name, '\n        ', e.message.split('\n')[0]); }
+}
+
+// ================= MAKET =================
+const SIZES = [[360, 640], [360, 560], [390, 844], [412, 915], [768, 1024], [1024, 600], [1280, 720], [1920, 1080], [800, 600]];
+const layoutProbe = () => {
+  const app = document.querySelector('.chess-app');
+  const sel = document.querySelector('.ch-board') ? '.ch-board, .ch-card, .ch-actions, .ch-moves' : '.ch-setup-card';
+  const rects = [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect());
+  const btns = [...document.querySelectorAll('.ch-btn, .ch-time, .ch-switch, .ch-input')].map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; });
+  const sq = document.querySelector('.ch-sq');
+  return {
+    sq: sq ? sq.getBoundingClientRect().width : 99,
+    overflowX: app.scrollWidth > app.clientWidth, overflowY: app.scrollHeight > app.clientHeight,
+    docScroll: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
+    out: rects.some((r) => r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5),
+    btns,
+  };
+};
+for (const [w, h] of SIZES) {
+  await test(`maket ${w}x${h}: sozlash va o'yin ekrani skrollsiz, kataklar >= 40px, tugmalar >= 44px (soat bilan)`, async () => {
+    const page = await openSetup(w, h);
+    let m = await page.evaluate(layoutProbe);
+    assert.ok(!m.overflowX && !m.overflowY && !m.docScroll && !m.out, `sozlash ekrani: ${JSON.stringify(m)}`);
+    assert.ok(m.btns.every(([bw, bh]) => bw >= 44 && bh >= 44), `sozlash: tugma < 44px: ${JSON.stringify(m.btns)}`);
+    await startGame(page, { time: 'blitz3' });
+    m = await page.evaluate(layoutProbe);
+    assert.ok(!m.overflowX && !m.overflowY && !m.docScroll, `skroll bor: ${JSON.stringify(m)}`);
+    assert.ok(!m.out, 'blok ekrandan chiqib ketgan');
+    assert.ok(m.sq >= 40, `katak ${m.sq}px < 40`);
+    assert.ok(m.btns.every(([bw, bh]) => bw >= 44 && bh >= 44), `tugma < 44px: ${JSON.stringify(m.btns)}`);
+    const clk = await page.$$eval('.ch-clock', (e) => e.map((x) => { const r = x.getBoundingClientRect(); return r.right <= innerWidth && r.width > 0; }));
+    assert.deepEqual(clk, [true, true], 'soat ko\'rinmayapti');
+    await page.close();
+  });
+}
+
+// ================= SOZLASH EKRANI VA URINISH =================
+await test("sozlash ekrani: standart qiymatlar; 'O'yinni boshlash' roppa-rosa bitta onAttemptStart (levelId: null, UUID, modeId pvp)", async () => {
+  const p = await openSetup(360, 640);
+  assert.equal(await count(p, '.ch-board'), 0);
+  assert.equal(await p.$eval('.ch-time.is-on strong', (e) => e.textContent), '5+0');
+  assert.equal(await p.$eval('.ch-switch', (e) => e.getAttribute('aria-checked')), 'true');
+  assert.equal((await log(p, 'start')).length, 0, 'ekran ochilganda urinish boshlanmasligi kerak');
+  await p.click('.ch-start');
+  await p.waitForSelector('.ch-board');
+  const starts = await log(p, 'start');
+  assert.equal(starts.length, 1);
+  const s = starts[0].p;
+  assert.deepEqual(Object.keys(s).sort(), ['attemptId', 'levelId', 'modeId', 'startedAt']);
+  assert.equal(s.levelId, null);
+  assert.equal(s.modeId, 'pvp');
+  assert.match(s.attemptId, UUID_RE);
+  assert.ok(!Number.isNaN(Date.parse(s.startedAt)));
+  await p.close();
+});
+
+await test("ismlar kartalarga o'tadi, bo'sh qoldirilsa standart (Oq/Qora)", async () => {
+  const p = await openSetup(360, 640);
+  await startGame(p, { time: 'none', names: ['Ali', ''] });
+  const names = await p.$$eval('.ch-card .ch-name', (e) => e.map((x) => x.textContent));
+  assert.deepEqual(names.sort(), ['Ali', 'Black'].sort());
+  await p.close();
+});
+
+// ================= SOAT =================
+await test("soat: boshlang'ich vaqt, faqat yuruvchi tomon sanaydi, inkrement qo'shiladi, Undo vaqtni qaytaradi", async () => {
+  const p = await open(360, 640, { time: 'blitz3' });
+  assert.deepEqual(await clocks(p), ['3:00', '3:00']);
+  await skew(p, 10000);                      // oq 10 s o'yladi
+  await click(p, 'e2'); await click(p, 'e4');
+  await sleep(150);
+  const [top, bottom] = await clocks(p);     // yuqorida qora (o'zgarmagan), pastda oq: 180 - 10 + 2
+  assert.equal(top, '3:00');
+  assert.ok(['2:52', '2:51'].includes(bottom), `oq soati ${bottom}`);
+  await skew(p, 4000);                        // qora 4 s o'yladi
+  const [t2] = await clocks(p);
+  await sleep(150);
+  assert.ok(['2:56', '2:55'].includes((await clocks(p))[0]), `qora soati ${(await clocks(p))[0]} (oldin ${t2})`);
+  await act(p, 'undo');                       // ikkinchi emas, birinchi yurishni emas — oxirgi yurish (e4) qaytadi
+  await sleep(150);
+  assert.deepEqual(await sans(p), []);
+  assert.ok(['3:00', '2:59'].includes((await clocks(p))[1]), `Undo dan keyin oq soati ${(await clocks(p))[1]}`);
+  await p.close();
+});
+
+await test("cheksiz: soat ko'rinmaydi", async () => {
+  const p = await open(360, 640, { time: 'none' });
+  assert.equal(await count(p, '.ch-clock'), 0);
+  await p.close();
+});
+
+await test("timeout: vaqti tugagan tomon yutqazadi; modal, bitta onAttemptEnd (finished/timeout), durationSeconds >= 60", async () => {
+  const p = await open(360, 640, { time: 'bullet' });
+  await skew(p, 61000);
+  await p.waitForSelector('.ch-dialog', { timeout: 3000 });
+  assert.equal(await text(p, '.ch-dialog-title'), 'Black wins');
+  assert.ok((await text(p, '.ch-chips')).includes('Time out'));
+  const ends = await log(p, 'end');
+  assert.equal(ends.length, 1);
+  const r = ends[0].r;
+  assert.equal(r.outcome, 'finished');
+  assert.equal(r.reason, 'timeout');
+  assert.deepEqual(r.metrics, { moves: 0 });
+  assert.ok(r.durationSeconds >= 60 && r.durationSeconds < 70, `durationSeconds ${r.durationSeconds}`);
+  assert.equal(r.data.result, '0-1');
+  assert.equal(r.data.winner, 'b');
+  assert.equal(r.data.timeControl, '1+0');
+  assert.equal((await clocks(p))[1], '0:00');
+  await sleep(400);
+  assert.equal((await log(p, 'end')).length, 1, 'qo\'shimcha end yuborilmasligi kerak');
+  await p.close();
+});
+
+await test("vkladka yashirinsa: soat va faol vaqt to'xtaydi, qaytganda darhol yutqazilmaydi, 'Davom etish' bilan davom", async () => {
+  const p = await open(360, 640, { time: 'bullet' });
+  await skew(p, 20000);
+  await sleep(150);
+  await setHidden(p, true);
+  await p.waitForSelector('.ch-dialog');
+  assert.ok((await text(p, '.ch-dialog-title')).includes('Paused'));
+  const before = await clocks(p);
+  await skew(p, 600000);                     // 10 daqiqa fonda
+  await setHidden(p, false);                 // qaytdi — qoplama hamon turadi
+  await sleep(400);
+  assert.equal(await count(p, '.ch-dialog'), 1);
+  assert.deepEqual(await clocks(p), before, 'pauzada soat o\'zgargan');
+  assert.equal((await log(p, 'end')).length, 0, 'qaytganda mag\'lubiyat bo\'lmasligi kerak');
+  assert.equal(await p.$eval('.ch-grid', (g) => g.querySelectorAll('.is-own').length), 0, 'pauzada taxta qotishi kerak');
+  await p.click('.ch-dialog .ch-btn');      // Davom etish
+  await sleep(300);
+  assert.equal(await count(p, '.ch-dialog'), 0);
+  assert.equal((await log(p, 'end')).length, 0);
+  // endi o'yinni tugatamiz: faol vaqtga 10 daqiqa fon kirmasligi kerak
+  await act(p, 'resign'); await p.waitForSelector('.ch-dialog'); await dlg(p, 'White resigns');
+  await p.waitForSelector('.ch-dialog .ch-over-icon, .ch-over');
+  const r = (await log(p, 'end'))[0].r;
+  assert.ok(r.durationSeconds < 45, `durationSeconds ${r.durationSeconds} (fon vaqti kirib qolgan)`);
+  assert.ok(r.durationSeconds >= 19, `durationSeconds ${r.durationSeconds}`);
+  await p.close();
+});
+
+// ================= TUGASH VA URINISH =================
+await test("mot: bitta onAttemptEnd (finished/checkmate, moves 4, san, faqat ruxsat etilgan maydonlar); qayta chizish/modal/tugmalar dublikat bermaydi", async () => {
+  const p = await open(360, 640);
+  await playClicks(p, FOOL);
+  await p.waitForSelector('.ch-dialog');
+  assert.equal(await text(p, '.ch-dialog-title'), 'Black wins');
+  assert.ok((await text(p, '.ch-chips')).includes('Checkmate'));
+  assert.equal(await count(p, '.ch-glow'), 1);
+  await dlg(p, 'View board');
+  await act(p, 'result');                             // natijani qayta ochish
+  await p.waitForSelector('.ch-dialog');
+  await dlg(p, 'View board');
+  await act(p, 'flip');
+  await p.evaluate(() => window.__setLang('ru'));
+  await sleep(300);
+  const ends = await log(p, 'end');
+  assert.equal(ends.length, 1, `end ${ends.length} marta yuborildi`);
+  const r = ends[0].r;
+  assert.deepEqual(Object.keys(r), ['attemptId', 'outcome', 'reason', 'endedAt', 'durationSeconds', 'metrics', 'data']);
+  assert.equal(r.attemptId, (await log(p, 'start'))[0].p.attemptId);
+  assert.equal(r.outcome, 'finished');
+  assert.equal(r.reason, 'checkmate');
+  assert.deepEqual(r.metrics, { moves: 4 });
+  assert.deepEqual(r.data.san, ['f3', 'e5', 'g4', 'Qh4#']);
+  assert.equal(r.data.result, '0-1');
+  assert.equal(r.data.playerColor, null);
+  assert.ok(Number.isFinite(r.durationSeconds) && r.durationSeconds >= 0);
+  assert.equal((await log(p, 'start')).length, 1);
+  await p.close();
+});
+
+await test("taslim: tomon tanlanadi; reason resign; PvP da outcome finished; g'olib data da", async () => {
+  const p = await open(360, 640);
+  await playClicks(p, 'e2e4');
+  await act(p, 'resign');
+  await p.waitForSelector('.ch-dialog');
+  assert.equal(await count(p, '.ch-dialog .ch-btn'), 3);
+  await dlg(p, 'White resigns');
+  await p.waitForFunction(() => document.querySelector('.ch-dialog-title')?.textContent === 'Black wins');
+  assert.ok((await text(p, '.ch-chips')).includes('Resignation'));
+  const r = (await log(p, 'end'))[0].r;
+  assert.equal(r.outcome, 'finished');
+  assert.equal(r.reason, 'resign');
+  assert.equal(r.data.result, '0-1');
+  assert.equal(r.data.winner, 'b');
+  assert.equal(r.metrics.moves, 1);
+  await p.close();
+});
+
+await test("kelishilgan durang: tasdiqlash so'raladi, bekor qilsa davom, rozi bo'lsa agreed_draw", async () => {
+  const p = await open(360, 640);
+  await act(p, 'draw');
+  await p.waitForSelector('.ch-dialog');
+  await dlg(p, 'Cancel');
+  await p.waitForFunction(() => !document.querySelector('.ch-dialog'));
+  assert.equal((await log(p, 'end')).length, 0);
+  await act(p, 'draw');
+  await dlg(p, 'Yes, draw');
+  await p.waitForFunction(() => document.querySelector('.ch-dialog-title')?.textContent === 'Draw');
+  assert.ok((await text(p, '.ch-chips')).includes('Draw by agreement'));
+  assert.equal((await log(p, 'end'))[0].r.reason, 'agreed_draw');
+  await p.close();
+});
+
+await test("uch marta takrorlanish: Draw modali, reason repetition, finished", async () => {
+  const p = await open(360, 640);
+  await playClicks(p, 'g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8');
+  await p.waitForSelector('.ch-dialog');
+  assert.equal(await text(p, '.ch-dialog-title'), 'Draw');
+  assert.ok((await text(p, '.ch-chips')).includes('Threefold'));
+  const ends = await log(p, 'end');
+  assert.equal(ends.length, 1);
+  assert.equal(ends[0].r.reason, 'repetition');
+  await p.close();
+});
+
+await test("chiqish (menyu -> Chiqish): tasdiq dialogi; bekor qilinsa hech narsa yuborilmaydi; tasdiqlansa aborted/player_exit va keyin onExit", async () => {
+  const p = await open(360, 640);
+  await playClicks(p, 'e2e4 e7e5');
+  await act(p, 'menu');
+  await p.waitForSelector('.ch-dialog');
+  await dlg(p, 'Exit');
+  await p.waitForFunction(() => document.querySelector('.ch-dialog-title')?.textContent === 'Stop the game?');
+  await dlg(p, 'Cancel');
+  await sleep(100);
+  assert.equal((await log(p, 'end')).length, 0);
+  assert.equal(await p.evaluate(() => window.__exits), 0);
+  await act(p, 'menu');
+  await dlg(p, 'Exit');
+  await p.waitForSelector('.ch-dialog [class*="is-primary"]');
+  await p.click('.ch-dialog .ch-btn.is-primary');     // To'xtatish
+  await sleep(150);
+  const all = await p.evaluate(() => window.__log.map((e) => e.type));
+  assert.deepEqual(all, ['start', 'end', 'exit'], `tartib: ${all}`);
+  const r = (await log(p, 'end'))[0].r;
+  assert.equal(r.outcome, 'aborted');
+  assert.equal(r.reason, 'player_exit');
+  assert.deepEqual(r.metrics, { moves: 2 });
+  assert.equal(r.data.result, null);
+  await p.close();
+});
+
+await test("chiqish: yurish qilinmagan urinishda tasdiqsiz aborted + onExit; o'yin tugagach faqat onExit (ikkinchi end yo'q)", async () => {
+  const p = await open(360, 640);
+  await act(p, 'menu');
+  await dlg(p, 'Exit');
+  await sleep(150);
+  assert.deepEqual(await p.evaluate(() => window.__log.map((e) => e.type)), ['start', 'end', 'exit']);
+  assert.equal((await log(p, 'end'))[0].r.outcome, 'aborted');
+  await p.close();
+  const q = await open(360, 640);
+  await playClicks(q, FOOL);
+  await q.waitForSelector('.ch-dialog');
+  await dlg(q, 'View board');
+  await act(q, 'menu');
+  await dlg(q, 'Exit');
+  await sleep(150);
+  assert.deepEqual(await q.evaluate(() => window.__log.map((e) => e.type)), ['start', 'end', 'exit']);
+  assert.equal((await log(q, 'end'))[0].r.outcome, 'finished');
+  await q.close();
+});
+
+await test("'Qayta o'ynash': yangi UUID, yangi urinish; eski natija bitta; yangi o'yin toza", async () => {
+  const p = await open(360, 640);
+  await playClicks(p, FOOL);
+  await p.waitForSelector('.ch-dialog');
+  await p.click('.ch-dialog .ch-btn.is-primary');
+  await p.waitForFunction(() => !document.querySelector('.ch-dialog'));
+  assert.equal(await count(p, '.ch-piece'), 32);
+  assert.deepEqual(await sans(p), []);
+  const starts = await log(p, 'start');
+  assert.equal(starts.length, 2);
+  assert.notEqual(starts[0].p.attemptId, starts[1].p.attemptId);
+  assert.equal((await log(p, 'end')).length, 1);
+  await playClicks(p, FOOL);
+  await p.waitForSelector('.ch-dialog');
+  const ends = await log(p, 'end');
+  assert.equal(ends.length, 2);
+  assert.equal(ends[1].r.attemptId, starts[1].p.attemptId);
+  await p.close();
+});
+
+await test("faol o'yindan 'Yangi o'yin' (bosh menyu): tasdiq -> aborted; keyin yangi urinish bitta tugallanmagan", async () => {
+  const p = await open(360, 640);
+  await playClicks(p, 'e2e4');
+  await act(p, 'menu');
+  await dlg(p, 'New game');
+  await p.waitForSelector('.ch-dialog .ch-btn.is-primary');
+  await p.click('.ch-dialog .ch-btn.is-primary');
+  await p.waitForSelector('.ch-setup');
+  assert.equal((await log(p, 'end')).length, 1);
+  assert.equal((await log(p, 'end'))[0].r.outcome, 'aborted');
+  await p.click('.ch-start');
+  await p.waitForSelector('.ch-board');
+  const starts = await log(p, 'start');
+  assert.equal(starts.length, 2);
+  await p.close();
+});
+
+// ================= SAQLASH HOLATI =================
+await test("saqlash holati: saving/queued/error hech qachon 'Saved' emas; xatoda 'Retry' shu UUID ni qayta yuboradi", async () => {
+  const p = await open(360, 640);
+  await p.evaluate(() => { window.__saveMode = 'error'; });
+  await playClicks(p, FOOL);
+  await p.waitForSelector('.ch-save');
+  await p.waitForSelector('.ch-save.is-error');
+  const t1 = await text(p, '.ch-dialog .ch-save');
+  assert.ok(!/Saved/.test(t1), `xato holatda "Saved" ko'rinyapti: ${t1}`);
+  assert.ok(t1.includes('Not saved'));
+  await p.click('.ch-retry');
+  await p.waitForSelector('.ch-save.is-saved');
+  const retries = await log(p, 'retry');
+  assert.equal(retries.length, 1);
+  assert.equal(retries[0].id, (await log(p, 'end'))[0].r.attemptId);
+  assert.equal((await log(p, 'end')).length, 1, 'retry yangi end yaratmasligi kerak');
+  assert.ok((await text(p, '.ch-dialog .ch-save')).includes('Saved'));
+  await p.close();
+  const q = await open(360, 640);
+  await q.evaluate(() => { window.__saveMode = 'queued'; });
+  await playClicks(q, FOOL);
+  await q.waitForSelector('.ch-save.is-queued');
+  assert.ok(!/Saved/.test(await text(q, '.ch-dialog .ch-save')));
+  await q.close();
+});
+
+await test("tasdiqlanmagan eski natija yangi o'yin boshlanganda yo'qolmaydi: sozlash ekranida va o'yin tugash oynasida ro'yxat + Retry", async () => {
+  const p = await open(360, 640);
+  await p.evaluate(() => { window.__saveMode = 'error'; });
+  await playClicks(p, FOOL);
+  await p.waitForSelector('.ch-save.is-error');
+  await dlg(p, 'Main menu');
+  await p.waitForSelector('.ch-setup');
+  await p.waitForSelector('.ch-pending-row .ch-save.is-error');
+  assert.ok((await text(p, '.ch-pending-row')).includes('Black wins'));
+  const oldId = (await log(p, 'end'))[0].r.attemptId;
+  assert.equal(await p.$eval('.ch-pending-row', (e) => e.dataset.attempt), oldId);
+  // yangi o'yin: o'yinchi tugatgach eski natija ro'yxatda hamon turadi
+  await p.evaluate(() => { window.__saveMode = 'ok'; });
+  await p.click('.ch-start');
+  await p.waitForSelector('.ch-board');
+  await playClicks(p, FOOL);
+  await p.waitForSelector('.ch-dialog .ch-save.is-saved');
+  await p.waitForSelector('.ch-others .ch-pending-row .ch-save.is-error');
+  await p.click('.ch-others .ch-retry');
+  await p.waitForFunction(() => !document.querySelector('.ch-others'));
+  assert.equal((await log(p, 'retry'))[0].id, oldId);
+  await p.close();
+});
+
+// ================= AUTO-FLIP =================
+await test("Auto-Flip: har yurishdan keyin yuruvchi tomon pastda; Undo qaytaradi; o'chirilsa aylanmaydi", async () => {
+  const p = await open(360, 640, { autoFlip: true });
+  assert.equal(await p.$eval('.ch-sq', (e) => e.dataset.sq), 'a8');
+  await click(p, 'e2'); await click(p, 'e4');
+  await p.waitForFunction(() => document.querySelector('.ch-sq').dataset.sq === 'h1');
+  await click(p, 'e7'); await click(p, 'e5');
+  await p.waitForFunction(() => document.querySelector('.ch-sq').dataset.sq === 'a8');
+  await act(p, 'undo');
+  await p.waitForFunction(() => document.querySelector('.ch-sq').dataset.sq === 'h1');
+  await p.close();
+  const q = await open(360, 640, { autoFlip: false });
+  await click(q, 'e2'); await click(q, 'e4');
+  await sleep(200);
+  assert.equal(await q.$eval('.ch-sq', (e) => e.dataset.sq), 'a8');
+  await q.close();
+});
+
+// ================= TAXTA (asosiy o'yin) =================
+const page = await open(360, 640);
+
+await test("boshlang'ich holat: 32 dona, oq yuradi, undo o'chirilgan", async () => {
+  assert.equal(await count(page, '.ch-piece'), 32);
+  assert.equal(await count(page, '.ch-card.is-active'), 1);
+  assert.equal(await page.$eval('[aria-label="White"]', (e) => e.classList.contains('is-active')), true);
+  assert.equal(await page.$eval('[data-act="undo"]', (b) => b.disabled), true);
+});
+
+await test('click-to-move: tanlash -> nuqtalar -> yurish', async () => {
+  await click(page, 'e2');
+  assert.equal(await count(page, '.ch-sq.is-selected'), 1);
+  assert.equal(await count(page, '.ch-dot'), 2);
+  await click(page, 'e4');
+  assert.deepEqual(await sans(page), ['e4']);
+  assert.equal(await count(page, '.ch-dot'), 0);
+  assert.equal(await count(page, '.ch-sq.is-last'), 2);
+});
+
+await test("qora navbati: oq donani tanlab bo'lmaydi", async () => {
+  await click(page, 'd2');
+  assert.equal(await count(page, '.ch-sq.is-selected'), 0);
+});
+
+await test("qayta bosish tanlovni bekor qiladi; boshqa o'z donasini bosish tanlovni almashtiradi", async () => {
+  await click(page, 'e7');
+  assert.equal(await count(page, '.ch-sq.is-selected'), 1);
+  await click(page, 'e7');
+  assert.equal(await count(page, '.ch-sq.is-selected'), 0);
+  await click(page, 'e7');
+  await click(page, 'd7');
+  assert.equal(await page.$eval('.ch-sq.is-selected', (e) => e.dataset.sq), 'd7');
+  await click(page, 'd7');
+});
+
+await test("noqonuniy katak: yurish yo'q, tanlov tozalanadi", async () => {
+  await click(page, 'e7');
+  await click(page, 'e3');
+  assert.deepEqual(await sans(page), ['e4']);
+  assert.equal(await count(page, '.ch-sq.is-selected'), 0);
+});
+
+await test('drag & drop (sichqoncha): d7 -> d5', async () => {
+  await drag(page, 'd7', 'd5');
+  assert.deepEqual(await sans(page), ['e4', 'd5']);
+  assert.equal(await count(page, '.ch-ghost'), 0);
+});
+
+await test("drag noqonuniy katakka tashlansa — yurish yo'q", async () => {
+  await drag(page, 'g1', 'g5');
+  assert.deepEqual(await sans(page), ['e4', 'd5']);
+});
+
+await test("urish: halqa ko'rsatiladi va exd5 bajariladi, urilgan dona kartada", async () => {
+  await click(page, 'e4');
+  assert.equal(await count(page, '.ch-ring'), 1);
+  await click(page, 'd5');
+  assert.deepEqual(await sans(page), ['e4', 'd5', 'exd5']);
+  assert.equal(await count(page, '.ch-piece'), 31);
+  assert.ok((await text(page, '[aria-label="White"] .ch-adv')).includes('+1'));
+});
+
+await test('undo: oxirgi yarim yurishni qaytaradi', async () => {
+  const before = await count(page, '.ch-piece');
+  await act(page, 'undo');
+  assert.deepEqual(await sans(page), ['e4', 'd5']);
+  assert.equal(await count(page, '.ch-piece'), before + 1);
+});
+
+await test('flip: taxta aylanadi (h1 chap-yuqorida), yana bosilsa qaytadi', async () => {
+  await act(page, 'flip');
+  assert.equal(await page.$eval('.ch-sq', (e) => e.dataset.sq), 'h1');
+  await act(page, 'flip');
+  assert.equal(await page.$eval('.ch-sq', (e) => e.dataset.sq), 'a8');
+});
+
+await test('klaviatura: strelkalar + Enter bilan yurish (oq e4 -> e5)', async () => {
+  await page.focus('[data-sq="e4"]');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.$eval('.ch-sq.is-selected', (e) => e.dataset.sq), 'e4');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.sq), 'e5');
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await sans(page), ['e4', 'd5', 'e5']);
+});
+
+await test("lang prop o'zgarsa partiya qayta boshlanmaydi va urinish qayta boshlanmaydi (qoida 10), matnlar yangilanadi", async () => {
+  await page.evaluate(() => window.__setLang('ru'));
+  await page.waitForFunction(() => document.querySelector('[data-act="menu"] span').textContent === 'Меню');
+  assert.deepEqual(await sans(page), ['e4', 'd5', 'e5']);
+  await page.evaluate(() => window.__setLang('uz'));
+  await page.waitForFunction(() => document.querySelector('[data-act="menu"] span').textContent === 'Menyu');
+  assert.deepEqual(await sans(page), ['e4', 'd5', 'e5']);
+  await page.evaluate(() => window.__setLang('en'));
+  assert.equal((await log(page, 'start')).length, 1);
+  assert.equal((await log(page, 'end')).length, 0);
+});
+
+await test('menyu: mavzu almashadi, Esc yopadi, fokus qaytadi', async () => {
+  await act(page, 'menu');
+  await page.waitForSelector('.ch-dialog');
+  await page.click('.ch-theme:nth-child(2)');
+  assert.equal(await count(page, '.theme-marble'), 1);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.ch-dialog'));
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.act), 'menu');
+  await act(page, 'menu');
+  await page.click('.ch-theme:nth-child(1)');
+  await page.keyboard.press('Escape');
+  assert.equal(await count(page, '.theme-wood'), 1);
+});
+await page.close();
+
+// ================= PROMOTION / TOUCH =================
+await test('promotion: axb8 -> 4 dona, hech biri oldindan tanlanmagan, Esc bekor qiladi, tanlov yurish qiladi', async () => {
+  const p = await open(360, 640);
+  await playClicks(p, 'a2a4 b7b5 a4b5 a7a6 b5a6 e7e6 a6a7 e6e5');
+  await click(p, 'a7');
+  await click(p, 'b8');
+  await p.waitForSelector('.ch-promo');
+  assert.equal(await count(p, '.ch-promo-btn'), 4);
+  assert.deepEqual(await p.$$eval('.ch-promo-btn', (b) => b.map((x) => x.getAttribute('aria-label'))), ['Queen', 'Rook', 'Bishop', 'Knight']);
+  const box = await p.evaluate(() => {
+    const f = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+    return { r: f(document.querySelector('.ch-promo')), b: f(document.querySelector('.ch-board')), btn: document.querySelector('.ch-promo-btn').getBoundingClientRect().height };
+  });
+  assert.ok(box.btn >= 44, 'promotion tugmasi < 44px');
+  assert.ok(box.r[0] >= box.b[0] - 1 && box.r[2] <= box.b[2] + 1 && box.r[1] >= box.b[1] - 1 && box.r[3] <= box.b[3] + 1, 'promotion taxtadan chiqib ketgan');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.querySelector('.ch-promo'));
+  assert.equal((await sans(p)).length, 8);
+  await click(p, 'a7');
+  await click(p, 'b8');
+  await p.waitForSelector('.ch-promo');
+  await p.click('.ch-promo-btn:nth-child(4)');   // Ot
+  assert.equal((await sans(p)).pop(), 'axb8=N');
+  await p.close();
+});
+
+await test("touch: bosib-yurish va sudrash (barmoq), touch-action: none; sozlash ekrani ham touch bilan", async () => {
+  const p = await openSetup(360, 640, { touch: true });
+  await p.tap('.ch-time:nth-child(5)');
+  await p.tap('.ch-start');
+  await p.waitForSelector('.ch-board');
+  await settle(p);
+  const tap = async (sq) => { const [x, y] = await center(p, sq); await p.touchscreen.tap(x, y); };
+  await tap('e2'); await tap('e4');
+  assert.deepEqual(await sans(p), ['e4']);
+  const [x1, y1] = await center(p, 'd7');
+  const [x2, y2] = await center(p, 'd5');
+  const lift = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.ch-sq')).width) * 0.55);
+  const h = await p.touchscreen.touchStart(x1, y1);
+  await h.move((x1 + x2) / 2, (y1 + y2) / 2 + lift);
+  await h.move(x2, y2 + lift);
+  await h.end();
+  assert.deepEqual(await sans(p), ['e4', 'd5']);
+  assert.equal(await p.$eval('.ch-grid', (g) => getComputedStyle(g).touchAction), 'none');
+  await p.close();
+});
+
+await test("konsolda xato yo'q", async () => { assert.deepEqual(errors, []); });
+
+await browser.close();
+console.log(`\n${passed} o'tdi, ${failed} yiqildi`);
+process.exit(failed ? 1 : 0);

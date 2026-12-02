@@ -1,5 +1,20 @@
-import { useState } from 'react';
-import { createSearch } from '../ai/search.js';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import Board from './Board.jsx';
+import MoveList from './MoveList.jsx';
+import SetupScreen from './SetupScreen.jsx';
+import { PlayerCard, MaterialBar, ActionBar, ClockText } from './Hud.jsx';
+import { MenuDialog, ConfirmDialog, ResignDialog, PauseOverlay, GameOverDialog } from './Dialogs.jsx';
+import { useGame } from './useGame.js';
+import { Attempt, outcomeFor } from './attempt.js';
+import { describeSave, unconfirmed } from './save.js';
+import { agreedDrawResult, buildData, resignResult, timeoutResult } from './outcome.js';
+import {
+  DEFAULT_TIME_CONTROL, createClock, flagged, pauseClock, resumeClock, startClock, stopClock, switchClock, timeControlById,
+} from './clock.js';
+import { capturedSummary, materialShare } from './gameModel.js';
+import { colorName, normLang, t } from './i18n.js';
+import { DEFAULT_BOARD_THEME, themeVars } from './theme.js';
+import { CSS } from './styles.js';
 
 export const gameCenterManifest = {
   contractVersion: 1,
@@ -20,7 +35,387 @@ export const gameCenterManifest = {
   bestResult: null
 };
 
-export default function Game({ lang }) {
-  const [n] = useState(typeof createSearch);
-  return <div className="chess-app">Chess scaffold ({lang}, {n})</div>;
+const FRAME = 4;          // px, taxta ramkasi (styles.js dagi --frame bilan bir xil)
+const BAR = 10;           // px, material paneli (keng maketda taxta yonida)
+const SLOT_GAP = 10;
+const HISTORY_MAX = 20;
+
+/** Element o'lchamini kuzatadi (viewport ga emas, konteynerga qarab maket — CLAUDE.md qoida 7). */
+function useBox() {
+  const [el, ref] = useState(null);      // callback ref: element almashsa (keng <-> tik) kuzatuv qayta ulanadi
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    if (!el) return undefined;
+    const read = () => {
+      const w = Math.round(el.clientWidth);
+      const h = Math.round(el.clientHeight);
+      setBox((b) => (b.w === w && b.h === h ? b : { w, h }));
+    };
+    read();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', read);
+      return () => window.removeEventListener('resize', read);
+    }
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [ref, box];
+}
+
+const DEFAULT_CONFIG = { names: { w: '', b: '' }, time: DEFAULT_TIME_CONTROL, autoFlip: true };
+
+export default function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetrySave, onExit }) {
+  const lang = normLang(langProp);
+  const { view, movesFrom, play, undo: undoMove, end: endGame, reset: resetGame, position } = useGame();
+
+  const [screen, setScreen] = useState('setup');            // 'setup' | 'game'
+  const [config, setConfig] = useState(DEFAULT_CONFIG);
+  const [session, setSession] = useState(null);            // o'ynalayotgan partiya sozlamalari (setup dan nusxa)
+  const [flipped, setFlipped] = useState(false);
+  const [themeId, setThemeId] = useState(DEFAULT_BOARD_THEME);
+  const [dialog, setDialog] = useState(null);              // null | menu | resign | draw | leave-exit | leave-menu
+  const [resultDismissed, setResultDismissed] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [history, setHistory] = useState([]);              // { attemptId, outcome, result, moves } — saqlash holatini kuzatish uchun
+  const [final, setFinal] = useState(null);                // { attemptId, seconds }
+
+  // Callback va saveState havolalari ref orqali o'qiladi: ular yangilansa partiya qayta boshlanmaydi (qoida 10)
+  const cb = useRef({});
+  cb.current = { onAttemptStart, onAttemptEnd, onRetrySave, onExit };
+  const attemptRef = useRef(null);
+  if (!attemptRef.current) attemptRef.current = new Attempt({ modeId: 'pvp' });
+  const clockRef = useRef(null);          // o'zgarmas soat holati yoki null (cheksiz)
+  const clockHist = useRef([]);           // har yurishdan oldingi soat (Undo vaqtni qaytarishi uchun)
+  const live = useRef({});                // oxirgi render holati (barqaror callbacklar o'qishi uchun)
+  live.current = { view, session, screen, paused };
+
+  // ---------- urinish: boshlash / tugatish (roppa-rosa bir marta) ----------
+
+  const finishAttempt = useCallback((outcome, result, reason) => {
+    const a = attemptRef.current;
+    if (!a.active) return;
+    const { view: v, session: s } = live.current;
+    const moves = v.moves.length;
+    const payload = a.end({
+      outcome,
+      reason,
+      metrics: { moves },
+      data: buildData({
+        result, reason, playerColor: null, san: v.moves.map((m) => m.san),
+        timeControl: s.tc.base == null ? 'none' : s.tc.label,
+      }),
+    });
+    if (!payload) return;
+    if (clockRef.current) clockRef.current = stopClock(clockRef.current, performance.now());
+    if (cb.current.onAttemptEnd) cb.current.onAttemptEnd(payload);
+    setHistory((h) => [...h, { attemptId: payload.attemptId, outcome, result, moves }].slice(-HISTORY_MAX));
+    setFinal({ attemptId: payload.attemptId, seconds: payload.durationSeconds });
+  }, []);
+
+  /** Pozitsiya yoki vaqt/taslim/durang bilan tugagan partiya -> natija. Qayta chaqirilsa e'tiborsiz (guard Attempt da). */
+  useEffect(() => {
+    if (screen === 'game' && view.over) finishAttempt(outcomeFor('pvp', view.result, null), view.result, view.reason);
+  }, [screen, view.over, view.result, view.reason, finishAttempt]);
+
+  const abortAttempt = useCallback(() => finishAttempt('aborted', null, 'player_exit'), [finishAttempt]);
+
+  const startGame = useCallback((cfg) => {
+    const a = attemptRef.current;
+    if (a.active) abortAttempt();                         // bir vaqtda bitta tugallanmagan urinish
+    const tc = timeControlById(cfg.time);
+    resetGame();
+    clockHist.current = [];
+    const c = createClock(tc);
+    clockRef.current = c ? startClock(c, performance.now(), 'w') : null;
+    setSession({ tc, names: cfg.names, autoFlip: cfg.autoFlip });
+    setFlipped(false);
+    setResultDismissed(false);
+    setPaused(false);
+    setDialog(null);
+    setFinal(null);
+    const payload = a.start();
+    if (cb.current.onAttemptStart) cb.current.onAttemptStart(payload);
+    setScreen('game');
+  }, [resetGame, abortAttempt]);
+
+  // ---------- vkladka yashirilsa: soat va faol vaqt to'xtaydi (A.9) ----------
+
+  const pauseGame = useCallback(() => {
+    const a = attemptRef.current;
+    if (!a.active || a.paused) return;
+    a.pause();
+    if (clockRef.current) clockRef.current = pauseClock(clockRef.current, performance.now());
+    setPaused(true);
+  }, []);
+
+  const resumeGame = useCallback(() => {
+    const a = attemptRef.current;
+    if (!a.active || !a.paused) return;
+    a.resume();
+    if (clockRef.current) clockRef.current = resumeClock(clockRef.current, performance.now());
+    setPaused(false);
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => { if (document.hidden || document.visibilityState === 'hidden') pauseGame(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [pauseGame]);
+
+  // ---------- vaqt tugashi ----------
+
+  useEffect(() => {
+    if (screen !== 'game' || view.over || paused || !clockRef.current) return undefined;
+    const id = setInterval(() => {
+      const f = flagged(clockRef.current, performance.now());
+      if (!f) return;
+      const r = timeoutResult(f, position());
+      endGame(r.result, r.reason);
+    }, 100);
+    return () => clearInterval(id);
+  }, [screen, view.over, paused, position, endGame]);
+
+  // ---------- Auto-Flip: yuruvchi tomon pastda ----------
+
+  const autoFlip = !!(session && session.autoFlip);
+  useEffect(() => {
+    if (screen === 'game' && autoFlip && !view.over) setFlipped(view.turn === 'b');
+  }, [screen, autoFlip, view.turn, view.over]);
+
+  // ---------- harakatlar ----------
+
+  const onMove = useCallback((from, to, promotion) => {
+    const { paused: p } = live.current;
+    const a = attemptRef.current;
+    if (p || !a.active) return;
+    const now = performance.now();
+    const before = clockRef.current;
+    if (before) {
+      const f = flagged(before, now);
+      if (f) {                                            // yurish vaqtida soat allaqachon tugagan
+        const r = timeoutResult(f, position());
+        endGame(r.result, r.reason);
+        return;
+      }
+    }
+    const mv = play(from, to, promotion);
+    if (!mv) return;
+    clockHist.current.push(before);
+    if (before) clockRef.current = switchClock(before, now, mv.color);
+  }, [play, position, endGame]);
+
+  const undo = useCallback(() => {
+    if (live.current.paused || !undoMove()) return;
+    const prev = clockHist.current.pop();
+    // O'yinchi o'ylagan vaqt ham, inkrement ham qaytariladi (taxminan "yurish bo'lmagandek")
+    if (prev) clockRef.current = { ...prev, since: performance.now() };
+  }, [undoMove]);
+
+  const goSetup = useCallback(() => { setDialog(null); setScreen('setup'); }, []);
+
+  const leave = useCallback((then) => {                  // then: 'exit' | 'menu'
+    const a = attemptRef.current;
+    if (live.current.view.over && a.active) finishAttempt(outcomeFor('pvp', live.current.view.result, null), live.current.view.result, live.current.view.reason);
+    if (a.active) {
+      if (live.current.view.moves.length > 0) { setDialog(then === 'exit' ? 'leave-exit' : 'leave-menu'); return; }
+      abortAttempt();
+    }
+    if (then === 'exit') { if (cb.current.onExit) cb.current.onExit(); } else goSetup();
+  }, [finishAttempt, abortAttempt, goSetup]);
+
+  const confirmLeave = useCallback((then) => {
+    abortAttempt();
+    setDialog(null);
+    if (then === 'exit') { if (cb.current.onExit) cb.current.onExit(); } else goSetup();
+  }, [abortAttempt, goSetup]);
+
+  // ---------- ko'rinish ma'lumotlari ----------
+
+  const [rootRef, root] = useBox();
+  const [slotRef, slot] = useBox();
+  const wide = root.w >= 560 && root.w / Math.max(1, root.h) >= 1.2;
+  const compact = !wide && root.h > 0 && root.h < 600;
+  const avail = Math.min(slot.w - (wide ? BAR + SLOT_GAP : 0), slot.h) - 2 * FRAME;
+  const sq = Math.max(0, Math.floor(avail / 8));
+  const boardPx = sq * 8 + 2 * FRAME;
+
+  const summary = useMemo(() => capturedSummary(view.moves), [view.moves]);
+  const share = materialShare(summary.diff);
+  const sans = useMemo(() => view.moves.map((m) => m.san), [view.moves]);
+
+  const nameOf = (color) => {
+    const typed = session && session.names[color] ? session.names[color].trim() : '';
+    return typed || colorName(lang, color);
+  };
+
+  const outcomeOf = (color) => {
+    if (!view.over) return null;
+    if (view.result === '1/2-1/2') return 'draw';
+    return (view.result === '1-0') === (color === 'w') ? 'win' : null;
+  };
+
+  const hasClock = !!(session && session.tc.base != null);
+  const card = (color) => (
+    <PlayerCard
+      key={color}
+      lang={lang}
+      color={color}
+      name={nameOf(color)}
+      active={!view.over && view.turn === color}
+      inCheck={view.inCheck}
+      outcome={outcomeOf(color)}
+      captured={summary[color]}
+      advantage={color === 'w' ? Math.max(0, summary.diff) : Math.max(0, -summary.diff)}
+      clock={hasClock ? <ClockText lang={lang} clockRef={clockRef} color={color} /> : null}
+    />
+  );
+  const topColor = flipped ? 'w' : 'b';
+  const bottomColor = flipped ? 'b' : 'w';
+
+  const actions = view.over
+    ? [
+      { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
+      { id: 'result', icon: 'trophy', label: 'actResult', onClick: () => setResultDismissed(false) },
+      { id: 'again', icon: 'restart', label: 'actAgain', primary: true, onClick: () => startGame(config) },
+      { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
+    ]
+    : [
+      { id: 'undo', icon: 'undo', label: 'undo', disabled: !view.moves.length || paused, onClick: undo },
+      { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
+      { id: 'draw', icon: 'draw', label: 'actDraw', disabled: paused, onClick: () => setDialog('draw') },
+      { id: 'resign', icon: 'resign', label: 'actResign', disabled: paused, onClick: () => setDialog('resign') },
+      { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
+    ];
+
+  const board = sq > 0 && (
+    <Board
+      lang={lang}
+      view={view}
+      flipped={flipped}
+      sq={sq}
+      themeId={themeId}
+      interactive={!view.over && !paused}
+      movesFrom={movesFrom}
+      onMove={onMove}
+    />
+  );
+
+  const liveText = view.over ? '' : `${t(lang, 'turnOf', { side: colorName(lang, view.turn) })}${view.inCheck ? `. ${t(lang, 'check')}` : ''}`;
+  const rootStyle = { ...themeVars(themeId), '--col': `${boardPx}px`, '--board-px': `${boardPx}px` };
+
+  const histText = (h) => {
+    const base = h.outcome === 'aborted' ? t(lang, 'aborted') : h.result === '1-0' ? t(lang, 'whiteWins') : h.result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw');
+    return `${base} · ${t(lang, 'movesCount')}: ${h.moves}`;
+  };
+  const pendingAll = unconfirmed(history, saveState).map((h) => ({ ...h, text: histText(h) }));
+  const retry = (id) => { if (cb.current.onRetrySave) cb.current.onRetrySave(id); };
+  const currentId = final ? final.attemptId : null;
+  const pendingOthers = pendingAll.filter((p) => p.attemptId !== currentId);
+
+  const showOver = screen === 'game' && view.over && !resultDismissed && !dialog;
+
+  return (
+    <div ref={rootRef} className={`chess-app ${wide ? 'ch-wide' : 'ch-tall'} ${compact ? 'ch-compact' : ''}`} style={rootStyle}>
+      <style>{CSS}</style>
+
+      {screen === 'setup' ? (
+        <SetupScreen
+          lang={lang}
+          config={config}
+          onConfig={(patch) => setConfig((c) => ({ ...c, ...patch }))}
+          onStart={() => startGame(config)}
+          onExit={() => { if (cb.current.onExit) cb.current.onExit(); }}
+          pending={pendingAll}
+          onRetry={retry}
+        />
+      ) : (
+        <div className="ch-stage">
+          {wide ? (
+            <>
+              <div className="ch-main">
+                <div className="ch-slot" ref={slotRef}>
+                  <MaterialBar lang={lang} share={share} diff={summary.diff} vertical flipped={flipped} />
+                  {board}
+                </div>
+              </div>
+              <aside className="ch-side">
+                {card(topColor)}
+                <MoveList lang={lang} sans={sans} variant="list" />
+                {card(bottomColor)}
+                <ActionBar lang={lang} actions={actions} />
+              </aside>
+            </>
+          ) : (
+            <div className="ch-main">
+              <div className="ch-col">{card(topColor)}</div>
+              <div className="ch-col"><MaterialBar lang={lang} share={share} diff={summary.diff} flipped={flipped} /></div>
+              <div className="ch-slot" ref={slotRef}>{board}</div>
+              <div className="ch-col">{card(bottomColor)}</div>
+              {!compact && <div className="ch-col"><MoveList lang={lang} sans={sans} variant="strip" /></div>}
+              <div className="ch-col"><ActionBar lang={lang} actions={actions} /></div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="ch-sr" role="status" aria-live="polite">{screen === 'game' ? liveText : ''}</div>
+
+      {screen === 'game' && dialog === 'menu' && (
+        <MenuDialog
+          lang={lang}
+          themeId={themeId}
+          onTheme={setThemeId}
+          onMainMenu={() => { setDialog(null); leave('menu'); }}
+          onExit={() => { setDialog(null); leave('exit'); }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {screen === 'game' && dialog === 'resign' && (
+        <ResignDialog
+          lang={lang}
+          names={{ w: nameOf('w'), b: nameOf('b') }}
+          onPick={(c) => { setDialog(null); const r = resignResult(c); endGame(r.result, r.reason); }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {screen === 'game' && dialog === 'draw' && (
+        <ConfirmDialog
+          lang={lang}
+          title={t(lang, 'drawTitle')}
+          body={t(lang, 'drawBody')}
+          confirmLabel={t(lang, 'drawConfirm')}
+          onConfirm={() => { setDialog(null); const r = agreedDrawResult(); endGame(r.result, r.reason); }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {(dialog === 'leave-exit' || dialog === 'leave-menu') && (
+        <ConfirmDialog
+          lang={lang}
+          title={t(lang, 'leaveTitle')}
+          body={t(lang, 'leaveBody')}
+          confirmLabel={t(lang, 'leaveConfirm')}
+          onConfirm={() => confirmLeave(dialog === 'leave-exit' ? 'exit' : 'menu')}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {showOver && (
+        <GameOverDialog
+          lang={lang}
+          result={view.result}
+          reason={view.reason}
+          moves={view.moves.length}
+          seconds={final ? final.seconds : 0}
+          save={final ? describeSave(saveState, final.attemptId) : null}
+          onRetry={final ? () => retry(final.attemptId) : null}
+          others={pendingOthers}
+          onRetryOther={retry}
+          onPlayAgain={() => startGame(config)}
+          onViewBoard={() => setResultDismissed(true)}
+          onMainMenu={() => leave('menu')}
+        />
+      )}
+      {screen === 'game' && paused && <PauseOverlay lang={lang} onResume={resumeGame} />}
+    </div>
+  );
 }

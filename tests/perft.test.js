@@ -18,6 +18,13 @@ const CASES = [
   { name: 'position 5',
     fen: 'rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8',
     counts: [44, 1486, 62379], deep: [2103487] },
+  { name: 'position 6',
+    fen: 'r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10',
+    counts: [46, 2079, 89890], deep: [3894594] },
+  // position 4 ning ko'zgudagi aksi: natija bir xil bo'lishi kerak (rang simmetriyasi)
+  { name: 'position 4 mirrored',
+    fen: 'r2q1rk1/pP1p2pp/Q4n2/bbp1p3/Np6/1B3NBn/pPPP1PPP/R3K2R b KQ - 0 1',
+    counts: [6, 264, 9467, 422333] },
 ];
 
 for (const c of CASES) {
