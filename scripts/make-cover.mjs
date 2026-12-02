@@ -15,9 +15,9 @@ let board = '';
 for (let r = 0; r < 3; r++) for (let c = 0; c < 16; c++) board += `<rect x="${c * sq}" y="${H - 300 + r * sq}" width="${sq}" height="${sq}" fill="${(r + c) % 2 ? '#7B4B2A' : '#EED9B7'}"/>`;
 const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2030"/><stop offset="1" stop-color="#0E1017"/></linearGradient>
-    <radialGradient id="glow" cx="78%" cy="30%" r="55%"><stop offset="0" stop-color="#FF512B" stop-opacity=".38"/><stop offset="1" stop-color="#FF512B" stop-opacity="0"/></radialGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1017" stop-opacity="1"/><stop offset="1" stop-color="#0E1017" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2650"/><stop offset="1" stop-color="#12102A"/></linearGradient>
+    <radialGradient id="glow" cx="78%" cy="30%" r="55%"><stop offset="0" stop-color="#FA4F28" stop-opacity=".40"/><stop offset="1" stop-color="#FA4F28" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12102A" stop-opacity="1"/><stop offset="1" stop-color="#12102A" stop-opacity=".25"/></linearGradient>
   </defs>
   <rect width="${W}" height="${H}" fill="url(#g)"/>
   <rect width="${W}" height="${H}" fill="url(#glow)"/>
@@ -29,15 +29,16 @@ const text = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"
   <style>
     .t{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:800;fill:#F7EBDB}
     .s{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:600;fill:#A3A8BC}
-    .c{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:800;fill:#13141D}
+    .c{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:800;fill:#fff}
+    .cd{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:800;fill:#1E1B39}
   </style>
   <text class="t" x="96" y="420" font-size="150" letter-spacing="2">SHAXMAT</text>
   <text class="s" x="100" y="495" font-size="54">Chess  ·  Шахматы</text>
   <g>
-    <rect x="96" y="570" width="170" height="64" rx="32" fill="#FF512B"/><text class="c" x="181" y="613" font-size="30" text-anchor="middle">PvP</text>
-    <rect x="282" y="570" width="170" height="64" rx="32" fill="#34D399"/><text class="c" x="367" y="613" font-size="30" text-anchor="middle">Easy</text>
-    <rect x="468" y="570" width="190" height="64" rx="32" fill="#60A5FA"/><text class="c" x="563" y="613" font-size="30" text-anchor="middle">Normal</text>
-    <rect x="674" y="570" width="170" height="64" rx="32" fill="#F59E0B"/><text class="c" x="759" y="613" font-size="30" text-anchor="middle">Hard</text>
+    <rect x="96" y="570" width="170" height="64" rx="32" fill="#FA4F28"/><text class="cd" x="181" y="613" font-size="30" text-anchor="middle">PvP</text>
+    <rect x="282" y="570" width="170" height="64" rx="32" fill="#2FA84F"/><text class="c" x="367" y="613" font-size="30" text-anchor="middle">Easy</text>
+    <rect x="468" y="570" width="190" height="64" rx="32" fill="#6C47FF"/><text class="c" x="563" y="613" font-size="30" text-anchor="middle">Normal</text>
+    <rect x="674" y="570" width="170" height="64" rx="32" fill="#FF8B71"/><text class="cd" x="759" y="613" font-size="30" text-anchor="middle">Hard</text>
   </g>
 </svg>`;
 

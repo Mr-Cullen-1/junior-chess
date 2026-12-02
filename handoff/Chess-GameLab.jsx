@@ -62,11 +62,18 @@ var marble_dark_default = "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAAAwCA
 var TEXTURES = { "wood-light": wood_light_default, "wood-dark": wood_dark_default, "marble-light": marble_light_default, "marble-dark": marble_dark_default };
 
 // src/ui/theme.js
+var JUNIOR = {
+  orange: "#FA4F28",
+  purple: "#6C47FF",
+  green: "#2FA84F",
+  salmon: "#FF8B71",
+  navy: "#1E1B39"
+};
 var COMMON = {
-  brand: "#FF512B",
-  // Junior logo (asosiy tugma, faol aksent)
-  brandHover: "#FF6A47",
-  brandPressed: "#E5431F",
+  brand: JUNIOR.orange,
+  // asosiy tugma, faol aksent
+  brandHover: "#FB6A47",
+  brandPressed: "#D9401D",
   gold: "#FFCF27",
   // yulduz, kubok, "g'olib"
   legal: "#A3E635",
@@ -76,82 +83,90 @@ var COMMON = {
   lastMove: "rgba(255, 207, 39, 0.35)",
   radius: "16px",
   radiusSm: "10px",
-  fontUi: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  // Junior shrifti Aeonik (Bold/Regular) — tijoriy, shrift faylini ichiga joylash kontrakt bo'yicha mumkin emas, shuning uchun
+  // qurilmada o'rnatilgan bo'lsa ishlatiladi, aks holda tizim shrifti.
+  fontUi: "Aeonik, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   fontMono: "ui-monospace, 'SF Mono', Consolas, 'Liberation Mono', monospace"
 };
 var UI_THEMES = {
   light: {
     id: "light",
-    bg: "#FFF1E6",
-    // issiq krem
-    bg2: "#E6EDFF",
-    // och havorang (pastel)
+    bg: "#FFF1EB",
+    // marjondan olingan pastel krem
+    bg2: "#EEEAFF",
+    // binafshadan olingan pastel lavanda
     surface: "rgba(255, 255, 255, 0.86)",
     surfaceSolid: "#FFFFFF",
-    surface2: "#F6EEE8",
+    surface2: "#F7F0F2",
     // ichki panel, tugma
-    stroke: "rgba(31, 36, 55, 0.13)",
-    text: "#1F2437",
-    textDim: "#5C6381",
-    brandInk: "#2B1006",
-    // brend fon ustidagi matn (≈5.3:1)
-    focus: "#1D4ED8",
-    hover: "#EBDFD5",
-    track: "rgba(31, 36, 55, 0.10)",
-    stripe: "rgba(31, 36, 55, 0.045)",
-    knobOff: "#CFC4BB",
-    overlay: "rgba(40, 28, 24, 0.42)",
-    shadow: "rgba(90, 58, 40, 0.24)",
-    cardShadow: "rgba(90, 58, 40, 0.10)",
-    chip: "rgba(31, 36, 55, 0.07)",
-    deco: "rgba(255, 81, 43, 0.10)",
+    stroke: "rgba(30, 27, 57, 0.13)",
+    text: JUNIOR.navy,
+    textDim: "#5A5778",
+    brandInk: JUNIOR.navy,
+    // brend fon ustidagi matn (≈4.7:1)
+    focus: JUNIOR.purple,
+    hover: "#EDE3E8",
+    track: "rgba(30, 27, 57, 0.10)",
+    stripe: "rgba(30, 27, 57, 0.045)",
+    knobOff: "#CFC6D3",
+    overlay: "rgba(30, 27, 57, 0.45)",
+    shadow: "rgba(60, 40, 90, 0.24)",
+    cardShadow: "rgba(60, 40, 90, 0.10)",
+    chip: "rgba(30, 27, 57, 0.07)",
+    deco: "rgba(250, 79, 40, 0.08)",
     // fon shaxmat naqshi
-    blobA: "rgba(255, 81, 43, 0.20)",
+    blobA: "rgba(250, 79, 40, 0.20)",
     // fon "nur" dog'lari (o'yin atmosferasi)
-    blobB: "rgba(96, 165, 250, 0.24)",
+    blobB: "rgba(108, 71, 255, 0.20)",
     decoPiece: "0.17",
-    // fondagi katta dona siluetlari shaffofligi
+    // fondagi katta dona siluetlari shaxmat shaffofligi
     onCheck: "#FFFFFF",
-    easy: "#087A55",
-    normal: "#2563EB",
-    hard: "#B45309",
+    easy: "#1B7F3B",
+    normal: JUNIOR.purple,
+    hard: JUNIOR.navy,
     check: "#E11D48",
-    turn: "#087A55",
+    easyBg: "rgba(47, 168, 79, 0.16)",
+    normalBg: "rgba(108, 71, 255, 0.13)",
+    hardBg: "rgba(30, 27, 57, 0.10)",
+    turn: "#1B7F3B",
     warn: "#B45309",
-    ok: "#087A55"
+    ok: "#1B7F3B"
   },
   dark: {
     id: "dark",
-    bg: "#171A26",
-    bg2: "#0D0F16",
-    surface: "rgba(30, 34, 52, 0.72)",
-    surfaceSolid: "#1E2234",
-    surface2: "#2A2F45",
-    stroke: "rgba(255, 255, 255, 0.10)",
+    bg: JUNIOR.navy,
+    bg2: "#12102A",
+    surface: "rgba(46, 42, 86, 0.72)",
+    surfaceSolid: "#2A2650",
+    surface2: "#38336B",
+    stroke: "rgba(255, 255, 255, 0.12)",
     text: "#F7EBDB",
-    textDim: "#A3A8BC",
-    brandInk: "#13141D",
-    focus: "#64FAFC",
-    hover: "#343A55",
+    textDim: "#B1ADCF",
+    brandInk: JUNIOR.navy,
+    focus: "#A794FF",
+    hover: "#443E7C",
     track: "rgba(255, 255, 255, 0.10)",
-    stripe: "rgba(255, 255, 255, 0.04)",
-    knobOff: "#4A5070",
-    overlay: "rgba(8, 10, 16, 0.64)",
+    stripe: "rgba(255, 255, 255, 0.045)",
+    knobOff: "#5A5590",
+    overlay: "rgba(14, 12, 32, 0.66)",
     shadow: "rgba(0, 0, 0, 0.5)",
     cardShadow: "rgba(0, 0, 0, 0.25)",
-    chip: "rgba(255, 255, 255, 0.08)",
+    chip: "rgba(255, 255, 255, 0.09)",
     deco: "rgba(255, 255, 255, 0.04)",
-    blobA: "rgba(255, 81, 43, 0.12)",
-    blobB: "rgba(96, 165, 250, 0.10)",
+    blobA: "rgba(250, 79, 40, 0.16)",
+    blobB: "rgba(108, 71, 255, 0.22)",
     decoPiece: "0.08",
-    onCheck: "#13141D",
-    easy: "#34D399",
-    normal: "#60A5FA",
-    hard: "#F59E0B",
-    check: "#F43F5E",
-    turn: "#34D399",
-    warn: "#F59E0B",
-    ok: "#34D399"
+    onCheck: JUNIOR.navy,
+    easy: "#5BD07A",
+    normal: "#A794FF",
+    hard: JUNIOR.salmon,
+    check: "#FB7185",
+    easyBg: "rgba(91, 208, 122, 0.18)",
+    normalBg: "rgba(167, 148, 255, 0.18)",
+    hardBg: "rgba(255, 139, 113, 0.18)",
+    turn: "#5BD07A",
+    warn: "#FBBF24",
+    ok: "#5BD07A"
   }
 };
 var DEFAULT_UI_THEME = "light";
@@ -164,7 +179,6 @@ var BOARD_THEMES = {
     accent: "#D8B98A",
     white: "#F3ECD8",
     black: "#24211E",
-    stageBg: "#12141C",
     texture: true,
     coordLight: "#7B4B2A",
     coordDark: "#EED9B7"
@@ -177,7 +191,6 @@ var BOARD_THEMES = {
     accent: "#D4AF37",
     white: "#F7F8FA",
     black: "#1A1D24",
-    stageBg: "#111318",
     texture: true,
     coordLight: "#5B6270",
     coordDark: "#A8AEB9"
@@ -190,7 +203,6 @@ var BOARD_THEMES = {
     accent: "#00D4FF",
     white: "#F0F6FC",
     black: "#14171F",
-    stageBg: "#0E1015",
     texture: false,
     coordLight: "#9FB3D1",
     coordDark: "#6F85A8"
@@ -212,7 +224,7 @@ function themeVars(boardThemeId = DEFAULT_BOARD_THEME, uiThemeId = DEFAULT_UI_TH
   vars["--piece-black"] = t2.black;
   vars["--coord-on-light"] = t2.coordLight;
   vars["--coord-on-dark"] = t2.coordDark;
-  vars["--stage-bg"] = ui.id === "dark" ? t2.stageBg : ui.bg;
+  vars["--stage-bg"] = ui.bg;
   vars["--stage-bg2"] = ui.bg2;
   return vars;
 }
@@ -4108,7 +4120,7 @@ var CSS = `
   background:var(--surface);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid var(--stroke);
   box-shadow:0 2px 10px var(--card-shadow);transition:border-color .2s,box-shadow .2s}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.ch-card{background:var(--surface-solid)}}
-.ch-card.is-active{border-color:var(--turn);box-shadow:0 0 14px rgba(52,211,153,.18)}
+.ch-card.is-active{border-color:var(--turn);box-shadow:0 0 14px var(--easy-bg)}
 .ch-card.is-check{border-color:var(--check);box-shadow:0 0 14px rgba(244,63,94,.28)}
 .ch-avatar{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;border:2px solid transparent}
 .ch-avatar.av-w{background:#F3ECD8;color:#24211E}
@@ -4117,7 +4129,7 @@ var CSS = `
 .ch-card-name{display:flex;align-items:center;gap:8px;min-width:0}
 .ch-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-chip{display:inline-flex;align-items:center;gap:4px;flex:none;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--chip);color:var(--text)}
-.ch-chip.turn{color:var(--turn);background:rgba(52,211,153,.14)}
+.ch-chip.turn{color:var(--turn);background:var(--easy-bg)}
 .ch-chip.check{background:var(--check);color:var(--on-check)}
 .ch-chip.win{background:var(--gold);color:var(--brand-ink)}
 .ch-chip.draw,.ch-chip.reason{background:var(--chip)}
@@ -4211,7 +4223,7 @@ var CSS = `
   text-align:center;touch-action:manipulation;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   box-shadow:0 8px 24px var(--card-shadow);transition:transform .15s,border-color .15s,box-shadow .15s}
 .ch-seg-btn:hover{transform:translateY(-2px)}
-.ch-seg-btn.is-on{border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,81,43,.18),0 14px 34px var(--shadow)}
+.ch-seg-btn.is-on{border-color:var(--brand);box-shadow:0 0 0 4px rgba(250,79,40,.18),0 14px 34px var(--shadow)}
 .ch-mode-art{position:relative;flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 .ch-mode-art img{height:100%;width:auto;max-width:48%;object-fit:contain;filter:drop-shadow(0 8px 8px var(--shadow))}
 .ch-mode-art .k1{transform:rotate(-13deg);margin-right:-7%}
@@ -4241,7 +4253,7 @@ var CSS = `
   border-radius:12px;border:2px solid var(--stroke);background:var(--surface-2);cursor:pointer;touch-action:manipulation}
 .ch-time strong{font-size:17px;font-variant-numeric:tabular-nums}
 .ch-time span{font-size:11px;color:var(--text-dim)}
-.ch-time.is-on{border-color:var(--brand);background:rgba(255,81,43,.12)}
+.ch-time.is-on{border-color:var(--brand);background:rgba(250,79,40,.12)}
 .ch-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 12px;border-radius:12px;
   border:1.5px solid var(--stroke);background:var(--surface-2);cursor:pointer;text-align:left;touch-action:manipulation}
 .ch-switch-text{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -4251,7 +4263,7 @@ var CSS = `
 .ch-knob::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
 .ch-switch.is-on .ch-knob{background:var(--brand)}
 .ch-switch.is-on .ch-knob::after{transform:translateX(18px)}
-.ch-start{flex:1 1 auto;min-height:56px;font-size:clamp(16px,2.6vh,20px);font-weight:900;border-radius:16px;box-shadow:0 8px 20px rgba(255,81,43,.35)}
+.ch-start{flex:1 1 auto;min-height:56px;font-size:clamp(16px,2.6vh,20px);font-weight:900;border-radius:16px;box-shadow:0 8px 20px rgba(250,79,40,.35)}
 .ch-setup-actions{display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
 .ch-setup:not(.is-wide) .ch-setup-actions{position:sticky;bottom:0;z-index:2;padding:8px 0 4px;background:linear-gradient(to bottom,transparent,var(--stage-bg) 28%)}
 .ch-pending-row,.ch-others .ch-pending-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;
@@ -4268,15 +4280,15 @@ var CSS = `
 .ch-level-btn.lv-easy{box-shadow:inset 6px 0 0 var(--easy)}
 .ch-level-btn.lv-normal{box-shadow:inset 6px 0 0 var(--normal)}
 .ch-level-btn.lv-hard{box-shadow:inset 6px 0 0 var(--hard)}
-.ch-level-btn.lv-easy.is-on{border-color:var(--easy);background:rgba(52,211,153,.16)}
-.ch-level-btn.lv-normal.is-on{border-color:var(--normal);background:rgba(96,165,250,.16)}
-.ch-level-btn.lv-hard.is-on{border-color:var(--hard);background:rgba(245,158,11,.16)}
+.ch-level-btn.lv-easy.is-on{border-color:var(--easy);background:var(--easy-bg)}
+.ch-level-btn.lv-normal.is-on{border-color:var(--normal);background:var(--normal-bg)}
+.ch-level-btn.lv-hard.is-on{border-color:var(--hard);background:var(--hard-bg)}
 .ch-colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ch-color-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:6px 4px;border-radius:14px;
   border:2px solid var(--stroke);background:var(--surface-2);color:var(--text);cursor:pointer;touch-action:manipulation;font-size:12px;font-weight:700}
 .ch-color-btn img{height:40px;width:auto}
 .ch-color-q{font-size:32px;line-height:40px;font-weight:900;color:var(--text-dim)}
-.ch-color-btn.is-on{border-color:var(--brand);background:rgba(255,81,43,.12)}
+.ch-color-btn.is-on{border-color:var(--brand);background:rgba(250,79,40,.12)}
 
 /* tor ekran: kartalar ixcham (rasm chapda, nom o'ngda), bo'limlar ketma-ket */
 .ch-setup:not(.is-wide) .ch-modes{flex:none;min-height:0;max-height:none;gap:8px}
@@ -4312,9 +4324,9 @@ var CSS = `
 button.ch-move{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:2px 6px;min-height:28px}
 button.ch-move:hover{background:var(--chip)}
 button.ch-move.is-current{background:var(--brand);color:var(--brand-ink)}
-.ch-card.is-ai.lv-easy.is-active{border-color:var(--easy);box-shadow:0 0 14px rgba(52,211,153,.2)}
-.ch-card.is-ai.lv-normal.is-active{border-color:var(--normal);box-shadow:0 0 14px rgba(96,165,250,.22)}
-.ch-card.is-ai.lv-hard.is-active{border-color:var(--hard);box-shadow:0 0 14px rgba(245,158,11,.22)}
+.ch-card.is-ai.lv-easy.is-active{border-color:var(--easy);box-shadow:0 0 14px var(--easy-bg)}
+.ch-card.is-ai.lv-normal.is-active{border-color:var(--normal);box-shadow:0 0 14px var(--normal-bg)}
+.ch-card.is-ai.lv-hard.is-active{border-color:var(--hard);box-shadow:0 0 14px var(--hard-bg)}
 .ch-card.is-ai.is-check{border-color:var(--check)}
 .ch-chip.think{color:var(--text);background:var(--chip)}
 .ch-dots{display:inline-flex;gap:3px;margin-left:2px}
@@ -4326,7 +4338,7 @@ button.ch-move.is-current{background:var(--brand);color:var(--brand-ink)}
 /* ---------- saqlash holati ---------- */
 .ch-save{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--chip);color:var(--text-dim)}
 .ch-save.is-queued{color:var(--warn);background:rgba(245,158,11,.14)}
-.ch-save.is-saved{color:var(--ok);background:rgba(52,211,153,.14)}
+.ch-save.is-saved{color:var(--ok);background:var(--easy-bg)}
 .ch-save.is-error{color:var(--text);background:rgba(244,63,94,.16);border-radius:14px;padding:4px 4px 4px 10px;box-shadow:inset 0 0 0 1px var(--check)}
 .ch-retry{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--check);background:transparent;cursor:pointer;font-weight:700;font-size:12px}
 .ch-retry:hover{background:rgba(244,63,94,.2)}

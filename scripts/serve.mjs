@@ -5,9 +5,9 @@ import { context } from 'esbuild';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const PORT = Number(process.env.PORT) || 5173;
-mkdirSync('preview', { recursive: true });
+mkdirSync('preview-dev', { recursive: true });
 writeFileSync(
-  'preview/index.html',
+  'preview-dev/index.html',
   '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>chess preview</title><style>html,body,#app{margin:0;padding:0;height:100%;background:#000}</style></head>' +
     '<body><div id="app"></div><script src="app.js"></script></body></html>',
@@ -15,7 +15,7 @@ writeFileSync(
 
 const ctx = await context({
   entryPoints: ['scripts/preview/entry.jsx'],
-  outfile: 'preview/app.js',
+  outfile: 'preview-dev/app.js',
   bundle: true,
   format: 'iife',
   jsx: 'automatic',
@@ -27,7 +27,7 @@ const ctx = await context({
 });
 await ctx.watch();
 try {
-  await ctx.serve({ servedir: 'preview', port: PORT, host: '127.0.0.1' });
+  await ctx.serve({ servedir: 'preview-dev', port: PORT, host: '127.0.0.1' });
 } catch (e) {
   console.error(`\nPort ${PORT} band yoki ochilmadi (${e.message}). Boshqa port: PORT=5200 npm start`);
   process.exit(1);

@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const PAGE_URL = pathToFileURL(resolve('preview/index.html')).href;
+const PAGE_URL = pathToFileURL(resolve(process.argv[2] || 'preview', 'index.html')).href;   // test:ui alohida papkadan (preview-test) ishlaydi
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 let failed = 0;
 let passed = 0;
@@ -1186,7 +1186,7 @@ await test("unmount: AI qidiruvi, soat, taymerlar va audio tozalanadi; natija yu
   await p.close();
 });
 
-await test("konsolda xato yo'q", async () => { assert.deepEqual(errors, []); });
+await test("konsolda xato yo'q", async () => { assert.equal(errors.length, 0, JSON.stringify(errors).slice(0, 400)); });
 
 await browser.close();
 console.log(`\n${passed} o'tdi, ${failed} yiqildi`);

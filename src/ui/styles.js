@@ -85,7 +85,7 @@ export const CSS = `
   background:var(--surface);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid var(--stroke);
   box-shadow:0 2px 10px var(--card-shadow);transition:border-color .2s,box-shadow .2s}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.ch-card{background:var(--surface-solid)}}
-.ch-card.is-active{border-color:var(--turn);box-shadow:0 0 14px rgba(52,211,153,.18)}
+.ch-card.is-active{border-color:var(--turn);box-shadow:0 0 14px var(--easy-bg)}
 .ch-card.is-check{border-color:var(--check);box-shadow:0 0 14px rgba(244,63,94,.28)}
 .ch-avatar{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;border:2px solid transparent}
 .ch-avatar.av-w{background:#F3ECD8;color:#24211E}
@@ -94,7 +94,7 @@ export const CSS = `
 .ch-card-name{display:flex;align-items:center;gap:8px;min-width:0}
 .ch-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-chip{display:inline-flex;align-items:center;gap:4px;flex:none;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--chip);color:var(--text)}
-.ch-chip.turn{color:var(--turn);background:rgba(52,211,153,.14)}
+.ch-chip.turn{color:var(--turn);background:var(--easy-bg)}
 .ch-chip.check{background:var(--check);color:var(--on-check)}
 .ch-chip.win{background:var(--gold);color:var(--brand-ink)}
 .ch-chip.draw,.ch-chip.reason{background:var(--chip)}
@@ -188,7 +188,7 @@ export const CSS = `
   text-align:center;touch-action:manipulation;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   box-shadow:0 8px 24px var(--card-shadow);transition:transform .15s,border-color .15s,box-shadow .15s}
 .ch-seg-btn:hover{transform:translateY(-2px)}
-.ch-seg-btn.is-on{border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,81,43,.18),0 14px 34px var(--shadow)}
+.ch-seg-btn.is-on{border-color:var(--brand);box-shadow:0 0 0 4px rgba(250,79,40,.18),0 14px 34px var(--shadow)}
 .ch-mode-art{position:relative;flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 .ch-mode-art img{height:100%;width:auto;max-width:48%;object-fit:contain;filter:drop-shadow(0 8px 8px var(--shadow))}
 .ch-mode-art .k1{transform:rotate(-13deg);margin-right:-7%}
@@ -218,7 +218,7 @@ export const CSS = `
   border-radius:12px;border:2px solid var(--stroke);background:var(--surface-2);cursor:pointer;touch-action:manipulation}
 .ch-time strong{font-size:17px;font-variant-numeric:tabular-nums}
 .ch-time span{font-size:11px;color:var(--text-dim)}
-.ch-time.is-on{border-color:var(--brand);background:rgba(255,81,43,.12)}
+.ch-time.is-on{border-color:var(--brand);background:rgba(250,79,40,.12)}
 .ch-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 12px;border-radius:12px;
   border:1.5px solid var(--stroke);background:var(--surface-2);cursor:pointer;text-align:left;touch-action:manipulation}
 .ch-switch-text{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -228,7 +228,7 @@ export const CSS = `
 .ch-knob::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
 .ch-switch.is-on .ch-knob{background:var(--brand)}
 .ch-switch.is-on .ch-knob::after{transform:translateX(18px)}
-.ch-start{flex:1 1 auto;min-height:56px;font-size:clamp(16px,2.6vh,20px);font-weight:900;border-radius:16px;box-shadow:0 8px 20px rgba(255,81,43,.35)}
+.ch-start{flex:1 1 auto;min-height:56px;font-size:clamp(16px,2.6vh,20px);font-weight:900;border-radius:16px;box-shadow:0 8px 20px rgba(250,79,40,.35)}
 .ch-setup-actions{display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
 .ch-setup:not(.is-wide) .ch-setup-actions{position:sticky;bottom:0;z-index:2;padding:8px 0 4px;background:linear-gradient(to bottom,transparent,var(--stage-bg) 28%)}
 .ch-pending-row,.ch-others .ch-pending-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;
@@ -245,15 +245,15 @@ export const CSS = `
 .ch-level-btn.lv-easy{box-shadow:inset 6px 0 0 var(--easy)}
 .ch-level-btn.lv-normal{box-shadow:inset 6px 0 0 var(--normal)}
 .ch-level-btn.lv-hard{box-shadow:inset 6px 0 0 var(--hard)}
-.ch-level-btn.lv-easy.is-on{border-color:var(--easy);background:rgba(52,211,153,.16)}
-.ch-level-btn.lv-normal.is-on{border-color:var(--normal);background:rgba(96,165,250,.16)}
-.ch-level-btn.lv-hard.is-on{border-color:var(--hard);background:rgba(245,158,11,.16)}
+.ch-level-btn.lv-easy.is-on{border-color:var(--easy);background:var(--easy-bg)}
+.ch-level-btn.lv-normal.is-on{border-color:var(--normal);background:var(--normal-bg)}
+.ch-level-btn.lv-hard.is-on{border-color:var(--hard);background:var(--hard-bg)}
 .ch-colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ch-color-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:6px 4px;border-radius:14px;
   border:2px solid var(--stroke);background:var(--surface-2);color:var(--text);cursor:pointer;touch-action:manipulation;font-size:12px;font-weight:700}
 .ch-color-btn img{height:40px;width:auto}
 .ch-color-q{font-size:32px;line-height:40px;font-weight:900;color:var(--text-dim)}
-.ch-color-btn.is-on{border-color:var(--brand);background:rgba(255,81,43,.12)}
+.ch-color-btn.is-on{border-color:var(--brand);background:rgba(250,79,40,.12)}
 
 /* tor ekran: kartalar ixcham (rasm chapda, nom o'ngda), bo'limlar ketma-ket */
 .ch-setup:not(.is-wide) .ch-modes{flex:none;min-height:0;max-height:none;gap:8px}
@@ -289,9 +289,9 @@ export const CSS = `
 button.ch-move{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:2px 6px;min-height:28px}
 button.ch-move:hover{background:var(--chip)}
 button.ch-move.is-current{background:var(--brand);color:var(--brand-ink)}
-.ch-card.is-ai.lv-easy.is-active{border-color:var(--easy);box-shadow:0 0 14px rgba(52,211,153,.2)}
-.ch-card.is-ai.lv-normal.is-active{border-color:var(--normal);box-shadow:0 0 14px rgba(96,165,250,.22)}
-.ch-card.is-ai.lv-hard.is-active{border-color:var(--hard);box-shadow:0 0 14px rgba(245,158,11,.22)}
+.ch-card.is-ai.lv-easy.is-active{border-color:var(--easy);box-shadow:0 0 14px var(--easy-bg)}
+.ch-card.is-ai.lv-normal.is-active{border-color:var(--normal);box-shadow:0 0 14px var(--normal-bg)}
+.ch-card.is-ai.lv-hard.is-active{border-color:var(--hard);box-shadow:0 0 14px var(--hard-bg)}
 .ch-card.is-ai.is-check{border-color:var(--check)}
 .ch-chip.think{color:var(--text);background:var(--chip)}
 .ch-dots{display:inline-flex;gap:3px;margin-left:2px}
@@ -303,7 +303,7 @@ button.ch-move.is-current{background:var(--brand);color:var(--brand-ink)}
 /* ---------- saqlash holati ---------- */
 .ch-save{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--chip);color:var(--text-dim)}
 .ch-save.is-queued{color:var(--warn);background:rgba(245,158,11,.14)}
-.ch-save.is-saved{color:var(--ok);background:rgba(52,211,153,.14)}
+.ch-save.is-saved{color:var(--ok);background:var(--easy-bg)}
 .ch-save.is-error{color:var(--text);background:rgba(244,63,94,.16);border-radius:14px;padding:4px 4px 4px 10px;box-shadow:inset 0 0 0 1px var(--check)}
 .ch-retry{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--check);background:transparent;cursor:pointer;font-weight:700;font-size:12px}
 .ch-retry:hover{background:rgba(244,63,94,.2)}

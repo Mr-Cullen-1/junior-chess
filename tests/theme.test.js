@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { UI_THEMES, BOARD_THEMES, DEFAULT_UI_THEME, themeVars } from '../src/ui/theme.js';
+import { UI_THEMES, BOARD_THEMES, DEFAULT_UI_THEME, JUNIOR, themeVars } from '../src/ui/theme.js';
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const lum = (rgb) => {
@@ -8,6 +8,17 @@ const lum = (rgb) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const contrast = (a, b) => { const [x, y] = [lum(hex(a)), lum(hex(b))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test('Junior rasmiy palitrasi (foydalanuvchi bergan 5 rang) ozgarmagan va ishlatiladi', () => {
+  assert.deepEqual(JUNIOR, { orange: '#FA4F28', purple: '#6C47FF', green: '#2FA84F', salmon: '#FF8B71', navy: '#1E1B39' });
+  const l = themeVars('wood', 'light');
+  assert.equal(l['--brand'], '#FA4F28');                       // asosiy aksent
+  assert.equal(l['--text'], '#1E1B39');                        // och mavzuda matn — indigo
+  assert.equal(l['--normal'], '#6C47FF');                      // Normal daraja — binafsha
+  assert.equal(themeVars('wood', 'dark')['--stage-bg'], '#1E1B39');   // qorong'i mavzu foni — indigo
+  assert.equal(themeVars('wood', 'dark')['--hard'], '#FF8B71');       // qorong'i mavzuda Hard — marjon
+  assert.match(l['--font-ui'], /^Aeonik,/);                     // Aeonik o'rnatilgan bo'lsa ishlatiladi, aks holda tizim shrifti
+});
 
 test('standart UI mavzusi — och (pastel); qorong\'i ham mavjud', () => {
   assert.equal(DEFAULT_UI_THEME, 'light');
@@ -47,11 +58,11 @@ test('themeVars: UI mavzusi o\'zgaruvchilari; taxta mavzusi mustaqil; qorong\'i 
   assert.equal(l['--text'], UI_THEMES.light.text);
   assert.equal(d['--text'], UI_THEMES.dark.text);
   assert.equal(l['--stage-bg'], UI_THEMES.light.bg);
-  assert.equal(d['--stage-bg'], BOARD_THEMES.wood.stageBg);
+  assert.equal(d['--stage-bg'], UI_THEMES.dark.bg);
   assert.equal(themeVars('marble', 'light')['--sq-light'], BOARD_THEMES.marble.light);
   assert.equal(themeVars('marble', 'light')['--stage-bg'], UI_THEMES.light.bg);        // och mavzuda taxta mavzusi foni o'zgartirmaydi
   assert.equal(themeVars()['--text'], UI_THEMES.light.text);                           // standart = och
-  for (const k of ['--hover', '--track', '--stripe', '--knob-off', '--overlay', '--shadow', '--card-shadow', '--chip', '--deco', '--on-check', '--blob-a', '--blob-b', '--deco-piece', '--stage-bg2']) {
+  for (const k of ['--hover', '--track', '--stripe', '--knob-off', '--overlay', '--shadow', '--card-shadow', '--chip', '--deco', '--on-check', '--blob-a', '--blob-b', '--deco-piece', '--stage-bg2', '--easy-bg', '--normal-bg', '--hard-bg']) {
     assert.ok(l[k] && d[k], k);
   }
   assert.equal(themeVars('nope', 'nope')['--text'], UI_THEMES.light.text);             // noma'lum — standart

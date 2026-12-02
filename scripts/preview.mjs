@@ -2,10 +2,12 @@
 import { build } from 'esbuild';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-mkdirSync('preview', { recursive: true });
+// Chiqish papkasi: standart `preview` (Vercel shuni joylaydi); `node scripts/preview.mjs preview-test` — testlar uchun alohida papka
+const OUT = process.argv[2] || 'preview';
+mkdirSync(OUT, { recursive: true });
 await build({
   entryPoints: ['scripts/preview/entry.jsx'],
-  outfile: 'preview/app.js',
+  outfile: `${OUT}/app.js`,
   bundle: true,
   format: 'iife',
   jsx: 'automatic',
@@ -15,9 +17,9 @@ await build({
   logLevel: 'warning',
 });
 writeFileSync(
-  'preview/index.html',
+  `${OUT}/index.html`,
   '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>chess preview</title><style>html,body,#app{margin:0;padding:0;height:100%;background:#000}</style></head>' +
     '<body><div id="app"></div><script src="app.js"></script></body></html>',
 );
-console.log('preview/index.html tayyor');
+console.log(`${OUT}/index.html tayyor`);

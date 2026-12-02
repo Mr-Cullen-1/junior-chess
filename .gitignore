@@ -1,5 +1,7 @@
 node_modules
 dist
 /preview/
+/preview-dev/
+/preview-test/
 /preview-dist/
 /chess_game_assets_pack/
