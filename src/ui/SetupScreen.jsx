@@ -1,8 +1,8 @@
 import Icon from './Icon.jsx';
-import Mascot from './Mascot.jsx';
-import logo from './assets/logo.png';
+import Brand from './Brand.jsx';
+import { ProfileAvatar } from './Personalization.jsx';
 import { usePieces } from './pieces.js';
-import { PIECE_IMG_3D } from './assets/pieces3d.js';
+import { MODE_BANNERS } from './assets/mode-banners.js';
 import ViewToggle from './ViewToggle.jsx';
 import { SaveChip } from './Dialogs.jsx';
 import { TIME_CONTROLS } from './clock.js';
@@ -19,7 +19,7 @@ const COLORS = ['w', 'r', 'b'];   // oq, tasodifiy, qora
  * "boshlash" tugmasi pastda yopishib turadi.
  * Eski, hali tasdiqlanmagan natijalar alohida ro'yxatda (guide §7: yangi partiya ularni yashirmasin).
  */
-export default function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry, onHelp, onSettings, wide, short, sound, onSound, dark, onTheme, pieceStyle, onPieceStyle }) {
+export default function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry, onHelp, onSettings, onProfile, identity, wide, short, sound, onSound, dark, onTheme, pieceStyle, onPieceStyle }) {
   const PIECE_IMG = usePieces();
   const pvp = config.mode === 'pvp';
   const view = <ViewToggle lang={lang} value={pieceStyle} onChange={onPieceStyle} />;
@@ -152,25 +152,17 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
       onClick={() => onConfig({ mode: m })}
     >
       <span className="ch-mode-check" aria-hidden="true"><Icon name="check" size={16} /></span>
-      <span className="ch-mode-heading"><span className="ch-mode-title">{t(lang, m === 'pvp' ? 'modePvp' : 'modePvc')}</span><span className="ch-mode-description">{t(lang, m === 'pvp' ? 'setupSubtitle' : 'setupSubtitlePvc')}</span></span>
-      <span className="ch-mode-art" aria-hidden="true">
-        {m === 'pvp' ? (
-          <>
-            <img className="k1" src={PIECE_IMG_3D.wk} alt="" draggable={false} />
-            <img className="k2" src={PIECE_IMG_3D.bk} alt="" draggable={false} />
-          </>
-        ) : (
-          <>
-            <img src={PIECE_IMG_3D.wn} alt="" draggable={false} />
-            <span className="ch-vs">VS</span>
-            <Mascot pose="idle" />
-          </>
-        )}
+      <span className="ch-mode-art ch-mode-banner" aria-hidden="true">
+        <img src={MODE_BANNERS[dark?'dark':'light'][m]} alt="" draggable={false}/>
       </span>
-      <span className="ch-mode-chips">
-        {m === 'pvp'
-          ? (<><span className="ch-mode-chip">{t(lang, 'chipLocal')}</span><span className="ch-mode-chip">{t(lang, 'chipTimer')}</span></>)
-          : LEVEL_IDS.map((id) => <span key={id} className={`ch-mode-chip lv-${id}`}>{t(lang, LEVEL_KEYS[id][0])}</span>)}
+      <span className="ch-mode-content">
+        <span className="ch-mode-heading"><span className="ch-mode-title">{t(lang, m === 'pvp' ? 'modePvp' : 'modePvc')}</span><span className="ch-mode-description">{t(lang, m === 'pvp' ? 'setupSubtitle' : 'setupSubtitlePvc')}</span></span>
+        <span className="ch-mode-chips">
+          {m === 'pvp'
+            ? (<><span className="ch-mode-chip">{t(lang, 'chipLocal')}</span><span className="ch-mode-chip">{t(lang, 'chipTimer')}</span></>)
+            : LEVEL_IDS.map((id) => <span key={id} className={`ch-mode-chip lv-${id}`}>{t(lang, LEVEL_KEYS[id][0])}</span>)}
+        </span>
+        <span className="ch-mode-play" aria-hidden="true"><Icon name="play" size={22}/></span>
       </span>
     </button>
   );
@@ -179,10 +171,9 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
     <div className={`ch-setup ${wide ? 'is-wide' : ''} ${short ? 'is-short' : ''}`}>
         <header className="ch-topbar">
           <div className="ch-topbar-left">
-            <span className="ch-logo-badge"><img src={logo} alt="Junior" draggable={false} /></span>
+            <Brand />
           </div>
           <div className="ch-titleblock">
-            <Mascot pose="wave" className="ch-setup-mascot" />
             <div>
               <h1 className="ch-setup-title">{t(lang, 'appTitle')}</h1>
               <p className="ch-setup-sub">{t(lang, 'setupTagline')}</p>
@@ -197,7 +188,8 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
             )}
             <button type="button" className="ch-icon-btn" data-setup="help" aria-label={t(lang, 'help')} onClick={onHelp}><Icon name="info" size={22} /></button>
             <button type="button" className="ch-icon-btn" data-setup="settings" aria-label={t(lang, 'settingsTitle')} onClick={onSettings}><Icon name="gear" size={22} /></button>
-            <button type="button" className="ch-btn ch-exit" data-setup="exit" onClick={onExit}>
+            <button type="button" className="ch-icon-btn ch-profile-link" data-setup="profile" aria-label={t(lang, 'profileTitle')} onClick={onProfile}><ProfileAvatar identity={identity}/></button>
+            <button type="button" className="ch-btn ch-exit" data-setup="exit" aria-label={t(lang, 'exit')} onClick={onExit}>
               <Icon name="back" size={18} />
               <span>{t(lang, 'exit')}</span>
             </button>

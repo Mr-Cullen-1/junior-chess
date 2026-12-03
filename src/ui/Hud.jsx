@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { usePieces } from './pieces.js';
-import logo from './assets/logo.png';
+import Brand from './Brand.jsx';
+import { ProfileAvatar } from './Personalization.jsx';
 import Icon from './Icon.jsx';
 import Mascot from './Mascot.jsx';
 import { colorName, t } from './i18n.js';
@@ -33,7 +34,7 @@ export function ClockText({ lang, clockRef, color }) {
 }
 
 /** Oq / qora o'yinchi kartasi: avatar, ism, holat, urilgan donalar, material farqi, (4-bosqichdan) soat. */
-export function PlayerCard({ lang, color, name, active, inCheck, outcome, captured, advantage, clock, ai, thinking }) {
+export function PlayerCard({ lang, color, name, active, inCheck, outcome, captured, advantage, clock, ai, thinking, identity }) {
   const PIECE_IMG = usePieces();
   const enemy = color === 'w' ? 'b' : 'w';
   let status = null;
@@ -52,7 +53,7 @@ export function PlayerCard({ lang, color, name, active, inCheck, outcome, captur
       <span className={`ch-avatar ${ai ? 'av-ai' : `av-${color}`}`} aria-hidden="true">
         {ai
           ? (<><span className="ch-av-txt">AI</span><Mascot pose={thinking ? 'think' : 'idle'} /></>)
-          : <img src={PIECE_IMG[`${color}k`]} alt="" draggable={false} />}
+          : identity ? <ProfileAvatar identity={identity}/> : <img src={PIECE_IMG[`${color}k`]} alt="" draggable={false} />}
       </span>
       <div className="ch-card-main">
         <div className="ch-card-name">
@@ -134,18 +135,18 @@ export function Coach({ pose, text, tone }) {
 }
 
 /** O'yin yuqori paneli (keng maket): logotip | robot + nom + rejim nishoni | ovoz, mavzu, Menyu. */
-export function GameBar({ lang, modeLabel, sound, onSound, dark, onTheme, onMenu }) {
+export function GameBar({ lang, modeLabel, sound, onSound, dark, onTheme, onMenu, onProfile, identity }) {
   return (
     <header className="ch-gbar">
-      <span className="ch-logo-badge"><img src={logo} alt="Junior" draggable={false} /></span>
+      <Brand />
       <div className="ch-gtitle">
-        <Mascot pose="wave" className="ch-gmascot" />
         <div className="ch-gtext">
           <strong>{t(lang, 'appTitle')}</strong>
           <span className="ch-modechip">{modeLabel}</span>
         </div>
       </div>
       <div className="ch-gbar-right">
+        <button type="button" className="ch-round ch-profile-link" data-top="profile" aria-label={t(lang, 'profileTitle')} onClick={onProfile}><ProfileAvatar identity={identity}/></button>
         <button type="button" className="ch-round" data-top="sound" aria-pressed={sound} aria-label={t(lang, 'soundLabel')} onClick={() => onSound(!sound)}>
           <Icon name={sound ? 'sound-on' : 'sound-off'} size={22} />
         </button>

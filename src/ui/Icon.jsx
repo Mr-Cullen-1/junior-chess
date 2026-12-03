@@ -1,5 +1,6 @@
 // A single 24 px grid keeps controls crisp and consistent at every UI size.
 const ICONS = {
+  profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
   undo: '<path d="m9 3-5 5 5 5M4 8h10a6 6 0 0 1 0 12"/>',
   redo: '<path d="m15 3 5 5-5 5M20 8H10a6 6 0 0 0 0 12"/>',
   bulb: '<path d="M9 18h6M10 21h4M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/>',

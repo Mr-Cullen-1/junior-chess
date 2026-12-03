@@ -1,0 +1,177 @@
+[
+  {
+    "id": "chelovechki-avatar-1",
+    "source": "chelovechki/avatars/avatar-1.png",
+    "sourceSha256": "cacec6839ed56e44531434dd1607d82e51c6bc19cd1eff47d5cae47f2ac82cd8",
+    "output": "src/ui/assets/personalization/chelovechki-avatar-1.webp",
+    "bytes": 11466
+  },
+  {
+    "id": "chelovechki-avatar-2",
+    "source": "chelovechki/avatars/avatar-2.png",
+    "sourceSha256": "aa70b49fac4c13e86efd9801298acc3228a256215a9534be10a8f50061fa5589",
+    "output": "src/ui/assets/personalization/chelovechki-avatar-2.webp",
+    "bytes": 11074
+  },
+  {
+    "id": "chelovechki-frame",
+    "source": "chelovechki/frames/profile-frame.png",
+    "sourceSha256": "1bb254b61f2f40a6c86cc0a9cde17eb0c4bba4cad71d6885ce8b22a7419d1c19",
+    "output": "src/ui/assets/personalization/chelovechki-frame.webp",
+    "bytes": 28194
+  },
+  {
+    "id": "chelovechki-medal",
+    "source": "chelovechki/medals/achievement.png",
+    "sourceSha256": "9cc6d3e8aa7133eff87981071005dcecd2617f44e8d051df037c51b412303f0c",
+    "output": "src/ui/assets/personalization/chelovechki-medal.webp",
+    "bytes": 17684
+  },
+  {
+    "id": "chelovechki-cover",
+    "source": "chelovechki/covers/profile-cover.png",
+    "sourceSha256": "8c04f8021e09b83ba05d5208140151a3c29ec14b316651462c3572fe0832cef7",
+    "output": "src/ui/assets/personalization/chelovechki-cover.webp",
+    "bytes": 45880
+  },
+  {
+    "id": "robotchalar-avatar-1",
+    "source": "robotchalar/avatars/avatar-1.png",
+    "sourceSha256": "1dc432662c9ca8695465ab09fff22198af5518be45b8ceda7550a4ad9964b386",
+    "output": "src/ui/assets/personalization/robotchalar-avatar-1.webp",
+    "bytes": 8752
+  },
+  {
+    "id": "robotchalar-avatar-2",
+    "source": "robotchalar/avatars/avatar-2.png",
+    "sourceSha256": "7271e074b3c5ca9b4193b6d8208061864eb8e18e170d2fda05b5d9784b1fb566",
+    "output": "src/ui/assets/personalization/robotchalar-avatar-2.webp",
+    "bytes": 11106
+  },
+  {
+    "id": "robotchalar-frame",
+    "source": "robotchalar/frames/profile-frame.png",
+    "sourceSha256": "5e8d275e7a9156b1094fcee0ec6ee9859715de2ae3ba696d8f0c6445e851bfb9",
+    "output": "src/ui/assets/personalization/robotchalar-frame.webp",
+    "bytes": 23368
+  },
+  {
+    "id": "robotchalar-medal",
+    "source": "robotchalar/medals/achievement.png",
+    "sourceSha256": "69163833909e77729560534a61b8cfc8fccc6f7fddccb3e5cc58e51eb13311e3",
+    "output": "src/ui/assets/personalization/robotchalar-medal.webp",
+    "bytes": 19432
+  },
+  {
+    "id": "robotchalar-cover",
+    "source": "robotchalar/covers/profile-cover.png",
+    "sourceSha256": "65e3607b31b98dedbe65b1c2a8fafa57cdf9fdc6ee8e6030b5a8d1da4d2b2f3f",
+    "output": "src/ui/assets/personalization/robotchalar-cover.webp",
+    "bytes": 38768
+  },
+  {
+    "id": "cyborg-avatar-1",
+    "source": "cyborg/avatars/avatar-1.png",
+    "sourceSha256": "5a0336e296aaf3b2f792625a0d4b2f8d493dc2aa36a04e082361705802fca346",
+    "output": "src/ui/assets/personalization/cyborg-avatar-1.webp",
+    "bytes": 15602
+  },
+  {
+    "id": "cyborg-avatar-2",
+    "source": "cyborg/avatars/avatar-2.png",
+    "sourceSha256": "b3589fde6622073133426af5734eb1cc85e71ca8c6f094432c530ae0dd27631d",
+    "output": "src/ui/assets/personalization/cyborg-avatar-2.webp",
+    "bytes": 13020
+  },
+  {
+    "id": "cyborg-frame",
+    "source": "cyborg/frames/profile-frame.png",
+    "sourceSha256": "8b994445c4e601a6c2ff2f45e72e2a80cf99162a6b31bd54356b977534627d25",
+    "output": "src/ui/assets/personalization/cyborg-frame.webp",
+    "bytes": 26490
+  },
+  {
+    "id": "cyborg-medal",
+    "source": "cyborg/medals/achievement.png",
+    "sourceSha256": "b3e1311605b1bac9cee25c8ff7fc067b30e2033af6ea1ce4dd5170f275ce93f5",
+    "output": "src/ui/assets/personalization/cyborg-medal.webp",
+    "bytes": 23562
+  },
+  {
+    "id": "cyborg-cover",
+    "source": "cyborg/covers/profile-cover.png",
+    "sourceSha256": "2ccd395c61a103ebe6f5427eff4c99ed1422600839ddc1e0e05c2bf7e04c4856",
+    "output": "src/ui/assets/personalization/cyborg-cover.webp",
+    "bytes": 39466
+  },
+  {
+    "id": "knights-avatar-1",
+    "source": "knights/avatars/avatar-1.png",
+    "sourceSha256": "f7c7b3f6adb6bd6b07d3fd29179e958c5b480c7d4166fed53f27ab78bd33d7ab",
+    "output": "src/ui/assets/personalization/knights-avatar-1.webp",
+    "bytes": 16820
+  },
+  {
+    "id": "knights-avatar-2",
+    "source": "knights/avatars/avatar-2.png",
+    "sourceSha256": "858963d7182aed9cc2fdc54cb85d774b6dcec4df1965f41e14104178795e8727",
+    "output": "src/ui/assets/personalization/knights-avatar-2.webp",
+    "bytes": 16976
+  },
+  {
+    "id": "knights-frame",
+    "source": "knights/frames/profile-frame.png",
+    "sourceSha256": "e6b2c6a516192c25bb9d9c28180bc7e4f9cd37cbecefa33d985cb8871ba4e522",
+    "output": "src/ui/assets/personalization/knights-frame.webp",
+    "bytes": 32778
+  },
+  {
+    "id": "knights-medal",
+    "source": "knights/medals/achievement.png",
+    "sourceSha256": "9ddfcdde9368e62d757cd3e5e51313ee52c7b1eab88746523153b71c5c583948",
+    "output": "src/ui/assets/personalization/knights-medal.webp",
+    "bytes": 31150
+  },
+  {
+    "id": "knights-cover",
+    "source": "knights/covers/profile-cover.png",
+    "sourceSha256": "13804d69354d1bf12396749ef1dff559c0680c7f969c7ca4ccc182e3654f40cf",
+    "output": "src/ui/assets/personalization/knights-cover.webp",
+    "bytes": 57238
+  },
+  {
+    "id": "classic-avatar-1",
+    "source": "classic/avatars/avatar-1.png",
+    "sourceSha256": "8416058f2ee5fe3a8a1babacd2835dbbd32bf14814fa1cc9eab2f8896871d032",
+    "output": "src/ui/assets/personalization/classic-avatar-1.webp",
+    "bytes": 5772
+  },
+  {
+    "id": "classic-avatar-2",
+    "source": "classic/avatars/avatar-2.png",
+    "sourceSha256": "88e9cd881bd88f354627b3b1f9b1dfc254a25881dee7e3b6bc462f10b7047022",
+    "output": "src/ui/assets/personalization/classic-avatar-2.webp",
+    "bytes": 5418
+  },
+  {
+    "id": "classic-frame",
+    "source": "classic/frames/profile-frame.png",
+    "sourceSha256": "c09eaf36b41fccea447535b517d4b25834c750418dab982d89b820172987d7d6",
+    "output": "src/ui/assets/personalization/classic-frame.webp",
+    "bytes": 25132
+  },
+  {
+    "id": "classic-medal",
+    "source": "classic/medals/achievement.png",
+    "sourceSha256": "7ff17ab60b82eaa7b725d1f189d86577fd9baf398660e041771662e0374f0417",
+    "output": "src/ui/assets/personalization/classic-medal.webp",
+    "bytes": 26134
+  },
+  {
+    "id": "classic-cover",
+    "source": "classic/covers/profile-cover.png",
+    "sourceSha256": "00b70dff33accc07fdcc0ed46d1ac1f0ca2637a082181c0c51cbbb20cc0edd7e",
+    "output": "src/ui/assets/personalization/classic-cover.webp",
+    "bytes": 32848
+  }
+]

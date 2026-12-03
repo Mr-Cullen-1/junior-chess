@@ -109,7 +109,7 @@ export function SaveChip({ lang, save, onRetry }) {
 }
 
 /** Menyu: taxta mavzusi (sessiya ichida; saqlanmaydi), yangi o'yin (bosh menyuga), chiqish. */
-export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, pieceStyle, onPieceStyle, sound, onSound, inGame = true, onMainMenu, onExit, onClose }) {
+export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, pieceStyle, onPieceStyle, sound, onSound, inGame = true, onMainMenu, onExit, onClose, onProfile }) {
   const ref = useModal(onClose);
   const names = { cream: 'themeCream', royal: 'themeRoyal', wood: 'themeWood', marble: 'themeMarble', cyber: 'themeCyber' };
   return (
@@ -133,7 +133,7 @@ export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, pieceSt
         <ViewToggle lang={lang} value={pieceStyle} onChange={onPieceStyle} />
         <div className="ch-label">{t(lang, 'boardTheme')}</div>
         <div className="ch-themes">
-          {Object.values(BOARD_THEMES).map((th) => (
+          {Object.values(BOARD_THEMES).filter(th => !th.artwork).map((th) => (
             <button
               key={th.id}
               type="button"
@@ -146,6 +146,7 @@ export function MenuDialog({ lang, themeId, onTheme, uiTheme, onUiTheme, pieceSt
             </button>
           ))}
         </div>
+        {onProfile && <button type="button" className="ch-btn wide" data-setting="profile" onClick={onProfile}><Icon name="profile" size={20}/><span>{t(lang,'profileTitle')}</span></button>}
         {inGame && (
           <button type="button" className="ch-btn wide" onClick={onMainMenu}>
             <Icon name="restart" size={20} />

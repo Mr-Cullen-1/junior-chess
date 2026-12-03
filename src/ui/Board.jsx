@@ -5,6 +5,7 @@ import { BOARD_THEMES, DEFAULT_BOARD_THEME } from './theme.js';
 import { colorName, pieceName, t } from './i18n.js';
 import { groupTargets, hintArrow, isCapture, moveFocus, screenPos, squaresInOrder } from './gameModel.js';
 import PromotionPicker from './PromotionPicker.jsx';
+import BoardArtwork from './BoardArtwork.jsx';
 
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
 const SLIDE_MS = 170;           // sirpanish (pastga qo'nish effekti +90 ms)           // dona yurish animatsiyasi (150–200 ms)
@@ -39,7 +40,7 @@ const DRAG_THRESHOLD = 6; // px: bundan kam siljish — oddiy bosish (click)
  * Klaviatura: strelkalar — katakni almashtirish, Enter/Space — tanlash/yurish, Esc — bekor qilish.
  * Qoidalarni bilmaydi: legal yurishlarni `movesFrom(sq)` dan oladi, yurishni `onMove(from, to, promotion)` ga beradi.
  */
-function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, movesFrom, onMove, hint }) {
+function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, movesFrom, onMove, hint, motion = true, frame = 7 }) {
   const PIECE_IMG = usePieces();
   const [selected, setSelected] = useState(null);
   const [focusSq, setFocusSq] = useState('e2');
@@ -161,7 +162,7 @@ function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, move
     const skipped = skipAnim.current === len;
     skipAnim.current = -1;
     if (skipped) return;
-    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!motion || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     const animations = [slide(gridRef.current, m.from, m.to, flipped, sq)];
     if (m.flags === 'k' || m.flags === 'q') {                       // rokirovka: rux ham siljiydi
       const r = m.from[1];
@@ -198,14 +199,15 @@ function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, move
   const dragPiece = dragFrom ? view.board[dragFrom] : null;
   const last = view.last;
 
-  const frameStyle = { '--sq': `${sq}px` };
+  const frameStyle = { '--sq': `${sq}px`, '--frame': `${frame}px` };
   if (theme.texture) {
     frameStyle['--tex-light'] = `url(${TEXTURES[`${theme.id}-light`]})`;
     frameStyle['--tex-dark'] = `url(${TEXTURES[`${theme.id}-dark`]})`;
   }
 
   return (
-    <div className={`ch-board theme-${theme.id} is-${pieceStyle || '2d'} ${promo ? 'is-promoting' : ''}`} style={frameStyle}>
+    <div className={`ch-board theme-${theme.id} ${theme.artwork ? 'has-art' : ''} is-${pieceStyle || '2d'} ${promo ? 'is-promoting' : ''}`} style={frameStyle}>
+      <BoardArtwork themeId={theme.id} flipped={flipped} />
       <div
         className={`ch-grid ${dragging ? 'is-dragging' : ''}`}
         ref={gridRef}
@@ -272,6 +274,7 @@ function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, move
       </div>
       {promo && (
         <PromotionPicker
+          frame={frame}
           lang={lang}
           to={promo.to}
           color={view.turn}

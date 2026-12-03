@@ -130,7 +130,7 @@ async function setHidden(page, hidden) {
 
 async function test(name, fn) {
   try { await fn(); passed++; console.log('  ok   ', name); }
-  catch (e) { failed++; console.log('  FAIL ', name, '\n        ', e.message.split('\n')[0]); }
+  catch (e) { failed++; console.log('  FAIL ', name, '\n        ', e.stack || e.message); }
 }
 
 // ================= MAKET =================
@@ -986,7 +986,8 @@ await test("tovush: sozlash ekranidagi Sozlamalar (gear) dan o'chirilsa o'yinda 
   await p.click('[data-setup="settings"]');
   await p.waitForSelector('.ch-dialog');
   assert.equal(await count(p, '.ch-dialog [data-setting="sound"]'), 1);
-  assert.equal(await count(p, '.ch-dialog .ch-btn'), 1, 'sozlash ekranidagi dialogda o\'yin tugmalari yo\'q (faqat Yopish)');
+  assert.equal(await count(p, '.ch-dialog .ch-btn'), 2, 'sozlash dialogida Profil va Yopish bor, o\'yin amallari yo\'q');
+  assert.equal(await count(p, '.ch-dialog [data-setting="profile"]'), 1);
   await p.click('[data-setting="sound"]');
   await p.keyboard.press('Escape');
   await startGame(p, { time: 'none' });
@@ -1021,11 +1022,10 @@ await test("animatsiya: yurishda dona siljiydi (WAAPI) va tugaydi; sudrash va re
   await q.close();
 });
 
-await test("mascot: sozlashda wave, kompyuter kartasida idle/think, natija oynasida reaksiya (g'alaba success, mag'lubiyat retry, durang explain)", async () => {
+await test("brand: navbar mascotsiz; kompyuter kartasida idle/think, natija oynasida success/retry/explain", async () => {
   const p = await openSetup(360, 640);
-  assert.equal(await p.$eval('.ch-setup-mascot', (e) => e.dataset.pose), 'wave');
-  assert.ok(await p.$eval('.ch-setup-mascot', (e) => e.naturalWidth > 0), 'mascot rasmi yuklanmagan');
-  assert.ok(await p.$eval('.ch-logo-badge img', (e) => e.naturalWidth > 0), 'logo yuklanmagan');
+  assert.equal(await p.$('.ch-topbar .ch-mascot'), null);
+  assert.ok(await p.$eval('.ch-brand image', e => e.getAttribute('href').startsWith('data:image/')), 'logo yuklanmagan');
   await startPvc(p, { level: 'easy', color: 'w' });
   assert.equal(await p.$eval('.ch-card.is-ai .ch-mascot', (e) => e.dataset.pose), 'idle');
   await click(p, 'e2'); await click(p, 'e4');

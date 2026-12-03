@@ -1,0 +1,34 @@
+[
+  {
+    "id": "duel-dark",
+    "output": "src/ui/assets/mode-banners/duel-dark.webp",
+    "width": 1200,
+    "height": 400,
+    "bytes": 69456,
+    "sourceSha256": "78b4cf1dec6d9ce72db4b96ba347e503de4323d6803acb03333c86910bab1125"
+  },
+  {
+    "id": "ai-dark",
+    "output": "src/ui/assets/mode-banners/ai-dark.webp",
+    "width": 1200,
+    "height": 400,
+    "bytes": 71608,
+    "sourceSha256": "4fbbfa96dc8f936e2c992fc3f3e91cccce56c7ac117f312a91dc01d50be98fb5"
+  },
+  {
+    "id": "duel-light",
+    "output": "src/ui/assets/mode-banners/duel-light.webp",
+    "width": 1200,
+    "height": 400,
+    "bytes": 41164,
+    "sourceSha256": "273b0f1e798978391e1ea0cae802432b8d5ef753b8fa67cb83135acfdbd58c2b"
+  },
+  {
+    "id": "ai-light",
+    "output": "src/ui/assets/mode-banners/ai-light.webp",
+    "width": 1200,
+    "height": 400,
+    "bytes": 42686,
+    "sourceSha256": "ad929b87b3741b91825f279ccc7fb118e69f3fe54394c48070bd38573a92cda0"
+  }
+]

@@ -10,7 +10,7 @@
 - Dizayn konsepsiyasi: `docs/DESIGN.md` (token tizimi, maket, ekranlar, asset qarorlari). UI (3-bosqich va keyin) shunga mos yoziladi.
 - Rang/shrift/burchak qiymatlari kodga qattiq yozilmaydi — `src/ui/theme.js` tokenlaridan olinadi (`themeVars()` → `.chess-app` ildiziga CSS o'zgaruvchilar). Junior brend ranglari shu yerda.
 - Asset manbasi: `chess_game_assets_pack/`. Rasmga "pishirilgan" matn/koordinata ishlatilmaydi (i18n va flip uchun CSS/SVG da quriladi). Faqat 2D donalar 1:1 ishlatiladi.
-- Mascot (7 poza, ~0.9 MB/dona) build da ~256 px WebP ga kichraytiriladi; logo faqat asl PNG oq badge ichida (DESIGN.md §9).
+- Mascot (7 poza, ~0.9 MB/dona) build da ~256 px WebP ga kichraytiriladi. 2026-12-03 foydalanuvchi tuzatishi: navbar mascotsiz; Junior logosi Brand.jsx orqali oq fonsiz, ASL to'q sariq va to'q ko'k ranglarda ko'rsatiladi. Logoni qayta bo'yash va eski oq badge talabi bekor qilingan. Och UI Junior platformasi, to'q UI Chess Origins uslubida; rejim kartalari bir xil shakldagi bannerlardan foydalanadi.
 
 ### Yakuniy natija — BITTA `.jsx` fayl
 - Game Lab o'yinni JSX formatida qabul qiladi. Ishlash paytida kod `src/` da modullarga bo'lingan; `npm run build` uni **`dist/chess.jsx`** ga yig'adi (esbuild, `jsx: 'preserve'`, `react` external, so'ng post-process).

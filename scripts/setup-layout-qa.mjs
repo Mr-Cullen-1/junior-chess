@@ -16,7 +16,7 @@ try {
     await page.setViewport({ width, height });
     await page.goto(`${base}?lang=uz`, { waitUntil: 'load' });
     await page.waitForSelector('.ch-start');
-    await new Promise(r => setTimeout(r, 250));
+    await new Promise(r => setTimeout(r, 650));
     for (const mode of ['pvp','pvc']) {
       await page.click(`[data-mode="${mode}"]`);
       await new Promise(r => setTimeout(r, 100));
@@ -32,14 +32,14 @@ try {
           overflow:document.documentElement.scrollWidth>innerWidth || setup.scrollWidth>setup.clientWidth,
           controls:[...document.querySelectorAll('.ch-topbar button')].map(b => {
             const r = b.getBoundingClientRect();
-            return { visible:r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight, svg:b.querySelector('svg')?.getAttribute('viewBox') };
+            return { visible:r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight, svg:b.querySelector('svg')?.getAttribute('viewBox'), avatar:!!b.querySelector('.ch-person-portrait')?.naturalWidth };
           }),
         };
       });
       results.push({ width, height, mode, ...layout });
       await page.screenshot({path:`${out}/revision1-${width}x${height}-${mode}.png`});
       assert.ok(layout.nav.top >= 0 && layout.nav.top <= 1, `Navbar at viewport top: ${width}x${height}`);
-      assert.ok(layout.controls.every(c => c.visible && c.svg==='0 0 24 24'), `Navbar controls visible: ${width}x${height}`);
+      assert.ok(layout.controls.every(c => c.visible && (c.svg==='0 0 24 24'||c.avatar)), `Navbar controls visible: ${width}x${height}`);
       assert.ok(!layout.overflow, `No horizontal overflow: ${width}x${height}`);
       assert.ok(layout.start.bottom<=height && layout.start.top>=0, `Start visible: ${width}x${height} ${JSON.stringify(layout)}`);
       if(width>=800) assert.equal(layout.scroll,0, `No desktop scroll: ${width}x${height}`);

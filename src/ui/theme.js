@@ -7,6 +7,8 @@
 //   Taxta mavzusi (BOARD_THEMES): faqat taxta katagi/ramka/koordinata (wood / marble / cyber).
 
 // Junior rasmiy palitrasi (foydalanuvchi taqdim etgan): to'q sariq, binafsha, yashil, marjon (salmon), to'q indigo.
+import { IMPORTED_BOARD_THEMES } from './collectionCatalog.js';
+
 export const JUNIOR = {
   orange: '#FA4F28',
   purple: '#6C47FF',
@@ -43,18 +45,18 @@ const COMMON = {
 export const UI_THEMES = {
   light: {
     id: 'light',
-    accent: '#805F28', accentSoft: '#F5EBDD', accentEdge: '#B18A48', onAccent: '#FFFFFF',
-    bg: '#FFF1EB',                    // marjondan olingan pastel krem
-    bg2: '#EEEAFF',                   // binafshadan olingan pastel lavanda
-    surface: 'rgba(255, 255, 255, 0.86)',
+    accent: '#C2410C', accentSoft: '#FFF1E6', accentEdge: '#9A3412', onAccent: '#FFFFFF',
+    bg: '#F7F8FC',                    // Junior platform canvas
+    bg2: '#F1F5F9',
+    surface: '#FFFFFF',
     surfaceSolid: '#FFFFFF',
-    surface2: '#F7F0F2',              // ichki panel, tugma
-    stroke: 'rgba(30, 27, 57, 0.13)',
+    surface2: '#F8FAFC',
+    stroke: '#E2E8F0',
     text: JUNIOR.navy,
-    textDim: '#5A5778',
+    textDim: '#475569',
     brandInk: JUNIOR.navy,            // brend fon ustidagi matn (≈4.7:1)
     focus: JUNIOR.purple,
-    hover: '#EDE3E8',
+    hover: '#FFF7ED',
     track: 'rgba(30, 27, 57, 0.10)',
     stripe: 'rgba(30, 27, 57, 0.045)',
     knobOff: '#CFC6D3',
@@ -66,8 +68,8 @@ export const UI_THEMES = {
     edgeStrong: '#BFB5EA',
     ring: 'rgba(108, 71, 255, 0.35)', // taxta atrofidagi nur
     overlay: 'rgba(30, 27, 57, 0.45)',
-    shadow: 'rgba(60, 40, 90, 0.24)',
-    cardShadow: 'rgba(60, 40, 90, 0.10)',
+    shadow: 'rgba(15, 23, 42, 0.18)',
+    cardShadow: 'rgba(15, 23, 42, 0.06)',
     chip: 'rgba(30, 27, 57, 0.07)',
     deco: 'rgba(250, 79, 40, 0.08)',  // fon shaxmat naqshi
     blobA: 'rgba(250, 79, 40, 0.20)',   // fon "nur" dog'lari (o'yin atmosferasi)
@@ -146,6 +148,7 @@ export const BOARD_THEMES = {
     coordLight: '#9FB3D1', coordDark: '#6F85A8',
   },
 };
+Object.assign(BOARD_THEMES, IMPORTED_BOARD_THEMES);
 export const DEFAULT_BOARD_THEME = 'wood';
 
 const kebab = (s) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());

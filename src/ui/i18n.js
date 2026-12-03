@@ -6,6 +6,13 @@ export const LANGS = ['uz', 'ru', 'en'];
 
 export const I18N = {
   uz: {
+    profilePersonal:'Profil ko‘rinishi',profileName:'Ismingiz',profilePlayer:'Shaxmatsevar',profileAvatars:'Avatar',profileFrames:'Profil ramkasi',profileCovers:'Profil banneri',profileMedals:'Medal bezagi',profileNone:'Ramkasiz',profileRemoveMedal:'Medalsiz',profileMedalDecoration:'Profil bezagi',profileCosmeticNote:'Medallar profil bezagi sifatida tanlanadi; ular yutuq yoki reytingni bildirmaydi.',
+    profileTitle: 'Profil', profileSubtitle: 'O‘zingizga mos o‘yin muhitini yarating.', profileBack: 'O‘yinga qaytish',
+    profilePreview: 'Sizning taxtangiz', profileLive: 'Tanlovlar darhol qo‘llanadi', profileSession: 'Sozlamalar shu sessiya davomida saqlanadi.',
+    profileCollection: 'Donalar kolleksiyasi', profileBoards: 'Taxta dizayni', profilePreferences: 'Shaxsiy sozlamalar',
+    profileMotion: 'Yurish animatsiyalari', profileCoordinates: 'Taxta koordinatalari', profileLegal: 'Mumkin bo‘lgan yurishlar', profileReset: 'Standartga qaytarish',
+    collectionOrigins: 'Chess Origins', collectionClassic: 'Klassik', collectionCyborg: 'Kiborglar', collectionKnights: 'Ritsarlar', collectionRobots: 'Robotchalar', collectionPeople: 'Odamchalar',
+    plainBoard: '{name} · tekis', selectedStyle: 'Tanlangan', profileOriginal: 'Asl kolleksiya', profileImported: 'Yangi kolleksiya',
     setupTagline: 'Har yurish — yangi imkoniyat',
     appTitle: 'Junior Chess',
     white: 'Oq',
@@ -157,6 +164,13 @@ export const I18N = {
     modeLabel: 'Rejim',
   },
   ru: {
+    profilePersonal:'Оформление профиля',profileName:'Ваше имя',profilePlayer:'Любитель шахмат',profileAvatars:'Аватар',profileFrames:'Рамка профиля',profileCovers:'Баннер профиля',profileMedals:'Декоративная медаль',profileNone:'Без рамки',profileRemoveMedal:'Без медали',profileMedalDecoration:'Украшение профиля',profileCosmeticNote:'Медали — украшения профиля; они не обозначают достижения или рейтинг.',
+    profileTitle: 'Профиль', profileSubtitle: 'Создайте свою атмосферу игры.', profileBack: 'Вернуться к игре',
+    profilePreview: 'Ваша доска', profileLive: 'Изменения применяются сразу', profileSession: 'Настройки сохраняются в течение этой сессии.',
+    profileCollection: 'Коллекция фигур', profileBoards: 'Дизайн доски', profilePreferences: 'Персональные настройки',
+    profileMotion: 'Анимации ходов', profileCoordinates: 'Координаты доски', profileLegal: 'Возможные ходы', profileReset: 'Сбросить настройки',
+    collectionOrigins: 'Chess Origins', collectionClassic: 'Классика', collectionCyborg: 'Киборги', collectionKnights: 'Рыцари', collectionRobots: 'Роботы', collectionPeople: 'Человечки',
+    plainBoard: '{name} · плоская', selectedStyle: 'Выбрано', profileOriginal: 'Оригинальная коллекция', profileImported: 'Новая коллекция',
     setupTagline: 'Каждый ход — новая возможность',
     appTitle: 'Junior Chess',
     white: 'Белые',
@@ -301,6 +315,13 @@ export const I18N = {
     modeLabel: 'Режим',
   },
   en: {
+    profilePersonal:'Profile appearance',profileName:'Your name',profilePlayer:'Chess player',profileAvatars:'Avatar',profileFrames:'Profile frame',profileCovers:'Profile banner',profileMedals:'Decorative medal',profileNone:'No frame',profileRemoveMedal:'No medal',profileMedalDecoration:'Profile decoration',profileCosmeticNote:'Medals are profile decorations; they do not represent earned achievements or ratings.',
+    profileTitle: 'Profile', profileSubtitle: 'Make the game feel like you.', profileBack: 'Back to game',
+    profilePreview: 'Your board', profileLive: 'Changes apply instantly', profileSession: 'Your settings stay for this session.',
+    profileCollection: 'Piece collection', profileBoards: 'Board design', profilePreferences: 'Personal preferences',
+    profileMotion: 'Move animations', profileCoordinates: 'Board coordinates', profileLegal: 'Legal move markers', profileReset: 'Restore defaults',
+    collectionOrigins: 'Chess Origins', collectionClassic: 'Classic', collectionCyborg: 'Cyborgs', collectionKnights: 'Knights', collectionRobots: 'Robots', collectionPeople: 'Little people',
+    plainBoard: '{name} · flat', selectedStyle: 'Selected', profileOriginal: 'Original collection', profileImported: 'New collection',
     setupTagline: 'Every move is a new possibility',
     appTitle: 'Junior Chess',
     white: 'White',

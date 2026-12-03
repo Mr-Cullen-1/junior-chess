@@ -6,13 +6,13 @@ import { pieceName, t } from './i18n.js';
 export const BOARD_FRAME = 7; // px, CSS dagi --frame bilan bir xil
 
 /** Piyoda almashtirish: shu katak ustunida 4 dona (Farzin, Rux, Fil, Ot). Hech biri oldindan tanlanmagan. */
-export default function PromotionPicker({ lang, to, color, flipped, sq, onPick, onCancel }) {
+export default function PromotionPicker({ lang, to, color, flipped, sq, onPick, onCancel, frame = BOARD_FRAME }) {
   const PIECE_IMG = usePieces();
   const { col, dir } = promotionStack(to, flipped);
   const btn = Math.max(sq, 44);                       // tugma kamida 44 px (A.6)
-  const boardPx = 8 * sq + 2 * BOARD_FRAME;
-  const left = Math.max(0, Math.min(boardPx - btn, BOARD_FRAME + col * sq + (sq - btn) / 2));
-  const top = dir === 1 ? BOARD_FRAME : BOARD_FRAME + 8 * sq - 4 * btn;
+  const boardPx = 8 * sq + 2 * frame;
+  const left = Math.max(0, Math.min(boardPx - btn, frame + col * sq + (sq - btn) / 2));
+  const top = dir === 1 ? frame : frame + 8 * sq - 4 * btn;
   const firstRef = useRef(null);
 
   useEffect(() => {

@@ -13,6 +13,8 @@ npm run test:ui     # haqiqiy Chrome da UI tekshiruvi (Chrome kerak)
 npm run test:dist   # topshiriladigan fayl, classic va automatic JSX runtime bilan
 npm run test:visual # 7 o'lcham, 2D/3D, beshta taxta mavzusi, skrinshot va visual-qa.json
 npm run test:setup  # 8 o'lcham, navbar, ikonlar, PvP/PvC va sozlamalar ustma-ust tushmasligi
+npm run test:profile # 6 o'lcham, kolleksiyalar, taxtalar, Profile va partiya holati
+npm run test:personalization # yangi 25 asset, avatar/ramka/banner/bezak, ikkala UI mavzusi va dona kattaligi
 npm run handoff     # build + check + test:dist, so'ng handoff/Chess-GameLab.jsx ga nusxalaydi
 ```
 
@@ -31,3 +33,24 @@ npm run handoff     # build + check + test:dist, so'ng handoff/Chess-GameLab.jsx
 Standart: Chess Origins uslubidagi grafit / oltin interfeys va yog'och taxta, Junior logo va mascoti. Sozlamalarda och Junior mavzusi ham bor. 2D tekis taxta; 3D — tayyor dona renderlari bilan CSS perspektiva (WebGL yoki erkin aylanadigan 3D modellar emas). Tor ekranlarda o'qish va bosish qulayligi uchun burchak kamaytiriladi. Promotion tanlashda taxta tekislanadi.
 
 Brauzer nomi, SVG favicon va cover barcha preview yig'malarida bir xil. Localhost avtomatik yangilanadi. `preview/index.html` offline ham ochiladi. Preview natija saqlashni simulyatsiya qiladi; haqiqiy LMS backend saqlashi alohida integratsiya tekshiruvini talab qiladi.
+
+## Profile va kolleksiyalar (v1.2.0)
+
+Navbar: oq fon shaffof qilingan, Junior logosining asl to'q sariq va to'q ko'k ranglari saqlangan; Junior Chess nomi ajralib turadi, navbar mascotsiz. Profile navbar yoki o'yin menyusidagi Profil tugmasidan ochiladi. Unda ism, avatar, ramka, profil banneri, bezak, dona kolleksiyasi, taxta, 2D/3D, och/qorong'i interfeys, ovoz, yurish animatsiyalari, koordinatalar va yurish belgilari tanlanadi. Jonli profil/taxta namunasi tanlovni ko'rsatadi. Profile ochilganda faol partiyaning soati va AI pauzalanadi; qaytishda davom etadi, urinish ID va yurishlar saqlanadi.
+
+Asl kolleksiya va 5 ta eski taxtaga qo'shimcha: Classic, Cyborg, Knights, Robotchalar, Chelovechki — 60 dona, 5 bezakli va 5 tekis taxta. Sozlamalar sessiyaga tegishli; qayta yuklashda standartga qaytadi. ZIP manbalari o'zgartirilmaydi. O'yinda asl rasmlarning o'lchami/formatigina optimallashtirilgan nusxalari ishlatiladi; bezakli ramkalar ekran o'lchamiga moslashadi.
+
+`profile-personalization.zip` dan 10 avatar, 5 ramka, 5 banner va 5 medal-bezak qo'shilgan. Medallar erishilgan natija emas, profil bezaklaridir. Dona nusxalaridagi ortiqcha shaffof chetlar kesilib, taxtadagi ko'rinadigan o'lchami kattalashtirilgan. Rejim kartalari bir xil banner/matn tuzilishida: och mavzu — oq kartalar, och kulrang fon, to'q sariq aksent; to'q mavzu — grafit va oltin.
+
+Rejim kartalari uchun alohida 4 ta original banner chizilgan: Duel — ikki raqib dona to'plami va shaxmat soati; AI — dona va fikrlayotgan robot. Har birining och va to'q varianti bor. Fayllar: `src/ui/assets/mode-banners/`; generatsiya promptlari: `docs/mode-banners-2026-12-03.md`. Profil bannerlari alohida saqlanadi.
+
+Assetlarni qayta yig'ish (manba `themes/*.zip` kerak; oddiy build uchun kerak emas):
+
+```powershell
+powershell -NoProfile -File scripts/extract-theme-assets.ps1
+node scripts/import-theme-assets.mjs
+node scripts/import-personalization.mjs
+node scripts/build-brand-mask.mjs
+```
+
+Manba SHA-256 va chiqish fayllari: `src/ui/assets/collections-manifest.json` va `personalization-manifest.json`. Brauzer dalillari: `output/playwright/profile-*.png`, `personalization-*.png` va tegishli QA JSON fayllari.

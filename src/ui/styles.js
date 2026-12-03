@@ -4,6 +4,8 @@
 // binafsha halqali taxta, robot-murabbiy. Qiymatlar docs/DESIGN.md §14.
 
 import { ORIGINS_CSS } from './origins.css.js';
+import { PROFILE_CSS } from './profile.css.js';
+import { PERSONALIZATION_CSS } from './personalization.css.js';
 
 export const CSS = `
 .chess-app{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;box-sizing:border-box;
@@ -512,4 +514,4 @@ button.ch-move.is-current{background:var(--violet-soft);color:var(--violet)}
   .ch-star.is-on,.ch-card.is-active .ch-avatar,.ch-clock.is-low,.ch-card.is-check,.ch-sq.is-cap::after,.ch-seg-btn.is-on .ch-mode-art img,.ch-mode-check{animation:none}
   .ch-confetti{display:none}
 }
-` + ORIGINS_CSS;
+` + ORIGINS_CSS + PROFILE_CSS + PERSONALIZATION_CSS;

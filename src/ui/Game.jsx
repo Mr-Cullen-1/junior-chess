@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import Board from './Board.jsx';
 import MoveList from './MoveList.jsx';
 import SetupScreen from './SetupScreen.jsx';
+import ProfileScreen from './ProfileScreen.jsx';
+import { DEFAULT_IDENTITY } from './Personalization.jsx';
 import { PlayerCard, MaterialBar, ActionBar, ClockText, Coach, GameBar } from './Hud.jsx';
 import { BOARD_FRAME } from './PromotionPicker.jsx';
 import { MenuDialog, HelpDialog, ConfirmDialog, ResignDialog, PauseOverlay, GameOverDialog, SaveChip } from './Dialogs.jsx';
@@ -21,13 +23,13 @@ import { thinkDelay } from '../ai/levels.js';
 import { colorName, normLang, t } from './i18n.js';
 import { DEFAULT_BOARD_THEME, DEFAULT_UI_THEME, themeVars } from './theme.js';
 import { PIECE_IMG } from './assets/pieces.js';
-import { DEFAULT_PIECE_STYLE, PieceStyleContext } from './pieces.js';
+import { DEFAULT_PIECE_STYLE, PieceStyleContext, PieceCollectionContext } from './pieces.js';
 import { CSS } from './styles.js';
 
 export const gameCenterManifest = {
   contractVersion: 1,
   gameId: 'chess',
-  version: '1.1.0',
+  version: '1.2.0',
   kind: 'mixed',
   title: { uz: 'Shaxmat', ru: 'Шахматы', en: 'Chess' },
   languages: ['uz', 'ru', 'en'],
@@ -88,6 +90,11 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const [flipped, setFlipped] = useState(false);
   const [themeId, setThemeId] = useState(DEFAULT_BOARD_THEME);
   const [pieceStyle, setPieceStyle] = useState(DEFAULT_PIECE_STYLE);   // '3d' | '2d' (sessiya ichida)
+  const [collection, setCollection] = useState('origins');
+  const [identity, setIdentity] = useState(DEFAULT_IDENTITY);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [preferences, setPreferences] = useState({ motion:true, coordinates:true, legalHints:true });
+  const resumeAfterProfile = useRef(false);
   const [uiTheme, setUiTheme] = useState(DEFAULT_UI_THEME);   // och (standart) / qorong'i; sessiya ichida
   const [dialog, setDialog] = useState(null);              // null | menu | resign | draw | leave-exit | leave-menu
   const [resultDismissed, setResultDismissed] = useState(false);
@@ -182,6 +189,24 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
     if (clockRef.current) clockRef.current = resumeClock(clockRef.current, performance.now());
     setPaused(false);
   }, []);
+
+  const openProfile = () => {
+    resumeAfterProfile.current = screen === 'game' && !paused && !view.over;
+    pauseGame();
+    setDialog(null);
+    setProfileOpen(true);
+  };
+  const closeProfile = () => {
+    setProfileOpen(false);
+    if (resumeAfterProfile.current && !document.hidden) resumeGame();
+    resumeAfterProfile.current = false;
+  };
+  const resetPersonalization = () => {
+    setIdentity(DEFAULT_IDENTITY);
+    setCollection('origins'); setThemeId(DEFAULT_BOARD_THEME); setUiTheme(DEFAULT_UI_THEME);
+    setPieceStyle(DEFAULT_PIECE_STYLE); setSoundOn(true);
+    setPreferences({ motion:true, coordinates:true, legalHints:true });
+  };
 
   useEffect(() => {
     const onVis = () => { if (document.hidden || document.visibilityState === 'hidden') pauseGame(); };
@@ -353,12 +378,15 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   if (wide) {
     const h = root.h - 2 * WIDE_PAD_Y - (showBar ? BAR_H + 10 : 0);
     const w = root.w - 2 * WIDE_PAD_X - sideW - WIDE_GAP - (BAR + SLOT_GAP);
-    avail = Math.min(w, h, 710) - 2 * FRAME;
+    avail = Math.min(w, h, 710);
   } else {
-    avail = Math.min(slot.w, slot.h) - 2 * FRAME;
+    avail = Math.min(slot.w, slot.h);
   }
-  const sq = Math.max(0, Math.floor(avail / 8));
-  const boardPx = sq * 8 + 2 * FRAME;
+  // Give supplied decorative frames room on desktop while preserving 40 px hit targets.
+  const boardFrame = wide && themeId.startsWith('collection-')
+    ? Math.max(FRAME, Math.min(56, Math.floor(avail * .1), Math.floor((avail - 320) / 2))) : FRAME;
+  const sq = Math.max(0, Math.floor((avail - 2 * boardFrame) / 8));
+  const boardPx = sq * 8 + 2 * boardFrame;
   const bodyW = boardPx + BAR + SLOT_GAP + WIDE_GAP + sideW;
 
   // Taxtani ko'rish (o'yin tugagach, natija oynasi yopilgan): tanlangan yarim yurishdagi pozitsiya
@@ -373,9 +401,9 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const sans = useMemo(() => view.moves.map((m) => m.san), [view.moves]);
 
   const nameOf = (color) => {
-    if (humanColor) return color === humanColor ? `${t(lang, 'you')} (${colorName(lang, color)})` : `AI · ${t(lang, LEVEL_LABEL[aiLevel])}`;
+    if (humanColor) return color === humanColor ? (identity.name.trim() || `${t(lang, 'you')} (${colorName(lang, color)})`) : `AI · ${t(lang, LEVEL_LABEL[aiLevel])}`;
     const typed = session && session.names[color] ? session.names[color].trim() : '';
-    return typed || colorName(lang, color);
+    return typed || (color==='w'?identity.name.trim():'') || colorName(lang, color);
   };
 
   const outcomeOf = (color) => {
@@ -399,6 +427,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       clock={hasClock ? <ClockText lang={lang} clockRef={clockRef} color={color} /> : null}
       ai={aiColor === color ? { level: aiLevel, label: t(lang, LEVEL_LABEL[aiLevel]) } : null}
       thinking={aiTurn && aiColor === color}
+      identity={color === (humanColor || 'w') ? identity : null}
     />
   );
   // Murabbiy (robot) matni: holatga qarab. Kompyuter o'ylayotganda — "o'ylayapman", shoh xavfda — ogohlantirish.
@@ -455,6 +484,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       themeId={themeId}
       pieceStyle={pieceStyle}
       interactive={!view.over && !paused && !hinting && (!humanColor || view.turn === humanColor)}
+      motion={preferences.motion}
+      frame={boardFrame}
       movesFrom={movesFrom}
       onMove={onMove}
       hint={hint}
@@ -473,16 +504,17 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const currentId = final ? final.attemptId : null;
   const pendingOthers = pendingAll.filter((p) => p.attemptId !== currentId);
 
-  const showOver = screen === 'game' && view.over && !resultDismissed && !dialog;
+  const showOver = screen === 'game' && view.over && !resultDismissed && !dialog && !profileOpen;
   // Urinish boshlanishi saqlanmagan bo'lsa (natija hali yuborilmagan bo'lsa ham) — o'yin davomida ko'rinadi (guide §7)
   const liveAttempt = attemptRef.current;
   const startSave = screen === 'game' && liveAttempt.active ? describeSave(saveState, liveAttempt.id) : null;
 
   return (
+    <PieceCollectionContext.Provider value={collection}>
     <PieceStyleContext.Provider value={pieceStyle}>
     <div
       ref={rootRef}
-      className={`chess-app ${wide ? 'ch-wide' : 'ch-tall'} ${compact ? 'ch-compact' : ''} ${uiTheme === 'dark' ? 'is-dark' : ''}`}
+      className={`chess-app ${wide ? 'ch-wide' : 'ch-tall'} ${compact ? 'ch-compact' : ''} ${uiTheme === 'dark' ? 'is-dark' : ''} ${collection==='origins'?'':'ch-custom-pieces'} ${preferences.motion?'':'ch-no-motion'} ${preferences.coordinates?'':'ch-no-coordinates'} ${preferences.legalHints?'':'ch-no-markers'}`}
       style={rootStyle}
       onPointerDown={() => { if (soundRef.current) soundRef.current.unlock(); }}
       onKeyDown={() => { if (soundRef.current) soundRef.current.unlock(); }}
@@ -494,7 +526,13 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
         <img className="ch-bg-piece p3" src={PIECE_IMG.wr} alt="" draggable={false} />
       </div>
 
-      {screen === 'setup' ? (
+      {profileOpen ? (
+        <ProfileScreen lang={lang} collection={collection} onCollection={setCollection} themeId={themeId} onTheme={setThemeId}
+          uiTheme={uiTheme} onUiTheme={setUiTheme} pieceStyle={pieceStyle} onPieceStyle={setPieceStyle}
+          sound={soundOn} onSound={setSoundOn} preferences={preferences} onPreferences={setPreferences}
+          identity={identity} onIdentity={setIdentity}
+          onReset={resetPersonalization} onBack={closeProfile} compact={root.w < 900} />
+      ) : screen === 'setup' ? (
         <SetupScreen
           lang={lang}
           config={config}
@@ -505,6 +543,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onRetry={retry}
           onHelp={() => setDialog('help')}
           onSettings={() => setDialog('settings')}
+          onProfile={openProfile}
+          identity={identity}
           wide={wide}
           short={root.h > 0 && root.h < (wide ? 660 : 600)}
           sound={soundOn}
@@ -527,6 +567,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
                   dark={uiTheme === 'dark'}
                   onTheme={setUiTheme}
                   onMenu={() => setDialog('menu')}
+                  onProfile={openProfile}
+                  identity={identity}
                 />
               )}
               <div className="ch-body" style={{ width: bodyW }}>
@@ -562,7 +604,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
 
       {screen === 'setup' && dialog === 'help' && <HelpDialog lang={lang} onClose={() => setDialog(null)} />}
       {screen === 'setup' && dialog === 'settings' && (
-        <MenuDialog lang={lang} inGame={false} themeId={themeId} onTheme={setThemeId} uiTheme={uiTheme} onUiTheme={setUiTheme} pieceStyle={pieceStyle} onPieceStyle={setPieceStyle} sound={soundOn} onSound={setSoundOn} onClose={() => setDialog(null)} />
+        <MenuDialog lang={lang} inGame={false} themeId={themeId} onTheme={setThemeId} uiTheme={uiTheme} onUiTheme={setUiTheme} pieceStyle={pieceStyle} onPieceStyle={setPieceStyle} sound={soundOn} onSound={setSoundOn} onClose={() => setDialog(null)} onProfile={openProfile} />
       )}
       {startSave && startSave.startError && (
         <div className="ch-toast"><SaveChip lang={lang} save={startSave} onRetry={() => retry(liveAttempt.id)} /></div>
@@ -581,6 +623,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onMainMenu={() => { setDialog(null); leave('menu'); }}
           onExit={() => { setDialog(null); leave('exit'); }}
           onClose={() => setDialog(null)}
+          onProfile={openProfile}
         />
       )}
       {screen === 'game' && dialog === 'resign' && humanColor && (
@@ -639,8 +682,9 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onMainMenu={() => leave('menu')}
         />
       )}
-      {screen === 'game' && paused && <PauseOverlay lang={lang} onResume={resumeGame} />}
+      {screen === 'game' && paused && !profileOpen && <PauseOverlay lang={lang} onResume={resumeGame} />}
     </div>
     </PieceStyleContext.Provider>
+    </PieceCollectionContext.Provider>
   );
 }

@@ -1,0 +1,812 @@
+[
+  {
+    "source": "classic/pieces/white/king.png",
+    "sourceSha256": "8409d79f35f025fe2d57427f7b69f127cf5f65908366f9b246e75f78c7a404a8",
+    "output": "src/ui/assets/collections/classic/wk.webp",
+    "bytes": 10312,
+    "transparentPaddingCrop": [
+      280,
+      41,
+      463,
+      918
+    ]
+  },
+  {
+    "source": "classic/pieces/white/queen.png",
+    "sourceSha256": "f3b081c5b1a6fd8c6b42869fac49d2724f7ddc2da1a3cfbf410cbb41b5702f0a",
+    "output": "src/ui/assets/collections/classic/wq.webp",
+    "bytes": 10870,
+    "transparentPaddingCrop": [
+      291,
+      91,
+      442,
+      868
+    ]
+  },
+  {
+    "source": "classic/pieces/white/rook.png",
+    "sourceSha256": "ddeda5a1b3d7476ab7ffd9432f56a87c68bbf7b26fcc0c0b5c2dfc1a93b4ab35",
+    "output": "src/ui/assets/collections/classic/wr.webp",
+    "bytes": 12102,
+    "transparentPaddingCrop": [
+      289,
+      230,
+      445,
+      730
+    ]
+  },
+  {
+    "source": "classic/pieces/white/bishop.png",
+    "sourceSha256": "0b2a5b90e5d1cf828042de9b756d422576c2ca421478ba4857fad749c1a6ce4b",
+    "output": "src/ui/assets/collections/classic/wb.webp",
+    "bytes": 10370,
+    "transparentPaddingCrop": [
+      299,
+      140,
+      425,
+      819
+    ]
+  },
+  {
+    "source": "classic/pieces/white/knight.png",
+    "sourceSha256": "18160ef0374c581407d6043ad605056c2ecda9439ea1dc01ea363850aa3c0de3",
+    "output": "src/ui/assets/collections/classic/wn.webp",
+    "bytes": 12942,
+    "transparentPaddingCrop": [
+      288,
+      180,
+      447,
+      780
+    ]
+  },
+  {
+    "source": "classic/pieces/white/pawn.png",
+    "sourceSha256": "d2fbe359ed871a3a921eae95429e674484d4749ae448d9654bf0c9cb7caa111e",
+    "output": "src/ui/assets/collections/classic/wp.webp",
+    "bytes": 11066,
+    "transparentPaddingCrop": [
+      312,
+      340,
+      400,
+      620
+    ]
+  },
+  {
+    "source": "classic/pieces/black/king.png",
+    "sourceSha256": "574d1b0f8ba4f4dc8b26176b7cbb50043cc72df38d4f126990833590d587b0e0",
+    "output": "src/ui/assets/collections/classic/bk.webp",
+    "bytes": 9238,
+    "transparentPaddingCrop": [
+      279,
+      40,
+      466,
+      920
+    ]
+  },
+  {
+    "source": "classic/pieces/black/queen.png",
+    "sourceSha256": "3339cad054b8e1161ea78c5ad32320f3e9723bd76cb9c7cb43f8d489312af2cc",
+    "output": "src/ui/assets/collections/classic/bq.webp",
+    "bytes": 9940,
+    "transparentPaddingCrop": [
+      289,
+      90,
+      446,
+      869
+    ]
+  },
+  {
+    "source": "classic/pieces/black/rook.png",
+    "sourceSha256": "62509de09ebfaae693f103bfb78f7870d22e3077901904a01943630822386d41",
+    "output": "src/ui/assets/collections/classic/br.webp",
+    "bytes": 11138,
+    "transparentPaddingCrop": [
+      289,
+      230,
+      446,
+      730
+    ]
+  },
+  {
+    "source": "classic/pieces/black/bishop.png",
+    "sourceSha256": "5825b9ca19cc2217cf6eecc29b0b8876de7b999845aa1d7cdbb3e8c626083f5b",
+    "output": "src/ui/assets/collections/classic/bb.webp",
+    "bytes": 9170,
+    "transparentPaddingCrop": [
+      298,
+      140,
+      428,
+      820
+    ]
+  },
+  {
+    "source": "classic/pieces/black/knight.png",
+    "sourceSha256": "fb5662026cfb8e41d4f6df1ab2a162a85dbd3f069d32fd13e22a788628eaf34b",
+    "output": "src/ui/assets/collections/classic/bn.webp",
+    "bytes": 11746,
+    "transparentPaddingCrop": [
+      286,
+      180,
+      452,
+      780
+    ]
+  },
+  {
+    "source": "classic/pieces/black/pawn.png",
+    "sourceSha256": "87d5421e5124760107127ec5ee1128c5c12b5126f5eae1a926f24801acfd3545",
+    "output": "src/ui/assets/collections/classic/bp.webp",
+    "bytes": 10158,
+    "transparentPaddingCrop": [
+      311,
+      340,
+      402,
+      620
+    ]
+  },
+  {
+    "source": "chess-board-designs/classic/board.png",
+    "sourceSha256": "494598b939015b44de01be73e8c9ab6c579fd0986591f9112980a98c35c68c7f",
+    "output": "src/ui/assets/collections/classic/board.webp",
+    "bytes": 185254
+  },
+  {
+    "source": "chess-board-designs/classic/game-view.png",
+    "sourceSha256": "a5d042870412a0cef2d313f103e52308fc6a061d69ffd7d5fe5b8804d89d737a",
+    "output": "src/ui/assets/collections/classic/reference.webp",
+    "bytes": 32020
+  },
+  {
+    "source": "classic/board/chessboard.png",
+    "sourceSha256": "e8a11697ce7d3c182032ed4643cce700b5f739eb0f92a511f18c612ca7059270",
+    "output": "src/ui/assets/collections/classic/plain.webp",
+    "bytes": 3786
+  },
+  {
+    "source": "cyborg/pieces/silver/king.png",
+    "sourceSha256": "ba77798fb45e832cfc507ab8cb00962592a8142ee27cfda5653a04f54e5f76ae",
+    "output": "src/ui/assets/collections/cyborg/wk.webp",
+    "bytes": 17812,
+    "transparentPaddingCrop": [
+      296,
+      41,
+      431,
+      918
+    ]
+  },
+  {
+    "source": "cyborg/pieces/silver/queen.png",
+    "sourceSha256": "2ceeb563408e02e97499c04069105198753bfb37112469c90d148f8e4500e39a",
+    "output": "src/ui/assets/collections/cyborg/wq.webp",
+    "bytes": 18324,
+    "transparentPaddingCrop": [
+      293,
+      90,
+      438,
+      869
+    ]
+  },
+  {
+    "source": "cyborg/pieces/silver/rook.png",
+    "sourceSha256": "a6e1a5de83ed83c79aeb3df8afea49e74b7e142ee244ca6aa285c32fe16ce57c",
+    "output": "src/ui/assets/collections/cyborg/wr.webp",
+    "bytes": 19362,
+    "transparentPaddingCrop": [
+      314,
+      230,
+      395,
+      730
+    ]
+  },
+  {
+    "source": "cyborg/pieces/silver/bishop.png",
+    "sourceSha256": "f0cc3af04e2e63ae4eda0ab8166d7ce22efa4576a830a0de13e836a091454ae0",
+    "output": "src/ui/assets/collections/cyborg/wb.webp",
+    "bytes": 16210,
+    "transparentPaddingCrop": [
+      313,
+      140,
+      397,
+      820
+    ]
+  },
+  {
+    "source": "cyborg/pieces/silver/knight.png",
+    "sourceSha256": "07c59b148a6aa23f6b758d574da6c732741f8eebe9fd6448425058a430c5f6a7",
+    "output": "src/ui/assets/collections/cyborg/wn.webp",
+    "bytes": 19854,
+    "transparentPaddingCrop": [
+      321,
+      180,
+      382,
+      780
+    ]
+  },
+  {
+    "source": "cyborg/pieces/silver/pawn.png",
+    "sourceSha256": "2b889de66bcd5bda06c0a312a66d8061fcc2d69df09767ad264c7432fd874f2d",
+    "output": "src/ui/assets/collections/cyborg/wp.webp",
+    "bytes": 18198,
+    "transparentPaddingCrop": [
+      344,
+      340,
+      335,
+      620
+    ]
+  },
+  {
+    "source": "cyborg/pieces/obsidian/king.png",
+    "sourceSha256": "754d4253167537958bcdf25e8caa0d77eb8ab49a88868ffd24a16180e0717e87",
+    "output": "src/ui/assets/collections/cyborg/bk.webp",
+    "bytes": 16500,
+    "transparentPaddingCrop": [
+      296,
+      40,
+      432,
+      919
+    ]
+  },
+  {
+    "source": "cyborg/pieces/obsidian/queen.png",
+    "sourceSha256": "1cce1985a5a5235bffd5b3e66459c7a67bd6562ff2534645ce12ac81a3a281da",
+    "output": "src/ui/assets/collections/cyborg/bq.webp",
+    "bytes": 16960,
+    "transparentPaddingCrop": [
+      290,
+      90,
+      443,
+      870
+    ]
+  },
+  {
+    "source": "cyborg/pieces/obsidian/rook.png",
+    "sourceSha256": "97795298770da75810abf537b9a8cad05c3d49758dc6145f23af621f6171f437",
+    "output": "src/ui/assets/collections/cyborg/br.webp",
+    "bytes": 16996,
+    "transparentPaddingCrop": [
+      313,
+      230,
+      397,
+      730
+    ]
+  },
+  {
+    "source": "cyborg/pieces/obsidian/bishop.png",
+    "sourceSha256": "b30a86cb6e121774cfac068215355614c132828b9bd2935162b821edc49182f3",
+    "output": "src/ui/assets/collections/cyborg/bb.webp",
+    "bytes": 14980,
+    "transparentPaddingCrop": [
+      314,
+      140,
+      396,
+      820
+    ]
+  },
+  {
+    "source": "cyborg/pieces/obsidian/knight.png",
+    "sourceSha256": "ca557e252d6bf9fe1d1880d106e835feadc81ad6e5874062f4eab73f4a541577",
+    "output": "src/ui/assets/collections/cyborg/bn.webp",
+    "bytes": 18150,
+    "transparentPaddingCrop": [
+      320,
+      180,
+      384,
+      780
+    ]
+  },
+  {
+    "source": "cyborg/pieces/obsidian/pawn.png",
+    "sourceSha256": "67a56edda2918f580b9d330149e2555a86f285ed1db1aff91dc5febc45508a3a",
+    "output": "src/ui/assets/collections/cyborg/bp.webp",
+    "bytes": 16552,
+    "transparentPaddingCrop": [
+      343,
+      340,
+      337,
+      619
+    ]
+  },
+  {
+    "source": "chess-board-designs/cyborg/board.png",
+    "sourceSha256": "e86a68a2e7d5fc93cf8a6dedbf412b2dc26d17f6243aed45ec627667ae31ee31",
+    "output": "src/ui/assets/collections/cyborg/board.webp",
+    "bytes": 181370
+  },
+  {
+    "source": "chess-board-designs/cyborg/game-view.png",
+    "sourceSha256": "1623bc6b57df5d3a81f4f665d5d6384318e4a8f996cbb62e9bf3e871ae1ee9b0",
+    "output": "src/ui/assets/collections/cyborg/reference.webp",
+    "bytes": 31678
+  },
+  {
+    "source": "cyborg/board/chessboard.png",
+    "sourceSha256": "d21046fb23b8bd526b6f2ffb30fc7dbd78371ddbbd8fc57768186399c34b60cf",
+    "output": "src/ui/assets/collections/cyborg/plain.webp",
+    "bytes": 3918
+  },
+  {
+    "source": "knights/pieces/ivory/king.png",
+    "sourceSha256": "3dce263a68244c7d8ed8d04a456c26c70cbe2fb734305be7b30c8c2c4ae9b3d3",
+    "output": "src/ui/assets/collections/knights/wk.webp",
+    "bytes": 19498,
+    "transparentPaddingCrop": [
+      280,
+      40,
+      464,
+      920
+    ]
+  },
+  {
+    "source": "knights/pieces/ivory/queen.png",
+    "sourceSha256": "62dae9fb62ba2f70e14db9f590b40277c9bc92cd11a2141aea0c5229806a7dd5",
+    "output": "src/ui/assets/collections/knights/wq.webp",
+    "bytes": 20290,
+    "transparentPaddingCrop": [
+      285,
+      90,
+      454,
+      870
+    ]
+  },
+  {
+    "source": "knights/pieces/ivory/rook.png",
+    "sourceSha256": "18e8efb3639e24a1b719698f060cc2fc5152d6de0cd9b1c81c769bfc199df582",
+    "output": "src/ui/assets/collections/knights/wr.webp",
+    "bytes": 21800,
+    "transparentPaddingCrop": [
+      303,
+      230,
+      417,
+      730
+    ]
+  },
+  {
+    "source": "knights/pieces/ivory/bishop.png",
+    "sourceSha256": "130241c1bc8c4bf2b3eddac33d17d3329bb690d99335f98c73f37e92e850794a",
+    "output": "src/ui/assets/collections/knights/wb.webp",
+    "bytes": 18540,
+    "transparentPaddingCrop": [
+      313,
+      140,
+      397,
+      820
+    ]
+  },
+  {
+    "source": "knights/pieces/ivory/knight.png",
+    "sourceSha256": "81e7a2ffc3680b53bfb9e801635d8bc0fd3aacb52fe6f655b07f45379866cc41",
+    "output": "src/ui/assets/collections/knights/wn.webp",
+    "bytes": 21504,
+    "transparentPaddingCrop": [
+      311,
+      180,
+      402,
+      780
+    ]
+  },
+  {
+    "source": "knights/pieces/ivory/pawn.png",
+    "sourceSha256": "2a898775f46c5fbb4e68409f965a6863a0e8e61712c2d0142293b7c271b8289a",
+    "output": "src/ui/assets/collections/knights/wp.webp",
+    "bytes": 20586,
+    "transparentPaddingCrop": [
+      337,
+      340,
+      349,
+      620
+    ]
+  },
+  {
+    "source": "knights/pieces/ebony/king.png",
+    "sourceSha256": "c466cbc3cacdc82fc1903b2069f794e1790d00e21f1dd0f9c4517f4e3b5baff4",
+    "output": "src/ui/assets/collections/knights/bk.webp",
+    "bytes": 19006,
+    "transparentPaddingCrop": [
+      281,
+      40,
+      462,
+      920
+    ]
+  },
+  {
+    "source": "knights/pieces/ebony/queen.png",
+    "sourceSha256": "69b9b5362208117117d41a827b22494edc7315f9283f7433c0b9a8e6ebcffa00",
+    "output": "src/ui/assets/collections/knights/bq.webp",
+    "bytes": 19530,
+    "transparentPaddingCrop": [
+      286,
+      90,
+      452,
+      870
+    ]
+  },
+  {
+    "source": "knights/pieces/ebony/rook.png",
+    "sourceSha256": "fdf184454793b8170793edb61bd03f588778412e8bb5f14a6cb6de78d0f579c3",
+    "output": "src/ui/assets/collections/knights/br.webp",
+    "bytes": 21180,
+    "transparentPaddingCrop": [
+      303,
+      230,
+      417,
+      730
+    ]
+  },
+  {
+    "source": "knights/pieces/ebony/bishop.png",
+    "sourceSha256": "5c327a2157e65eb7da57f55a028fea89bcaec6b1d52b1889cad3243701078060",
+    "output": "src/ui/assets/collections/knights/bb.webp",
+    "bytes": 18018,
+    "transparentPaddingCrop": [
+      314,
+      140,
+      396,
+      820
+    ]
+  },
+  {
+    "source": "knights/pieces/ebony/knight.png",
+    "sourceSha256": "6894097d44352a878b1aeabf970e3c891e41e0467a292d1646e12bb778eae2f9",
+    "output": "src/ui/assets/collections/knights/bn.webp",
+    "bytes": 20466,
+    "transparentPaddingCrop": [
+      312,
+      180,
+      400,
+      780
+    ]
+  },
+  {
+    "source": "knights/pieces/ebony/pawn.png",
+    "sourceSha256": "20f564ea63a34048cc0436bc71cf50e5880e9b6e3ba0cf97af8780c1c006dc6a",
+    "output": "src/ui/assets/collections/knights/bp.webp",
+    "bytes": 19872,
+    "transparentPaddingCrop": [
+      338,
+      340,
+      348,
+      620
+    ]
+  },
+  {
+    "source": "chess-board-designs/knights/board.png",
+    "sourceSha256": "0bac0dfdcfc1edb3679ed70f799367c0b4849dc11d327f791c8c3d94e7f17741",
+    "output": "src/ui/assets/collections/knights/board.webp",
+    "bytes": 210128
+  },
+  {
+    "source": "chess-board-designs/knights/game-view.png",
+    "sourceSha256": "72e41336b1956a44c748437d9d3c7c20cadd3f8fec39a3cf675afe100cf96aba",
+    "output": "src/ui/assets/collections/knights/reference.webp",
+    "bytes": 50314
+  },
+  {
+    "source": "knights/board/chessboard.png",
+    "sourceSha256": "22066300679d88f290a52e6a5c4aa84b84638b247a9185d470df36ef522f20cc",
+    "output": "src/ui/assets/collections/knights/plain.webp",
+    "bytes": 3204
+  },
+  {
+    "source": "robotchalar/pieces/white/king.png",
+    "sourceSha256": "e60569fa9e9967831d64a831f5e5a1bd62a070f4a9c170f74ae71d3e494eae1c",
+    "output": "src/ui/assets/collections/robotchalar/wk.webp",
+    "bytes": 13162,
+    "transparentPaddingCrop": [
+      308,
+      40,
+      407,
+      920
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/white/queen.png",
+    "sourceSha256": "9387e5e2ade3fc006b84dfe966cd2fee4f5530996188792fee314637e98c3cbe",
+    "output": "src/ui/assets/collections/robotchalar/wq.webp",
+    "bytes": 14134,
+    "transparentPaddingCrop": [
+      303,
+      90,
+      417,
+      870
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/white/rook.png",
+    "sourceSha256": "e8c7063b166dfe56614291b87028b79148c5744cf3564a3568f356173a0e5dcc",
+    "output": "src/ui/assets/collections/robotchalar/wr.webp",
+    "bytes": 14132,
+    "transparentPaddingCrop": [
+      314,
+      230,
+      396,
+      729
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/white/bishop.png",
+    "sourceSha256": "b92ca3fd289c46d8c2b5ccd647d359a385d0ee0c12148b6c8ce8e7fac7d22a7d",
+    "output": "src/ui/assets/collections/robotchalar/wb.webp",
+    "bytes": 12606,
+    "transparentPaddingCrop": [
+      312,
+      140,
+      400,
+      820
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/white/knight.png",
+    "sourceSha256": "3534fe75a8055c25657bd3beb532d197926df763d95e47cec32fcfa337e6c25f",
+    "output": "src/ui/assets/collections/robotchalar/wn.webp",
+    "bytes": 12836,
+    "transparentPaddingCrop": [
+      309,
+      180,
+      405,
+      780
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/white/pawn.png",
+    "sourceSha256": "a0a119c708b040e59c37fcc310844babac2539bcab4d9c68f3b394e1f884ea51",
+    "output": "src/ui/assets/collections/robotchalar/wp.webp",
+    "bytes": 13422,
+    "transparentPaddingCrop": [
+      338,
+      340,
+      347,
+      620
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/graphite/king.png",
+    "sourceSha256": "0f06ac1a86d2a438511ff66e6df88e392645597881c7323e1bbb83e270254de0",
+    "output": "src/ui/assets/collections/robotchalar/bk.webp",
+    "bytes": 14670,
+    "transparentPaddingCrop": [
+      305,
+      41,
+      413,
+      919
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/graphite/queen.png",
+    "sourceSha256": "a16228b39e9e4b48e7949b97effa4a0483534c379e89104c72daa46ad1a8235b",
+    "output": "src/ui/assets/collections/robotchalar/bq.webp",
+    "bytes": 14018,
+    "transparentPaddingCrop": [
+      302,
+      90,
+      420,
+      870
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/graphite/rook.png",
+    "sourceSha256": "7c6ccc62dda636f375a3080f1c332a8b863654f18f305da34023fd5c64f925bb",
+    "output": "src/ui/assets/collections/robotchalar/br.webp",
+    "bytes": 15472,
+    "transparentPaddingCrop": [
+      313,
+      230,
+      398,
+      730
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/graphite/bishop.png",
+    "sourceSha256": "db2c0da0aa8bfd35b76a8059c9d150d683de4fecf25b8491dde348765beca812",
+    "output": "src/ui/assets/collections/robotchalar/bb.webp",
+    "bytes": 12890,
+    "transparentPaddingCrop": [
+      310,
+      140,
+      404,
+      820
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/graphite/knight.png",
+    "sourceSha256": "89031b24a6b20c7fa7e8cdb303cac34929199f80447cfb691982346e0788f6c5",
+    "output": "src/ui/assets/collections/robotchalar/bn.webp",
+    "bytes": 14312,
+    "transparentPaddingCrop": [
+      308,
+      180,
+      408,
+      780
+    ]
+  },
+  {
+    "source": "robotchalar/pieces/graphite/pawn.png",
+    "sourceSha256": "ef73ca82d947c2e765178de97a3939fdc18c847392ed1aa4e701d35d96e69a9c",
+    "output": "src/ui/assets/collections/robotchalar/bp.webp",
+    "bytes": 14196,
+    "transparentPaddingCrop": [
+      337,
+      340,
+      349,
+      620
+    ]
+  },
+  {
+    "source": "chess-board-designs/robotchalar/board.png",
+    "sourceSha256": "e33d3efe508284983694418b6f6028dcedc19629e8000da84de96ae7bb6020b1",
+    "output": "src/ui/assets/collections/robotchalar/board.webp",
+    "bytes": 45944
+  },
+  {
+    "source": "chess-board-designs/robotchalar/game-view.png",
+    "sourceSha256": "9c004bb54901fb3d919a2f379a7dc4dcf5b43866fc1713477c6bc888c83d90d3",
+    "output": "src/ui/assets/collections/robotchalar/reference.webp",
+    "bytes": 22288
+  },
+  {
+    "source": "robotchalar/board/chessboard.png",
+    "sourceSha256": "2f47b15f7bdc7508459dc8752bcef111d9674183e1fd46b4ed8ad9692108e8b4",
+    "output": "src/ui/assets/collections/robotchalar/plain.webp",
+    "bytes": 4042
+  },
+  {
+    "source": "chelovechki/pieces/gold/king.png",
+    "sourceSha256": "15bfda14fd4a598ef0aacff2a6d1f3147ff6245c7a6c71672b7c198999e1c0f5",
+    "output": "src/ui/assets/collections/chelovechki/wk.webp",
+    "bytes": 12228,
+    "transparentPaddingCrop": [
+      321,
+      40,
+      382,
+      920
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/gold/queen.png",
+    "sourceSha256": "28b865fb7566b017c6e5b99e62e4bb941f7474ad099bd81d236df4f11fede005",
+    "output": "src/ui/assets/collections/chelovechki/wq.webp",
+    "bytes": 13016,
+    "transparentPaddingCrop": [
+      324,
+      90,
+      375,
+      870
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/gold/rook.png",
+    "sourceSha256": "9eba63181879a1480872b4e7263efbc9fdc4c6dd39bb827d20c658f3228ff02c",
+    "output": "src/ui/assets/collections/chelovechki/wr.webp",
+    "bytes": 13258,
+    "transparentPaddingCrop": [
+      339,
+      231,
+      346,
+      729
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/gold/bishop.png",
+    "sourceSha256": "124d352084523342c5b14f0f32474a22e2e2339d5b6b90039c1fa1a9ed2ba2ca",
+    "output": "src/ui/assets/collections/chelovechki/wb.webp",
+    "bytes": 11498,
+    "transparentPaddingCrop": [
+      338,
+      140,
+      347,
+      820
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/gold/knight.png",
+    "sourceSha256": "4bb522aad0e76cace9918ae3c870fb3d96a271edd9e48d9efdffc28f37cb9fce",
+    "output": "src/ui/assets/collections/chelovechki/wn.webp",
+    "bytes": 12634,
+    "transparentPaddingCrop": [
+      344,
+      180,
+      336,
+      780
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/gold/pawn.png",
+    "sourceSha256": "8fda76714eb003939af296309cc1d339135dc23e5f7ee6840d6347c0e2c47847",
+    "output": "src/ui/assets/collections/chelovechki/wp.webp",
+    "bytes": 13696,
+    "transparentPaddingCrop": [
+      351,
+      340,
+      321,
+      620
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/teal/king.png",
+    "sourceSha256": "c95d4c3265bd8bab037d068edb721ac97b99bdbfd40ac17f1bd144f42e955c15",
+    "output": "src/ui/assets/collections/chelovechki/bk.webp",
+    "bytes": 12714,
+    "transparentPaddingCrop": [
+      320,
+      40,
+      383,
+      920
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/teal/queen.png",
+    "sourceSha256": "7f9a5ed24cb5fe2c3920a8da3a6485c6bc9b1fd8b61763992c080a958f7dbdf4",
+    "output": "src/ui/assets/collections/chelovechki/bq.webp",
+    "bytes": 13622,
+    "transparentPaddingCrop": [
+      322,
+      90,
+      380,
+      870
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/teal/rook.png",
+    "sourceSha256": "860103755c9e8b3c915127633f47c80c6114c71d0519db2e05048ed62a9e49d2",
+    "output": "src/ui/assets/collections/chelovechki/br.webp",
+    "bytes": 12698,
+    "transparentPaddingCrop": [
+      338,
+      230,
+      348,
+      730
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/teal/bishop.png",
+    "sourceSha256": "523167242ac2ca2091b5c0f2cfa5504a3088b7034c1e50a396dedecf61c1cc54",
+    "output": "src/ui/assets/collections/chelovechki/bb.webp",
+    "bytes": 11480,
+    "transparentPaddingCrop": [
+      337,
+      140,
+      350,
+      820
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/teal/knight.png",
+    "sourceSha256": "b34f18017e38bb4f92a91ab8598a872aac13d98d602195112ab9e05fb95cb49f",
+    "output": "src/ui/assets/collections/chelovechki/bn.webp",
+    "bytes": 12472,
+    "transparentPaddingCrop": [
+      343,
+      180,
+      338,
+      780
+    ]
+  },
+  {
+    "source": "chelovechki/pieces/teal/pawn.png",
+    "sourceSha256": "d3422197efb71321a3128ca9885784cdc9a7037e723318b8deb0ae0cf4297867",
+    "output": "src/ui/assets/collections/chelovechki/bp.webp",
+    "bytes": 13740,
+    "transparentPaddingCrop": [
+      350,
+      340,
+      324,
+      620
+    ]
+  },
+  {
+    "source": "chess-board-designs/chelovechki/board.png",
+    "sourceSha256": "616c96e0360ff192b54e493163170c3bec60108af16e03bbe31e3a74d404e507",
+    "output": "src/ui/assets/collections/chelovechki/board.webp",
+    "bytes": 147422
+  },
+  {
+    "source": "chess-board-designs/chelovechki/game-view.png",
+    "sourceSha256": "7b8e2c7ad0c8352973fd9da02f7e30762bc53cd5fcd74cdfd88ba60af51b8b8b",
+    "output": "src/ui/assets/collections/chelovechki/reference.webp",
+    "bytes": 28748
+  },
+  {
+    "source": "chelovechki/board/chessboard.png",
+    "sourceSha256": "3ed50251e206972f0a453231623271853520066e1f20fcfbc933be3971782c2e",
+    "output": "src/ui/assets/collections/chelovechki/plain.webp",
+    "bytes": 4530
+  }
+]
