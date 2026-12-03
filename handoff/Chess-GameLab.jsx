@@ -1268,46 +1268,49 @@ function MoveList({ lang, sans, variant, current, onSelect }) {
     </div>;
 }
 
-// src/ui/assets/icons.js
-var ICONS = {
-  "undo": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m24 16-12 12 12 11m-11-11h22c21 0 22 26 1 26"/></g>',
-  "bulb": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 43c0-10-8-9-8-21a17 17 0 0 1 34 0c0 12-8 11-8 21Z" fill="#ffda32" stroke="#fff2a4" stroke-width="2"/><path d="M25 49h14m-13 7h12M32 42V27m-6-4 6 5 6-5" stroke="#cf8a1a" stroke-width="3"/></g>',
-  "sound-on": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 26h10l12-10v32L22 38H12Z" fill="currentColor" stroke="none"/><path d="M41 24q8 8 0 16m6-23q15 15 0 30"/></g>',
-  "sound-off": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26h10l12-10v32L20 38H10Z" fill="currentColor" stroke="none"/><path d="m41 25 13 14m0-14L41 39"/></g>',
-  "restart": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19a22 22 0 1 1-4 23M15 8v15H2"/></g>',
-  "play": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 14 51 32 23 50Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></g>',
-  "pause": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="15" width="9" height="34" rx="3" fill="currentColor"/><rect x="36" y="15" width="9" height="34" rx="3" fill="currentColor"/></g>',
-  "check": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m13 33 12 12 27-29"/></g>',
-  "close": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m19 19 26 26m0-26L19 45"/></g>',
-  "back": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M47 32H17m14-15L16 32l15 15"/></g>',
-  "info": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="23"/><path d="M32 29v17"/><circle cx="32" cy="20" r="2" fill="currentColor"/></g>',
-  "attention": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m13 12 8 16m11-22v17m16-11-8 16" stroke="#ffdf37" stroke-width="7"/></g>',
-  "arrow-right": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 32H47M33 17l15 15-15 15"/></g>',
-  "redo": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m40 16 12 12-12 11m11-11H29C8 28 7 54 28 54"/></g>',
-  "infinity": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 32C19 9 6 19 6 32s13 23 26 0 26-13 26 0-13 23-26 0Z" stroke="#ffdb31"/></g>',
-  "star": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m32 6 8 17 19 3-14 14 3 19-16-9-16 9 3-19L5 26l19-3Z" fill="#ffcf27" stroke="#fff29b" stroke-width="2"/></g>',
-  "trophy": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12h24v16q0 15-12 15T20 28Zm0 5H10v8q0 13 14 12m20-20h10v8q0 13-14 12M32 43v11m-12 2h24" stroke="#ffe68a" fill="#ffbd19" stroke-width="3"/></g>',
-  "layers": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 25 24-14 24 14-24 14Z" fill="#ffd339" stroke="#fff1a5"/><path d="m9 36 23 13 23-13M9 46l23 13 23-13" stroke="#ffd339"/></g>',
-  "menu": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h40M12 32h40M12 44h40"/></g>',
-  "flip": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 52V14m0 0-9 9m9-9 9 9M44 12v38m0 0-9-9m9 9 9-9"/></g>',
-  "draw": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 24h36M14 40h36"/></g>',
-  "resign": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 58V8m0 5h32l-8 12 8 12H16"/></g>',
-  "gear": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="10"/><path d="M32 6v9m0 34v9M6 32h9m34 0h9M14 14l6 6m24 24 6 6M50 14l-6 6M20 44l-6 6"/></g>',
-  "sun": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="11"/><path d="M32 6v7m0 38v7M6 32h7m38 0h7M13.6 13.6l5 5m25.8 25.8 5 5M50.4 13.6l-5 5M18.6 45.4l-5 5"/></g>',
-  "moon": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 40A20 20 0 0 1 24 18a20 20 0 1 0 22 22z"/></g>',
-  "crown": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 46 8 20l14 12 10-18 10 18 14-12-2 26z"/><path d="M12 54h40"/></g>',
-  "clock": '<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="23"/><path d="M32 17v16l10 7"/></g>'
-};
-
 // src/ui/Icon.jsx
+var ICONS = {
+  undo: '<path d="m9 3-5 5 5 5M4 8h10a6 6 0 0 1 0 12"/>',
+  redo: '<path d="m15 3 5 5-5 5M20 8H10a6 6 0 0 0 0 12"/>',
+  bulb: '<path d="M9 18h6M10 21h4M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/>',
+  "sound-on": '<path d="M11 4 6 8H3v8h3l5 4ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>',
+  "sound-off": '<path d="M11 4 6 8H3v8h3l5 4ZM16 9l6 6m0-6-6 6"/>',
+  restart: '<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+  play: '<path d="m7 4 14 8-14 8Z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  back: '<path d="m10 5-7 7 7 7M3 12h18"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+  attention: '<path d="m12 3 10 18H2ZM12 9v5M12 17h.01"/>',
+  "arrow-right": '<path d="m14 5 7 7-7 7M21 12H3"/>',
+  infinity: '<path d="M12 12c-2-3-3-4-5-4a4 4 0 0 0 0 8c2 0 3-1 5-4s3-4 5-4a4 4 0 0 1 0 8c-2 0-3-1-5-4Z"/>',
+  star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
+  trophy: '<path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4M17 5h4v3a4 4 0 0 1-4 4M12 14v7M8 21h8"/>',
+  layers: '<path d="m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  flip: '<path d="m17 2 4 4-4 4M21 6H7M7 14l-4 4 4 4M3 18h14"/>',
+  draw: '<path d="M4 8h16M4 16h16"/>',
+  resign: '<path d="M5 22V3c5-4 9 4 15 0v11c-6 4-10-4-15 0"/>',
+  gear: '<path d="m9.5 3-.6 2.2-1.4.8-2.2-.6-2.5 4.2 1.6 1.6v1.6l-1.6 1.6 2.5 4.2 2.2-.6 1.4.8.6 2.2h5l.6-2.2 1.4-.8 2.2.6 2.5-4.2-1.6-1.6v-1.6l1.6-1.6-2.5-4.2-2.2.6-1.4-.8-.6-2.2Z"/><circle cx="12" cy="12" r="3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  moon: '<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>',
+  crown: '<path d="m3 6 4 4 5-7 5 7 4-4-2 12H5ZM5 21h14"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>'
+};
 function Icon({ name, size = 22, className = "" }) {
-  const body = name === "gear" ? '<g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M26 7h12l2 8 7 4 8-2 6 10-6 6v8l-8 2-5 7-1 8H29l-3-8-7-4-8 2-6-10 6-6v-8l8-2 5-7z" transform="translate(0 -2) scale(.95)"/><circle cx="32" cy="32" r="9"/></g>' : ICONS[name];
+  const body = ICONS[name];
   if (!body) return null;
   return <svg
     className={`ch-icon ${className}`}
     width={size}
     height={size}
-    viewBox="0 0 64 64"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
     aria-hidden="true"
     focusable="false"
     dangerouslySetInnerHTML={{ __html: body }}
@@ -1897,10 +1900,10 @@ function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry
       <span className="ch-mode-heading"><span className="ch-mode-title">{t(lang, m === "pvp" ? "modePvp" : "modePvc")}</span><span className="ch-mode-description">{t(lang, m === "pvp" ? "setupSubtitle" : "setupSubtitlePvc")}</span></span>
       <span className="ch-mode-art" aria-hidden="true">
         {m === "pvp" ? <>
-            <img className="k1" src={PIECE_IMG2.wk} alt="" draggable={false} />
-            <img className="k2" src={PIECE_IMG2.bk} alt="" draggable={false} />
+            <img className="k1" src={PIECE_IMG_3D.wk} alt="" draggable={false} />
+            <img className="k2" src={PIECE_IMG_3D.bk} alt="" draggable={false} />
           </> : <>
-            <img src={PIECE_IMG2.wn} alt="" draggable={false} />
+            <img src={PIECE_IMG_3D.wn} alt="" draggable={false} />
             <span className="ch-vs">VS</span>
             <Mascot pose="idle" />
           </>}
@@ -1910,18 +1913,17 @@ function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry
       </span>
     </button>;
   return <div className={`ch-setup ${wide ? "is-wide" : ""} ${short ? "is-short" : ""}`}>
-      <div className="ch-setup-card">
-        <div className="ch-topbar">
+        <header className="ch-topbar">
           <div className="ch-topbar-left">
             <span className="ch-logo-badge"><img src={logo_default} alt="Junior" draggable={false} /></span>
           </div>
-          <header className="ch-titleblock">
+          <div className="ch-titleblock">
             <Mascot pose="wave" className="ch-setup-mascot" />
             <div>
               <h1 className="ch-setup-title">{t(lang, "appTitle")}</h1>
               <p className="ch-setup-sub">{t(lang, "setupTagline")}</p>
             </div>
-          </header>
+          </div>
           <div className="ch-topbar-right">
             {wide && <>
                 <button type="button" className="ch-icon-btn" data-setup="sound" aria-pressed={sound} aria-label={t(lang, "soundLabel")} onClick={() => onSound(!sound)}><Icon name={sound ? "sound-on" : "sound-off"} size={22} /></button>
@@ -1934,7 +1936,9 @@ function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry
               <span>{t(lang, "exit")}</span>
             </button>
           </div>
-        </div>
+        </header>
+
+      <div className="ch-setup-card">
 
         <div className="ch-seg ch-modes" role="radiogroup" aria-label={t(lang, "appTitle")}>
           {["pvp", "pvc"].map(modeCard)}
@@ -4378,19 +4382,19 @@ var ORIGINS_CSS = `
 .chess-app{font-weight:500;background:radial-gradient(ellipse at 45% 25%,var(--surface-2),transparent 65%),linear-gradient(145deg,var(--bg),var(--bg2))}
 .chess-app .ch-bg::before{opacity:.35;background-size:120px 120px}
 .chess-app .ch-bg-piece{filter:blur(3px);animation:none}
-.chess-app .ch-setup{padding:24px 32px}
-.chess-app .ch-setup-card{max-width:1120px;gap:22px;justify-content:center}
-.chess-app .ch-topbar{grid-template-columns:1fr auto 1fr;min-height:92px;gap:24px}
+.chess-app .ch-setup{padding:0 32px 24px;gap:24px}
+.chess-app .ch-setup-card{max-width:1240px;gap:22px;justify-content:center}
+.chess-app .ch-topbar{position:relative;z-index:3;flex:none;width:calc(100% + 64px);margin:0 -32px;padding:14px 32px;grid-template-columns:1fr auto 1fr;min-height:80px;gap:24px;border-bottom:1px solid var(--stroke);background:var(--surface);box-shadow:0 6px 24px var(--card-shadow)}
 .chess-app .ch-logo-badge{padding:6px 10px;border:0;border-radius:10px;box-shadow:none}
-.chess-app .ch-logo-badge img{height:24px}
+.chess-app .ch-logo-badge img{height:28px}
 .chess-app .ch-titleblock{gap:10px}
-.chess-app .ch-setup-title{font-size:40px;font-weight:500;letter-spacing:2px;color:var(--accent);text-shadow:none}
-.chess-app .ch-setup-sub{font-size:13px;font-weight:400;letter-spacing:.6px;margin-top:10px}
-.chess-app .ch-setup-mascot{height:58px;animation:none}
+.chess-app .ch-setup-title{font-size:26px;font-weight:600;letter-spacing:1px;color:var(--accent);text-shadow:none}
+.chess-app .ch-setup-sub{font-size:12px;font-weight:400;letter-spacing:.3px;margin-top:5px}
+.chess-app .ch-setup-mascot{height:46px;animation:none}
 .chess-app .ch-topbar-right{gap:8px}
 .chess-app .ch-round,.chess-app .ch-icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--stroke);background:var(--surface);box-shadow:inset 0 1px 0 var(--stroke);color:var(--text-dim)}
 .chess-app .ch-round:hover,.chess-app .ch-icon-btn:hover{color:var(--accent);border-color:var(--accent-edge);background:var(--hover)}
-.chess-app .ch-modes{flex:none;min-height:0;max-height:none;height:300px;gap:24px;width:88%;align-self:center}
+.chess-app .ch-modes{flex:none;min-height:0;max-height:none;height:clamp(160px,calc(var(--app-height) - 414px),360px);gap:24px;width:100%;align-self:center}
 .chess-app .ch-seg-btn{padding:22px 24px 18px;border:1px solid var(--stroke);border-radius:18px;background:linear-gradient(150deg,var(--surface-2),var(--surface-solid));box-shadow:0 14px 32px var(--card-shadow);gap:12px}
 .chess-app .ch-seg-btn::before{content:'';position:absolute;width:75%;height:50%;bottom:10%;left:12.5%;background:conic-gradient(var(--accent-soft) 25%,transparent 0 50%,var(--accent-soft) 0 75%,transparent 0) 0 0/48px 48px;transform:perspective(400px) rotateX(64deg);opacity:.7;pointer-events:none}
 .chess-app .ch-seg-btn.is-on{border-color:var(--accent-edge);background:linear-gradient(135deg,var(--accent-soft),var(--surface-solid) 75%);box-shadow:0 0 0 1px var(--accent-edge),0 16px 36px var(--card-shadow)}
@@ -4398,10 +4402,10 @@ var ORIGINS_CSS = `
 .chess-app .ch-mode-heading{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
 .chess-app .ch-mode-title{font-size:21px;line-height:1.2;font-weight:600;letter-spacing:.3px}
 .chess-app .ch-mode-description{font-size:13px;font-weight:400;color:var(--text-dim)}
-.chess-app .ch-mode-art{max-height:176px;flex:1;z-index:1}
+.chess-app .ch-mode-art{max-height:220px;flex:1;z-index:1}
 .chess-app .ch-mode-art img{max-width:42%;height:100%;filter:drop-shadow(0 12px 8px var(--shadow))}
-.chess-app .ch-mode-art .k1{transform:rotate(-22deg);margin-right:-12%}
-.chess-app .ch-mode-art .k2{transform:rotate(22deg);margin-left:-5%}
+.chess-app .ch-mode-art .k1{transform:rotate(-18deg);margin-right:-3%}
+.chess-app .ch-mode-art .k2{transform:rotate(18deg);margin-left:-3%}
 .chess-app .ch-seg-btn.is-on .ch-mode-art img{animation:none}
 .chess-app .ch-mode-art .ch-vs{color:var(--accent);font-size:26px;font-weight:500;font-style:normal;text-shadow:none}
 .chess-app .ch-mode-chips{position:relative;z-index:1}
@@ -4503,17 +4507,22 @@ var ORIGINS_CSS = `
 .chess-app.ch-tall .ch-board.is-3d{transform:rotateX(10deg) scaleY(1.016)}
 .chess-app.ch-tall .ch-board.is-3d .ch-piece{scale:1 1.03;translate:0 -2%}
 .chess-app .ch-board.is-3d.is-promoting{transform:none}
-.chess-app .ch-setup:not(.is-wide){padding:14px}
+.chess-app .ch-setup:not(.is-wide){padding:0 14px 14px;gap:14px}
 .chess-app .ch-setup:not(.is-wide) .ch-setup-card{gap:14px}
-.chess-app .ch-setup:not(.is-wide) .ch-topbar{min-height:0;gap:12px;grid-template-columns:auto 1fr}
-.chess-app .ch-setup:not(.is-wide) .ch-titleblock{justify-content:center;padding:8px 0}
-.chess-app .ch-setup:not(.is-wide) .ch-setup-title{font-size:29px}
+.chess-app .ch-setup:not(.is-wide) .ch-topbar{min-height:0;gap:8px;grid-template-columns:auto 1fr;width:calc(100% + 28px);margin:0 -14px;padding:10px 14px}
+.chess-app .ch-setup:not(.is-wide) .ch-logo-badge img{height:24px}
+.chess-app .ch-setup:not(.is-wide) .ch-titleblock{justify-content:center;padding:0}
+.chess-app .ch-setup:not(.is-wide) .ch-setup-title{font-size:26px}
+.chess-app .ch-setup:not(.is-wide) .ch-setup-mascot{height:38px}
 .chess-app .ch-setup:not(.is-wide) .ch-modes{width:100%;height:100px;gap:10px}
 .chess-app .ch-setup:not(.is-wide) .ch-seg-btn{padding:10px;flex-direction:column;gap:6px;justify-content:center;border-radius:12px}
 .chess-app .ch-setup:not(.is-wide) .ch-mode-art{display:none}
 .chess-app .ch-setup:not(.is-wide) .ch-mode-title{font-size:15px;overflow-wrap:normal}
 .chess-app .ch-setup:not(.is-wide) .ch-mode-description{font-size:11px;line-height:1.4}
 .chess-app .ch-setup:not(.is-wide) .ch-panel{padding:14px;gap:14px}
+.chess-app .ch-setup:not(.is-wide) .ch-levels{flex-direction:row}
+.chess-app .ch-setup:not(.is-wide) .ch-level-btn{flex:1;justify-content:center}
+.chess-app .ch-setup:not(.is-wide) .ch-level-btn span{display:none}
 .chess-app .ch-setup:not(.is-wide) .ch-field .ch-avatar{width:34px;height:34px}
 .chess-app .ch-setup:not(.is-wide) .ch-flipgroup{flex-direction:row;align-items:center}
 .chess-app .ch-setup:not(.is-wide) .ch-flipgroup .ch-switch{flex:1;min-width:0}
@@ -4526,17 +4535,19 @@ var ORIGINS_CSS = `
 .chess-app .ch-setup.is-short:not(.is-wide) .ch-levels{flex-direction:row}
 .chess-app .ch-setup.is-short:not(.is-wide) .ch-level-btn{flex:1;justify-content:center}
 .chess-app .ch-setup.is-short:not(.is-wide) .ch-level-btn span{display:none}
-.chess-app .ch-setup.is-short.is-wide{padding:14px 24px}
+.chess-app .ch-setup.is-short.is-wide{padding:0 24px 14px;gap:14px}
 .chess-app .ch-setup.is-short.is-wide .ch-setup-card{gap:14px}
-.chess-app .ch-setup.is-short.is-wide .ch-topbar{min-height:44px}
+.chess-app .ch-setup.is-short.is-wide .ch-topbar{min-height:64px;width:calc(100% + 48px);margin:0 -24px;padding:10px 24px}
 .chess-app .ch-setup.is-short.is-wide .ch-titleblock{display:flex}
 .chess-app .ch-setup.is-short.is-wide .ch-setup-title{font-size:26px}
 .chess-app .ch-setup.is-short.is-wide .ch-setup-mascot{height:40px}
 .chess-app .ch-setup.is-short.is-wide .ch-setup-sub{display:none}
-.chess-app .ch-setup.is-short.is-wide .ch-modes{height:150px}
-.chess-app .ch-setup.is-short.is-wide .ch-mode-art{max-height:70px}
-.chess-app .ch-setup.is-short.is-wide .ch-seg-btn{padding:12px}
+.chess-app .ch-setup.is-short.is-wide .ch-modes{height:clamp(150px,calc(var(--app-height) - 400px),220px)}
+.chess-app .ch-setup.is-short.is-wide .ch-mode-art{max-height:100px}
+.chess-app .ch-setup.is-short.is-wide .ch-seg-btn{padding:12px;gap:6px}
 .chess-app .ch-setup.is-short.is-wide .ch-mode-heading{gap:3px}
+.chess-app .ch-icon{display:block;flex-shrink:0;overflow:visible}
+.chess-app .ch-setup.is-wide .ch-topbar-left{min-width:0}
 @media(prefers-reduced-motion:reduce){.chess-app *,.chess-app *::before,.chess-app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 `;
 
@@ -5451,7 +5462,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     hint={hint}
   />;
   const liveText = view.over ? "" : `${t(lang, "turnOf", { side: colorName(lang, view.turn) })}${view.inCheck ? `. ${t(lang, "check")}` : ""}`;
-  const rootStyle = { ...themeVars(themeId, uiTheme), "--col": `${boardPx}px`, "--board-px": `${boardPx}px` };
+  const rootStyle = { ...themeVars(themeId, uiTheme), "--col": `${boardPx}px`, "--board-px": `${boardPx}px`, "--app-height": `${root.h || 800}px` };
   const histText = (h) => {
     const base = h.outcome === "aborted" ? t(lang, "aborted") : h.outcome === "success" ? t(lang, "youWin") : h.outcome === "failure" ? t(lang, "compWins") : h.result === "1-0" ? t(lang, "whiteWins") : h.result === "0-1" ? t(lang, "blackWins") : t(lang, "draw");
     return `${base} · ${t(lang, "movesCount")}: ${h.moves}`;
@@ -5497,7 +5508,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     onHelp={() => setDialog("help")}
     onSettings={() => setDialog("settings")}
     wide={wide}
-    short={root.h > 0 && root.h < (wide ? 740 : 600)}
+    short={root.h > 0 && root.h < (wide ? 660 : 600)}
     sound={soundOn}
     onSound={setSoundOn}
     dark={uiTheme === "dark"}

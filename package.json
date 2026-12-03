@@ -13,6 +13,7 @@
     "test:ui": "node scripts/preview.mjs preview-test && node scripts/ui-smoke.mjs preview-test",
     "test:dist": "node scripts/dist-smoke.mjs",
     "test:visual": "node scripts/preview.mjs preview-test && node scripts/visual-qa.mjs",
+    "test:setup": "node scripts/preview.mjs preview-test && node scripts/setup-layout-qa.mjs",
     "cover": "node scripts/make-cover.mjs",
     "handoff": "node scripts/handoff.mjs"
   },

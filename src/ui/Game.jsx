@@ -462,7 +462,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   );
 
   const liveText = view.over ? '' : `${t(lang, 'turnOf', { side: colorName(lang, view.turn) })}${view.inCheck ? `. ${t(lang, 'check')}` : ''}`;
-  const rootStyle = { ...themeVars(themeId, uiTheme), '--col': `${boardPx}px`, '--board-px': `${boardPx}px` };
+  const rootStyle = { ...themeVars(themeId, uiTheme), '--col': `${boardPx}px`, '--board-px': `${boardPx}px`, '--app-height': `${root.h || 800}px` };
 
   const histText = (h) => {
     const base = h.outcome === 'aborted' ? t(lang, 'aborted') : h.outcome === 'success' ? t(lang, 'youWin') : h.outcome === 'failure' ? t(lang, 'compWins') : h.result === '1-0' ? t(lang, 'whiteWins') : h.result === '0-1' ? t(lang, 'blackWins') : t(lang, 'draw');
@@ -506,7 +506,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onHelp={() => setDialog('help')}
           onSettings={() => setDialog('settings')}
           wide={wide}
-          short={root.h > 0 && root.h < (wide ? 740 : 600)}
+          short={root.h > 0 && root.h < (wide ? 660 : 600)}
           sound={soundOn}
           onSound={setSoundOn}
           dark={uiTheme === 'dark'}

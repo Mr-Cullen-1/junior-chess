@@ -2,6 +2,7 @@ import Icon from './Icon.jsx';
 import Mascot from './Mascot.jsx';
 import logo from './assets/logo.png';
 import { usePieces } from './pieces.js';
+import { PIECE_IMG_3D } from './assets/pieces3d.js';
 import ViewToggle from './ViewToggle.jsx';
 import { SaveChip } from './Dialogs.jsx';
 import { TIME_CONTROLS } from './clock.js';
@@ -155,12 +156,12 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
       <span className="ch-mode-art" aria-hidden="true">
         {m === 'pvp' ? (
           <>
-            <img className="k1" src={PIECE_IMG.wk} alt="" draggable={false} />
-            <img className="k2" src={PIECE_IMG.bk} alt="" draggable={false} />
+            <img className="k1" src={PIECE_IMG_3D.wk} alt="" draggable={false} />
+            <img className="k2" src={PIECE_IMG_3D.bk} alt="" draggable={false} />
           </>
         ) : (
           <>
-            <img src={PIECE_IMG.wn} alt="" draggable={false} />
+            <img src={PIECE_IMG_3D.wn} alt="" draggable={false} />
             <span className="ch-vs">VS</span>
             <Mascot pose="idle" />
           </>
@@ -176,18 +177,17 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
 
   return (
     <div className={`ch-setup ${wide ? 'is-wide' : ''} ${short ? 'is-short' : ''}`}>
-      <div className="ch-setup-card">
-        <div className="ch-topbar">
+        <header className="ch-topbar">
           <div className="ch-topbar-left">
             <span className="ch-logo-badge"><img src={logo} alt="Junior" draggable={false} /></span>
           </div>
-          <header className="ch-titleblock">
+          <div className="ch-titleblock">
             <Mascot pose="wave" className="ch-setup-mascot" />
             <div>
               <h1 className="ch-setup-title">{t(lang, 'appTitle')}</h1>
               <p className="ch-setup-sub">{t(lang, 'setupTagline')}</p>
             </div>
-          </header>
+          </div>
           <div className="ch-topbar-right">
             {wide && (
               <>
@@ -202,7 +202,9 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
               <span>{t(lang, 'exit')}</span>
             </button>
           </div>
-        </div>
+        </header>
+
+      <div className="ch-setup-card">
 
         <div className="ch-seg ch-modes" role="radiogroup" aria-label={t(lang, 'appTitle')}>
           {['pvp', 'pvc'].map(modeCard)}

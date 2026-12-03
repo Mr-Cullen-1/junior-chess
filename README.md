@@ -12,6 +12,7 @@ npm run check       # kontrakt tekshiruvi
 npm run test:ui     # haqiqiy Chrome da UI tekshiruvi (Chrome kerak)
 npm run test:dist   # topshiriladigan fayl, classic va automatic JSX runtime bilan
 npm run test:visual # 7 o'lcham, 2D/3D, beshta taxta mavzusi, skrinshot va visual-qa.json
+npm run test:setup  # 8 o'lcham, navbar, ikonlar, PvP/PvC va sozlamalar ustma-ust tushmasligi
 npm run handoff     # build + check + test:dist, so'ng handoff/Chess-GameLab.jsx ga nusxalaydi
 ```
 

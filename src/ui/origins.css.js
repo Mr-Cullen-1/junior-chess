@@ -3,19 +3,19 @@ export const ORIGINS_CSS = `
 .chess-app{font-weight:500;background:radial-gradient(ellipse at 45% 25%,var(--surface-2),transparent 65%),linear-gradient(145deg,var(--bg),var(--bg2))}
 .chess-app .ch-bg::before{opacity:.35;background-size:120px 120px}
 .chess-app .ch-bg-piece{filter:blur(3px);animation:none}
-.chess-app .ch-setup{padding:24px 32px}
-.chess-app .ch-setup-card{max-width:1120px;gap:22px;justify-content:center}
-.chess-app .ch-topbar{grid-template-columns:1fr auto 1fr;min-height:92px;gap:24px}
+.chess-app .ch-setup{padding:0 32px 24px;gap:24px}
+.chess-app .ch-setup-card{max-width:1240px;gap:22px;justify-content:center}
+.chess-app .ch-topbar{position:relative;z-index:3;flex:none;width:calc(100% + 64px);margin:0 -32px;padding:14px 32px;grid-template-columns:1fr auto 1fr;min-height:80px;gap:24px;border-bottom:1px solid var(--stroke);background:var(--surface);box-shadow:0 6px 24px var(--card-shadow)}
 .chess-app .ch-logo-badge{padding:6px 10px;border:0;border-radius:10px;box-shadow:none}
-.chess-app .ch-logo-badge img{height:24px}
+.chess-app .ch-logo-badge img{height:28px}
 .chess-app .ch-titleblock{gap:10px}
-.chess-app .ch-setup-title{font-size:40px;font-weight:500;letter-spacing:2px;color:var(--accent);text-shadow:none}
-.chess-app .ch-setup-sub{font-size:13px;font-weight:400;letter-spacing:.6px;margin-top:10px}
-.chess-app .ch-setup-mascot{height:58px;animation:none}
+.chess-app .ch-setup-title{font-size:26px;font-weight:600;letter-spacing:1px;color:var(--accent);text-shadow:none}
+.chess-app .ch-setup-sub{font-size:12px;font-weight:400;letter-spacing:.3px;margin-top:5px}
+.chess-app .ch-setup-mascot{height:46px;animation:none}
 .chess-app .ch-topbar-right{gap:8px}
 .chess-app .ch-round,.chess-app .ch-icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--stroke);background:var(--surface);box-shadow:inset 0 1px 0 var(--stroke);color:var(--text-dim)}
 .chess-app .ch-round:hover,.chess-app .ch-icon-btn:hover{color:var(--accent);border-color:var(--accent-edge);background:var(--hover)}
-.chess-app .ch-modes{flex:none;min-height:0;max-height:none;height:300px;gap:24px;width:88%;align-self:center}
+.chess-app .ch-modes{flex:none;min-height:0;max-height:none;height:clamp(160px,calc(var(--app-height) - 414px),360px);gap:24px;width:100%;align-self:center}
 .chess-app .ch-seg-btn{padding:22px 24px 18px;border:1px solid var(--stroke);border-radius:18px;background:linear-gradient(150deg,var(--surface-2),var(--surface-solid));box-shadow:0 14px 32px var(--card-shadow);gap:12px}
 .chess-app .ch-seg-btn::before{content:'';position:absolute;width:75%;height:50%;bottom:10%;left:12.5%;background:conic-gradient(var(--accent-soft) 25%,transparent 0 50%,var(--accent-soft) 0 75%,transparent 0) 0 0/48px 48px;transform:perspective(400px) rotateX(64deg);opacity:.7;pointer-events:none}
 .chess-app .ch-seg-btn.is-on{border-color:var(--accent-edge);background:linear-gradient(135deg,var(--accent-soft),var(--surface-solid) 75%);box-shadow:0 0 0 1px var(--accent-edge),0 16px 36px var(--card-shadow)}
@@ -23,10 +23,10 @@ export const ORIGINS_CSS = `
 .chess-app .ch-mode-heading{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
 .chess-app .ch-mode-title{font-size:21px;line-height:1.2;font-weight:600;letter-spacing:.3px}
 .chess-app .ch-mode-description{font-size:13px;font-weight:400;color:var(--text-dim)}
-.chess-app .ch-mode-art{max-height:176px;flex:1;z-index:1}
+.chess-app .ch-mode-art{max-height:220px;flex:1;z-index:1}
 .chess-app .ch-mode-art img{max-width:42%;height:100%;filter:drop-shadow(0 12px 8px var(--shadow))}
-.chess-app .ch-mode-art .k1{transform:rotate(-22deg);margin-right:-12%}
-.chess-app .ch-mode-art .k2{transform:rotate(22deg);margin-left:-5%}
+.chess-app .ch-mode-art .k1{transform:rotate(-18deg);margin-right:-3%}
+.chess-app .ch-mode-art .k2{transform:rotate(18deg);margin-left:-3%}
 .chess-app .ch-seg-btn.is-on .ch-mode-art img{animation:none}
 .chess-app .ch-mode-art .ch-vs{color:var(--accent);font-size:26px;font-weight:500;font-style:normal;text-shadow:none}
 .chess-app .ch-mode-chips{position:relative;z-index:1}
@@ -128,17 +128,22 @@ export const ORIGINS_CSS = `
 .chess-app.ch-tall .ch-board.is-3d{transform:rotateX(10deg) scaleY(1.016)}
 .chess-app.ch-tall .ch-board.is-3d .ch-piece{scale:1 1.03;translate:0 -2%}
 .chess-app .ch-board.is-3d.is-promoting{transform:none}
-.chess-app .ch-setup:not(.is-wide){padding:14px}
+.chess-app .ch-setup:not(.is-wide){padding:0 14px 14px;gap:14px}
 .chess-app .ch-setup:not(.is-wide) .ch-setup-card{gap:14px}
-.chess-app .ch-setup:not(.is-wide) .ch-topbar{min-height:0;gap:12px;grid-template-columns:auto 1fr}
-.chess-app .ch-setup:not(.is-wide) .ch-titleblock{justify-content:center;padding:8px 0}
-.chess-app .ch-setup:not(.is-wide) .ch-setup-title{font-size:29px}
+.chess-app .ch-setup:not(.is-wide) .ch-topbar{min-height:0;gap:8px;grid-template-columns:auto 1fr;width:calc(100% + 28px);margin:0 -14px;padding:10px 14px}
+.chess-app .ch-setup:not(.is-wide) .ch-logo-badge img{height:24px}
+.chess-app .ch-setup:not(.is-wide) .ch-titleblock{justify-content:center;padding:0}
+.chess-app .ch-setup:not(.is-wide) .ch-setup-title{font-size:26px}
+.chess-app .ch-setup:not(.is-wide) .ch-setup-mascot{height:38px}
 .chess-app .ch-setup:not(.is-wide) .ch-modes{width:100%;height:100px;gap:10px}
 .chess-app .ch-setup:not(.is-wide) .ch-seg-btn{padding:10px;flex-direction:column;gap:6px;justify-content:center;border-radius:12px}
 .chess-app .ch-setup:not(.is-wide) .ch-mode-art{display:none}
 .chess-app .ch-setup:not(.is-wide) .ch-mode-title{font-size:15px;overflow-wrap:normal}
 .chess-app .ch-setup:not(.is-wide) .ch-mode-description{font-size:11px;line-height:1.4}
 .chess-app .ch-setup:not(.is-wide) .ch-panel{padding:14px;gap:14px}
+.chess-app .ch-setup:not(.is-wide) .ch-levels{flex-direction:row}
+.chess-app .ch-setup:not(.is-wide) .ch-level-btn{flex:1;justify-content:center}
+.chess-app .ch-setup:not(.is-wide) .ch-level-btn span{display:none}
 .chess-app .ch-setup:not(.is-wide) .ch-field .ch-avatar{width:34px;height:34px}
 .chess-app .ch-setup:not(.is-wide) .ch-flipgroup{flex-direction:row;align-items:center}
 .chess-app .ch-setup:not(.is-wide) .ch-flipgroup .ch-switch{flex:1;min-width:0}
@@ -151,16 +156,18 @@ export const ORIGINS_CSS = `
 .chess-app .ch-setup.is-short:not(.is-wide) .ch-levels{flex-direction:row}
 .chess-app .ch-setup.is-short:not(.is-wide) .ch-level-btn{flex:1;justify-content:center}
 .chess-app .ch-setup.is-short:not(.is-wide) .ch-level-btn span{display:none}
-.chess-app .ch-setup.is-short.is-wide{padding:14px 24px}
+.chess-app .ch-setup.is-short.is-wide{padding:0 24px 14px;gap:14px}
 .chess-app .ch-setup.is-short.is-wide .ch-setup-card{gap:14px}
-.chess-app .ch-setup.is-short.is-wide .ch-topbar{min-height:44px}
+.chess-app .ch-setup.is-short.is-wide .ch-topbar{min-height:64px;width:calc(100% + 48px);margin:0 -24px;padding:10px 24px}
 .chess-app .ch-setup.is-short.is-wide .ch-titleblock{display:flex}
 .chess-app .ch-setup.is-short.is-wide .ch-setup-title{font-size:26px}
 .chess-app .ch-setup.is-short.is-wide .ch-setup-mascot{height:40px}
 .chess-app .ch-setup.is-short.is-wide .ch-setup-sub{display:none}
-.chess-app .ch-setup.is-short.is-wide .ch-modes{height:150px}
-.chess-app .ch-setup.is-short.is-wide .ch-mode-art{max-height:70px}
-.chess-app .ch-setup.is-short.is-wide .ch-seg-btn{padding:12px}
+.chess-app .ch-setup.is-short.is-wide .ch-modes{height:clamp(150px,calc(var(--app-height) - 400px),220px)}
+.chess-app .ch-setup.is-short.is-wide .ch-mode-art{max-height:100px}
+.chess-app .ch-setup.is-short.is-wide .ch-seg-btn{padding:12px;gap:6px}
 .chess-app .ch-setup.is-short.is-wide .ch-mode-heading{gap:3px}
+.chess-app .ch-icon{display:block;flex-shrink:0;overflow:visible}
+.chess-app .ch-setup.is-wide .ch-topbar-left{min-width:0}
 @media(prefers-reduced-motion:reduce){.chess-app *,.chess-app *::before,.chess-app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 `;
