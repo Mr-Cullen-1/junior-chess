@@ -3,6 +3,8 @@
 // Dizayn tili: "Junior GameLab" — pastel fon, oq kartalar (pastki qirra), qalin 3D tugmalar (2px chegara + 4px qirra, bosilganda cho'kadi),
 // binafsha halqali taxta, robot-murabbiy. Qiymatlar docs/DESIGN.md §14.
 
+import { ORIGINS_CSS } from './origins.css.js';
+
 export const CSS = `
 .chess-app{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;box-sizing:border-box;
   background:linear-gradient(155deg,var(--stage-bg) 0%,var(--stage-bg2) 100%);
@@ -510,4 +512,4 @@ button.ch-move.is-current{background:var(--violet-soft);color:var(--violet)}
   .ch-star.is-on,.ch-card.is-active .ch-avatar,.ch-clock.is-low,.ch-card.is-check,.ch-sq.is-cap::after,.ch-seg-btn.is-on .ch-mode-art img,.ch-mode-check{animation:none}
   .ch-confetti{display:none}
 }
-`;
+` + ORIGINS_CSS;

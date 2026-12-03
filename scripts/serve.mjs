@@ -2,16 +2,12 @@
 // http://localhost:5173/?lang=uz   (?w=360&h=640 — telefon o'lchamidagi ramka; ?lang=ru|en)
 // Bu LMS emas, mock host (scripts/preview/entry.jsx): natija saqlash simulyatsiya qilinadi.
 import { context } from 'esbuild';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
+import { writeShell } from './preview/shell.mjs';
 
 const PORT = Number(process.env.PORT) || 5173;
 mkdirSync('preview-dev', { recursive: true });
-writeFileSync(
-  'preview-dev/index.html',
-  '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>chess preview</title><style>html,body,#app{margin:0;padding:0;height:100%;background:#000}</style></head>' +
-    '<body><div id="app"></div><script src="app.js"></script></body></html>',
-);
+writeShell('preview-dev');
 
 const ctx = await context({
   entryPoints: ['scripts/preview/entry.jsx'],

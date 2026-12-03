@@ -43,6 +43,7 @@ const COMMON = {
 export const UI_THEMES = {
   light: {
     id: 'light',
+    accent: '#805F28', accentSoft: '#F5EBDD', accentEdge: '#B18A48', onAccent: '#FFFFFF',
     bg: '#FFF1EB',                    // marjondan olingan pastel krem
     bg2: '#EEEAFF',                   // binafshadan olingan pastel lavanda
     surface: 'rgba(255, 255, 255, 0.86)',
@@ -79,42 +80,43 @@ export const UI_THEMES = {
   },
   dark: {
     id: 'dark',
-    bg: JUNIOR.navy,
-    bg2: '#12102A',
-    surface: 'rgba(46, 42, 86, 0.72)',
-    surfaceSolid: '#2A2650',
-    surface2: '#38336B',
+    accent: '#D8BC83', accentSoft: 'rgba(216,188,131,.12)', accentEdge: '#8B744A', onAccent: '#171A1F',
+    bg: '#16191D',
+    bg2: '#0C1014',
+    surface: 'rgba(39,43,48,.82)',
+    surfaceSolid: '#252A30',
+    surface2: '#2C3138',
     stroke: 'rgba(255, 255, 255, 0.12)',
     text: '#F7EBDB',
-    textDim: '#B1ADCF',
+    textDim: '#B6B9BE',
     brandInk: JUNIOR.navy,
-    focus: '#A794FF',
-    hover: '#443E7C',
+    focus: '#E6C98E',
+    hover: '#363D44',
     track: 'rgba(255, 255, 255, 0.10)',
     stripe: 'rgba(255, 255, 255, 0.045)',
     knobOff: '#5A5590',
-    violetSoft: 'rgba(167, 148, 255, 0.20)',
-    glow: 'rgba(108, 71, 255, 0.18)',
-    clockBg: '#12102A', clockFg: '#F7EBDB',
-    disabledBg: '#2E2A55', disabledFg: '#8C88B3',
-    edge: '#161330',
-    edgeStrong: '#0E0C22',
-    ring: 'rgba(167, 148, 255, 0.40)',
-    overlay: 'rgba(14, 12, 32, 0.66)',
+    violetSoft: 'rgba(216,188,131,.12)',
+    glow: 'rgba(216,188,131,.08)',
+    clockBg: '#191E23', clockFg: '#F7EBDB',
+    disabledBg: '#21262C', disabledFg: '#858B93',
+    edge: '#3C4147',
+    edgeStrong: '#555A60',
+    ring: 'rgba(216,188,131,.22)',
+    overlay: 'rgba(6,9,12,.76)',
     shadow: 'rgba(0, 0, 0, 0.5)',
     cardShadow: 'rgba(0, 0, 0, 0.25)',
     chip: 'rgba(255, 255, 255, 0.09)',
-    deco: 'rgba(255, 255, 255, 0.04)',
-    blobA: 'rgba(250, 79, 40, 0.16)',
-    blobB: 'rgba(108, 71, 255, 0.22)',
-    decoPiece: '0.08',
+    deco: 'rgba(216,188,131,.025)',
+    blobA: 'rgba(216,188,131,.09)',
+    blobB: 'rgba(98,126,155,.07)',
+    decoPiece: '0.06',
     onCheck: JUNIOR.navy,
     easy: '#5BD07A', normal: '#A794FF', hard: JUNIOR.salmon, check: '#FB7185',
     easyBg: 'rgba(91, 208, 122, 0.18)', normalBg: 'rgba(167, 148, 255, 0.18)', hardBg: 'rgba(255, 139, 113, 0.18)',
     turn: '#5BD07A', warn: '#FBBF24', ok: '#5BD07A',
   },
 };
-export const DEFAULT_UI_THEME = 'light';
+export const DEFAULT_UI_THEME = 'dark';
 
 // 3) Taxta mavzulari. Faqat taxtaga ta'sir qiladi (sahna foni UI mavzusidan).
 export const BOARD_THEMES = {
@@ -144,7 +146,7 @@ export const BOARD_THEMES = {
     coordLight: '#9FB3D1', coordDark: '#6F85A8',
   },
 };
-export const DEFAULT_BOARD_THEME = 'cream';
+export const DEFAULT_BOARD_THEME = 'wood';
 
 const kebab = (s) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 

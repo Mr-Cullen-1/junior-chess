@@ -3,7 +3,7 @@ import { usePieces } from './pieces.js';
 import { TEXTURES } from './assets/textures.js';
 import { BOARD_THEMES, DEFAULT_BOARD_THEME } from './theme.js';
 import { colorName, pieceName, t } from './i18n.js';
-import { groupTargets, hintArrow, isCapture, moveFocus, screenPos, squareFromPoint, squaresInOrder } from './gameModel.js';
+import { groupTargets, hintArrow, isCapture, moveFocus, screenPos, squaresInOrder } from './gameModel.js';
 import PromotionPicker from './PromotionPicker.jsx';
 
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -29,6 +29,7 @@ function slide(grid, from, to, flipped, sq) {
   );
   anim.onfinish = done;
   anim.oncancel = done;
+  return anim;
 }
 
 const DRAG_THRESHOLD = 6; // px: bundan kam siljish — oddiy bosish (click)
@@ -38,7 +39,7 @@ const DRAG_THRESHOLD = 6; // px: bundan kam siljish — oddiy bosish (click)
  * Klaviatura: strelkalar — katakni almashtirish, Enter/Space — tanlash/yurish, Esc — bekor qilish.
  * Qoidalarni bilmaydi: legal yurishlarni `movesFrom(sq)` dan oladi, yurishni `onMove(from, to, promotion)` ga beradi.
  */
-function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMove, hint }) {
+function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, movesFrom, onMove, hint }) {
   const PIECE_IMG = usePieces();
   const [selected, setSelected] = useState(null);
   const [focusSq, setFocusSq] = useState('e2');
@@ -79,10 +80,13 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
   }, [interactive, promo, selected, targets, tryMove, isOwn]);
 
   // ----- Pointer (click + drag) -----
-  const pointToSquare = (e) => {
-    const r = gridRef.current.getBoundingClientRect();
-    return squareFromPoint(e.clientX - r.left, e.clientY - r.top, r.width, flipped);
+  // Hit-test the rendered cells, including CSS perspective. A bounding rectangle
+  // divided into eight is incorrect on a projected board (especially its far edge).
+  const squareAtPoint = (x, y) => {
+    const cell = document.elementsFromPoint(x, y).find((el) => el.hasAttribute('data-sq') && gridRef.current?.contains(el));
+    return cell?.getAttribute('data-sq') || null;
   };
+  const pointToSquare = (e) => squareAtPoint(e.clientX, e.clientY);
 
   const onPointerDown = (e) => {
     skipAnim.current = -1;                       // yangi bosish: eski "sudrab tashlash" belgisi bekor (masalan, promotion bekor qilingan)
@@ -108,9 +112,16 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
     const d = dragRef.current;
     const el = ghostRef.current;
     if (!d || !el) return;
-    const r = gridRef.current.getBoundingClientRect();
     const lift = d.touch ? sq * 0.55 : 0;       // barmoq donani yopmasligi uchun
-    el.style.transform = `translate(${d.x - r.left - el.offsetWidth / 2}px, ${d.y - r.top - el.offsetHeight / 2 - lift}px)`;
+    const target = squareAtPoint(d.x, d.y - lift);
+    if (!target) { el.style.opacity = '0'; return; }
+    el.style.opacity = '1';
+    const cell = gridRef.current.querySelector(`[data-sq="${target}"]`);
+    const rect = cell.getBoundingClientRect();
+    const p = screenPos(target, flipped);
+    const x = (p.col + (d.x - rect.left) / rect.width) * sq;
+    const y = (p.row + (d.y - lift - rect.top) / rect.height) * sq;
+    el.style.transform = `translate(${x - el.offsetWidth / 2}px, ${y - el.offsetHeight / 2}px)`;
   };
 
   const onPointerMove = (e) => {
@@ -130,8 +141,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
       setDragging(false);
       if (!cancelled) {
         const lift = d.touch ? sq * 0.55 : 0;
-        const r = gridRef.current.getBoundingClientRect();
-        const to = squareFromPoint(e.clientX - r.left, e.clientY - r.top - lift, r.width, flipped);
+        const to = squareAtPoint(e.clientX, e.clientY - lift);
         if (to && to !== d.from && targets.has(to)) { skipAnim.current = view.moves.length + 1; tryMove(d.from, to); }
       }
     } else if (!cancelled && d.wasSelected) {
@@ -152,12 +162,13 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
     skipAnim.current = -1;
     if (skipped) return;
     if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    slide(gridRef.current, m.from, m.to, flipped, sq);
+    const animations = [slide(gridRef.current, m.from, m.to, flipped, sq)];
     if (m.flags === 'k' || m.flags === 'q') {                       // rokirovka: rux ham siljiydi
       const r = m.from[1];
-      if (m.flags === 'k') slide(gridRef.current, `h${r}`, `f${r}`, flipped, sq);
-      else slide(gridRef.current, `a${r}`, `d${r}`, flipped, sq);
+      if (m.flags === 'k') animations.push(slide(gridRef.current, `h${r}`, `f${r}`, flipped, sq));
+      else animations.push(slide(gridRef.current, `a${r}`, `d${r}`, flipped, sq));
     }
+    return () => animations.forEach(animation => animation?.cancel());
   }, [view.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ----- Klaviatura -----
@@ -194,7 +205,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
   }
 
   return (
-    <div className={`ch-board theme-${theme.id}`} style={frameStyle}>
+    <div className={`ch-board theme-${theme.id} is-${pieceStyle || '2d'} ${promo ? 'is-promoting' : ''}`} style={frameStyle}>
       <div
         className={`ch-grid ${dragging ? 'is-dragging' : ''}`}
         ref={gridRef}

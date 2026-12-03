@@ -6,6 +6,7 @@ export const LANGS = ['uz', 'ru', 'en'];
 
 export const I18N = {
   uz: {
+    setupTagline: 'Har yurish — yangi imkoniyat',
     appTitle: 'Junior Chess',
     white: 'Oq',
     black: 'Qora',
@@ -156,6 +157,7 @@ export const I18N = {
     modeLabel: 'Rejim',
   },
   ru: {
+    setupTagline: 'Каждый ход — новая возможность',
     appTitle: 'Junior Chess',
     white: 'Белые',
     black: 'Чёрные',
@@ -299,6 +301,7 @@ export const I18N = {
     modeLabel: 'Режим',
   },
   en: {
+    setupTagline: 'Every move is a new possibility',
     appTitle: 'Junior Chess',
     white: 'White',
     black: 'Black',

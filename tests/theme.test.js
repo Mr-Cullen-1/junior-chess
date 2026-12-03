@@ -15,13 +15,13 @@ test('Junior rasmiy palitrasi (foydalanuvchi bergan 5 rang) ozgarmagan va ishlat
   assert.equal(l['--brand'], '#FA4F28');                       // asosiy aksent
   assert.equal(l['--text'], '#1E1B39');                        // och mavzuda matn — indigo
   assert.equal(l['--normal'], '#6C47FF');                      // Normal daraja — binafsha
-  assert.equal(themeVars('wood', 'dark')['--stage-bg'], '#1E1B39');   // qorong'i mavzu foni — indigo
+  assert.equal(themeVars('wood', 'dark')['--stage-bg'], '#16191D');   // Chess Origins graphite
   assert.equal(themeVars('wood', 'dark')['--hard'], '#FF8B71');       // qorong'i mavzuda Hard — marjon
   assert.match(l['--font-ui'], /^Aeonik,/);                     // Aeonik o'rnatilgan bo'lsa ishlatiladi, aks holda tizim shrifti
 });
 
-test('standart UI mavzusi — och (pastel); qorong\'i ham mavjud', () => {
-  assert.equal(DEFAULT_UI_THEME, 'light');
+test('standart UI mavzusi — Chess Origins; och Junior mavzusi ham mavjud', () => {
+  assert.equal(DEFAULT_UI_THEME, 'dark');
   assert.ok(UI_THEMES.light && UI_THEMES.dark);
   assert.ok(lum(hex(UI_THEMES.light.bg)) > 0.8, 'och mavzu foni yorug\' bo\'lishi kerak');
   assert.ok(lum(hex(UI_THEMES.dark.bg)) < 0.05);
@@ -49,6 +49,7 @@ for (const id of ['light', 'dark']) {
     const th = UI_THEMES[id];
     assert.ok(contrast(th.brandInk, '#FF512B') >= 4.5, `brandInk/brand ${contrast(th.brandInk, '#FF512B').toFixed(2)}`);
     assert.ok(contrast(th.onCheck, th.check) >= 4.5, `onCheck/check ${contrast(th.onCheck, th.check).toFixed(2)}`);
+    assert.ok(contrast(th.onAccent, th.accent) >= 4.5, `onAccent/accent ${contrast(th.onAccent, th.accent).toFixed(2)}`);
   });
 }
 
@@ -61,9 +62,9 @@ test('themeVars: UI mavzusi o\'zgaruvchilari; taxta mavzusi mustaqil; qorong\'i 
   assert.equal(d['--stage-bg'], UI_THEMES.dark.bg);
   assert.equal(themeVars('marble', 'light')['--sq-light'], BOARD_THEMES.marble.light);
   assert.equal(themeVars('marble', 'light')['--stage-bg'], UI_THEMES.light.bg);        // och mavzuda taxta mavzusi foni o'zgartirmaydi
-  assert.equal(themeVars()['--text'], UI_THEMES.light.text);                           // standart = och
+  assert.equal(themeVars()['--text'], UI_THEMES.dark.text);
   for (const k of ['--hover', '--track', '--stripe', '--knob-off', '--overlay', '--shadow', '--card-shadow', '--chip', '--deco', '--on-check', '--blob-a', '--blob-b', '--deco-piece', '--stage-bg2', '--easy-bg', '--normal-bg', '--hard-bg']) {
     assert.ok(l[k] && d[k], k);
   }
-  assert.equal(themeVars('nope', 'nope')['--text'], UI_THEMES.light.text);             // noma'lum — standart
+  assert.equal(themeVars('nope', 'nope')['--text'], UI_THEMES.dark.text);
 });

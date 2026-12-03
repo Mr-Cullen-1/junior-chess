@@ -18,11 +18,6 @@ const COLORS = ['w', 'r', 'b'];   // oq, tasodifiy, qora
  * "boshlash" tugmasi pastda yopishib turadi.
  * Eski, hali tasdiqlanmagan natijalar alohida ro'yxatda (guide §7: yangi partiya ularni yashirmasin).
  */
-/** Yaltiroq 4 uchli yulduzcha (bezak). */
-const Spark = ({ cls }) => (
-  <svg className={`ch-spark ${cls}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" /></svg>
-);
-
 export default function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry, onHelp, onSettings, wide, short, sound, onSound, dark, onTheme, pieceStyle, onPieceStyle }) {
   const PIECE_IMG = usePieces();
   const pvp = config.mode === 'pvp';
@@ -156,7 +151,7 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
       onClick={() => onConfig({ mode: m })}
     >
       <span className="ch-mode-check" aria-hidden="true"><Icon name="check" size={16} /></span>
-      <Spark cls="s1" /><Spark cls="s2" /><Spark cls="s3" />
+      <span className="ch-mode-heading"><span className="ch-mode-title">{t(lang, m === 'pvp' ? 'modePvp' : 'modePvc')}</span><span className="ch-mode-description">{t(lang, m === 'pvp' ? 'setupSubtitle' : 'setupSubtitlePvc')}</span></span>
       <span className="ch-mode-art" aria-hidden="true">
         {m === 'pvp' ? (
           <>
@@ -171,7 +166,6 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
           </>
         )}
       </span>
-      <span className="ch-mode-title">{t(lang, m === 'pvp' ? 'modePvp' : 'modePvc')}</span>
       <span className="ch-mode-chips">
         {m === 'pvp'
           ? (<><span className="ch-mode-chip">{t(lang, 'chipLocal')}</span><span className="ch-mode-chip">{t(lang, 'chipTimer')}</span></>)
@@ -191,7 +185,7 @@ export default function SetupScreen({ lang, config, onConfig, onStart, onExit, p
             <Mascot pose="wave" className="ch-setup-mascot" />
             <div>
               <h1 className="ch-setup-title">{t(lang, 'appTitle')}</h1>
-              <p className="ch-setup-sub">{t(lang, pvp ? 'setupSubtitle' : 'setupSubtitlePvc')}</p>
+              <p className="ch-setup-sub">{t(lang, 'setupTagline')}</p>
             </div>
           </header>
           <div className="ch-topbar-right">

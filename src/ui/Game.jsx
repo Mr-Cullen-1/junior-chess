@@ -27,7 +27,7 @@ import { CSS } from './styles.js';
 export const gameCenterManifest = {
   contractVersion: 1,
   gameId: 'chess',
-  version: '1.0.0',
+  version: '1.1.0',
   kind: 'mixed',
   title: { uz: 'Shaxmat', ru: 'Шахматы', en: 'Chess' },
   languages: ['uz', 'ru', 'en'],
@@ -348,12 +348,12 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const compact = !wide && root.h > 0 && root.h < 600;
   // Keng maket: taxta o'lchami butun sahnadan hisoblanadi (yuqori panel + yon panel ayirib), tik maket: taxta joyidan (slot) o'lchanadi.
   const showBar = wide && root.h >= 520;
-  const sideW = Math.max(260, Math.min(420, Math.round(root.w * 0.3)));
+  const sideW = Math.max(260, Math.min(340, Math.round(root.w * 0.29)));
   let avail;
   if (wide) {
     const h = root.h - 2 * WIDE_PAD_Y - (showBar ? BAR_H + 10 : 0);
     const w = root.w - 2 * WIDE_PAD_X - sideW - WIDE_GAP - (BAR + SLOT_GAP);
-    avail = Math.min(w, h) - 2 * FRAME;
+    avail = Math.min(w, h, 710) - 2 * FRAME;
   } else {
     avail = Math.min(slot.w, slot.h) - 2 * FRAME;
   }
@@ -442,7 +442,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
 
   // Keng maket: Menyu yuqori panelga ko'chadi, o'rniga "3D / 2D" tugmasi
   const wideActions = [
-    { id: 'view', text: '3D / 2D', icon: 'layers', violet: true, pressed: pieceStyle === '3d', onClick: () => setPieceStyle((v) => (v === '3d' ? '2d' : '3d')) },
+    { id: 'view', text: '3D / 2D', icon: 'layers', violet: pieceStyle === '3d', pressed: pieceStyle === '3d', onClick: () => setPieceStyle((v) => (v === '3d' ? '2d' : '3d')) },
     ...actions.filter((a) => a.id !== 'menu'),
   ];
 
@@ -453,6 +453,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       flipped={flipped}
       sq={sq}
       themeId={themeId}
+      pieceStyle={pieceStyle}
       interactive={!view.over && !paused && !hinting && (!humanColor || view.turn === humanColor)}
       movesFrom={movesFrom}
       onMove={onMove}
@@ -505,7 +506,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
           onHelp={() => setDialog('help')}
           onSettings={() => setDialog('settings')}
           wide={wide}
-          short={root.h > 0 && root.h < 600}
+          short={root.h > 0 && root.h < (wide ? 740 : 600)}
           sound={soundOn}
           onSound={setSoundOn}
           dark={uiTheme === 'dark'}

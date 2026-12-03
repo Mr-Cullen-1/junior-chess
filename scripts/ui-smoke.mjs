@@ -601,7 +601,7 @@ await test("lang prop o'zgarsa partiya qayta boshlanmaydi va urinish qayta boshl
 await test('menyu: mavzu almashadi, Esc yopadi, fokus qaytadi', async () => {
   await act(page, 'menu');
   await page.waitForSelector('.ch-dialog');
-  assert.equal(await count(page, '.theme-cream'), 1);                 // standart taxta — krem
+  assert.equal(await count(page, '.theme-wood'), 1);                  // Chess Origins default
   await page.click('.ch-theme:nth-child(4)');
   assert.equal(await count(page, '.theme-marble'), 1);
   await page.keyboard.press('Escape');
@@ -1129,7 +1129,7 @@ await test("kirish ekrani (desktop 1280x720, 1920x1080, 1024x600): ikkala rejimd
       });
       assert.equal(m.scroll, 0, `${w}x${h} ${mode}: skroll bor (${m.scroll}px)`);
       assert.ok(m.wide && m.startInPanel, `${w}x${h}: keng maket / boshlash tugmasi panelda emas`);
-      assert.ok(m.cards.length === 2 && m.cards.every(([cw, ch]) => cw > w * 0.3 && ch >= 100), `kartalar kichik: ${JSON.stringify(m.cards)}`);
+      assert.ok(m.cards.length === 2 && m.cards.every(([cw, ch]) => cw > Math.min(w, 1120) * 0.3 && ch >= 100), `kartalar kichik: ${JSON.stringify(m.cards)}`);
       assert.ok(m.panelBottom <= h, 'panel ekrandan chiqib ketgan');
     }
     await p.close();
@@ -1153,23 +1153,23 @@ await test("kirish ekrani: karta bosilsa rejim almashadi (aria-checked), panel m
   await p.close();
 });
 
-await test("mavzu: standart — och pastel (fon yorug'); Sozlamalardan qorong'iga o'tadi va o'yin ekrani ham o'zgaradi; fon qatlami bor", async () => {
+await test("mavzu: standart — Chess Origins; och mavzuga o'tish o'yinda ham saqlanadi", async () => {
   const p = await openSetup(1280, 720);
   const bgLum = () => p.evaluate(() => {
     const c = getComputedStyle(document.querySelector('.chess-app')).getPropertyValue('--stage-bg').trim();
     const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
     return (v[0] + v[1] + v[2]) / 3;
   });
-  assert.ok((await bgLum()) > 200, 'standart fon och bo\'lishi kerak');
+  assert.ok((await bgLum()) < 60, 'standart fon grafit bo\'lishi kerak');
   assert.equal(await count(p, '.ch-bg'), 1);
   assert.equal(await count(p, '.ch-bg-piece'), 3);
   await p.click('[data-setup="settings"]');
-  assert.equal(await p.$eval('[data-uitheme="light"]', (e) => e.getAttribute('aria-checked')), 'true');
-  await p.click('[data-uitheme="dark"]');
-  assert.ok((await bgLum()) < 60, 'qorong\'i mavzuda fon to\'q');
+  assert.equal(await p.$eval('[data-uitheme="dark"]', (e) => e.getAttribute('aria-checked')), 'true');
+  await p.click('[data-uitheme="light"]');
+  assert.ok((await bgLum()) > 200, 'och mavzuda fon yorug\'');
   await p.keyboard.press('Escape');
   await startGame(p, { time: 'none' });
-  assert.ok((await bgLum()) < 60, 'o\'yin ekrani ham qorong\'i mavzuda');
+  assert.ok((await bgLum()) > 200, 'o\'yin ekrani ham och mavzuda');
   assert.equal(await p.$eval('.ch-bg', (e) => e.classList.contains('is-game')), true);
   await p.close();
 });

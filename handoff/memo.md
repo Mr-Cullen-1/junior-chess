@@ -1,11 +1,13 @@
 # Shaxmat (Chess) — qisqa pamyatka
 
-Muharrir (editor) uchun. Fayl: `Chess-GameLab.jsx` (UTF-8, ~352 KB, bitta fayl, JSON yo'q). Cover — `cover.png`. Tavsif — `description.md`.
+Muharrir (editor) uchun. Fayl: `Chess-GameLab.jsx` (UTF-8, taxminan 548 KB, bitta fayl, JSON yo'q). Cover — `cover.png`. Tavsif — `description.md`.
+
+2026-12-03 yangilanishi: Chess Origins asosidagi grafit/oltin UI, yog'och taxta, Junior identiteti. 3D ko'rinish CSS perspektiva va tayyor 3D renderlardan iborat; WebGL modeli emas. 2D ko'rinish tekis. Taxta mavzusi va ko'rinish o'zgarsa joriy partiya saqlanadi. Lokal brauzer tekshiruvlari haqiqiy LMS backend saqlashini isbotlamaydi.
 
 ## O'yin haqida
 | | |
 |---|---|
-| `gameId` / `version` | `chess` / `1.0.0` |
+| `gameId` / `version` | `chess` / `1.1.0` |
 | `kind` | `mixed` (rejimlar: PvP va kompyuterga qarshi; darajalar yo'q — `levelIds: []`, `levelId` doim `null`). **Tasdiqlash kerak:** agar platforma `mixed` + bo'sh `levelIds` ni qabul qilmasa yoki `free`/`endless` afzal bo'lsa — manifestdagi bitta qator o'zgaradi |
 | `modeIds` | `pvp`, `easy`, `normal`, `hard` |
 | Yosh | `ageRange.min = 7` (**tasdiqlash kerak**); sinf ko'rsatilmaydi |
@@ -56,7 +58,7 @@ Muharrir (editor) uchun. Fayl: `Chess-GameLab.jsx` (UTF-8, ~352 KB, bitta fayl, 
 | `npm test` (engine perft, qoidalar, SAN, AI, soat, urinish modeli, i18n, ovoz) | 182/182 |
 | `npm run test:ui` (haqiqiy Chrome: 9 xil o'lchamda maket, click/drag/touch/klaviatura, soat, vkladka yashirinishi, urinish callbacklari, saqlash holati, AI, Undo/Hint, ovoz, mascot, ko'rib chiqish) | 69/69 |
 | `npm run test:dist` (topshiriladigan fayl, classic va automatic JSX runtime bilan) | 2/2 |
-| `npm run check` (marker, faqat `react` import, literal manifest, tashqi URL yo'q, hajm) | OK, 352 KB |
+| `npm run check` (marker, faqat `react` import, literal manifest, tashqi URL yo'q, hajm) | OK, taxminan 548 KB |
 | AI: Normal vs Easy (4 seed × 10 o'yin + 1 × 10) | 50/50 g'alaba |
 | AI: Hard vs Normal (2 s limit, 10 o'yin) | 10/10 g'alaba |
 | Hard: mot-in-2 (to'liq qidiruv bilan tekshirilgan tasodifiy pozitsiyalar) | 12/12 |

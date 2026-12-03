@@ -149,6 +149,10 @@ var COMMON = {
 var UI_THEMES = {
   light: {
     id: "light",
+    accent: "#805F28",
+    accentSoft: "#F5EBDD",
+    accentEdge: "#B18A48",
+    onAccent: "#FFFFFF",
     bg: "#FFF1EB",
     // marjondan olingan pastel krem
     bg2: "#EEEAFF",
@@ -205,37 +209,41 @@ var UI_THEMES = {
   },
   dark: {
     id: "dark",
-    bg: JUNIOR.navy,
-    bg2: "#12102A",
-    surface: "rgba(46, 42, 86, 0.72)",
-    surfaceSolid: "#2A2650",
-    surface2: "#38336B",
+    accent: "#D8BC83",
+    accentSoft: "rgba(216,188,131,.12)",
+    accentEdge: "#8B744A",
+    onAccent: "#171A1F",
+    bg: "#16191D",
+    bg2: "#0C1014",
+    surface: "rgba(39,43,48,.82)",
+    surfaceSolid: "#252A30",
+    surface2: "#2C3138",
     stroke: "rgba(255, 255, 255, 0.12)",
     text: "#F7EBDB",
-    textDim: "#B1ADCF",
+    textDim: "#B6B9BE",
     brandInk: JUNIOR.navy,
-    focus: "#A794FF",
-    hover: "#443E7C",
+    focus: "#E6C98E",
+    hover: "#363D44",
     track: "rgba(255, 255, 255, 0.10)",
     stripe: "rgba(255, 255, 255, 0.045)",
     knobOff: "#5A5590",
-    violetSoft: "rgba(167, 148, 255, 0.20)",
-    glow: "rgba(108, 71, 255, 0.18)",
-    clockBg: "#12102A",
+    violetSoft: "rgba(216,188,131,.12)",
+    glow: "rgba(216,188,131,.08)",
+    clockBg: "#191E23",
     clockFg: "#F7EBDB",
-    disabledBg: "#2E2A55",
-    disabledFg: "#8C88B3",
-    edge: "#161330",
-    edgeStrong: "#0E0C22",
-    ring: "rgba(167, 148, 255, 0.40)",
-    overlay: "rgba(14, 12, 32, 0.66)",
+    disabledBg: "#21262C",
+    disabledFg: "#858B93",
+    edge: "#3C4147",
+    edgeStrong: "#555A60",
+    ring: "rgba(216,188,131,.22)",
+    overlay: "rgba(6,9,12,.76)",
     shadow: "rgba(0, 0, 0, 0.5)",
     cardShadow: "rgba(0, 0, 0, 0.25)",
     chip: "rgba(255, 255, 255, 0.09)",
-    deco: "rgba(255, 255, 255, 0.04)",
-    blobA: "rgba(250, 79, 40, 0.16)",
-    blobB: "rgba(108, 71, 255, 0.22)",
-    decoPiece: "0.08",
+    deco: "rgba(216,188,131,.025)",
+    blobA: "rgba(216,188,131,.09)",
+    blobB: "rgba(98,126,155,.07)",
+    decoPiece: "0.06",
     onCheck: JUNIOR.navy,
     easy: "#5BD07A",
     normal: "#A794FF",
@@ -249,7 +257,7 @@ var UI_THEMES = {
     ok: "#5BD07A"
   }
 };
-var DEFAULT_UI_THEME = "light";
+var DEFAULT_UI_THEME = "dark";
 var BOARD_THEMES = {
   cream: {
     // standart (o'yin maketi): krem va karamel kataklar, krem ramka, indigo asos
@@ -316,7 +324,7 @@ var BOARD_THEMES = {
     coordDark: "#6F85A8"
   }
 };
-var DEFAULT_BOARD_THEME = "cream";
+var DEFAULT_BOARD_THEME = "wood";
 var kebab = (s) => s.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
 function themeVars(boardThemeId = DEFAULT_BOARD_THEME, uiThemeId = DEFAULT_UI_THEME) {
   const t2 = BOARD_THEMES[boardThemeId] || BOARD_THEMES[DEFAULT_BOARD_THEME];
@@ -342,6 +350,7 @@ function themeVars(boardThemeId = DEFAULT_BOARD_THEME, uiThemeId = DEFAULT_UI_TH
 var LANGS = ["uz", "ru", "en"];
 var I18N = {
   uz: {
+    setupTagline: "Har yurish — yangi imkoniyat",
     appTitle: "Junior Chess",
     white: "Oq",
     black: "Qora",
@@ -497,6 +506,7 @@ var I18N = {
     modeLabel: "Rejim"
   },
   ru: {
+    setupTagline: "Каждый ход — новая возможность",
     appTitle: "Junior Chess",
     white: "Белые",
     black: "Чёрные",
@@ -645,6 +655,7 @@ var I18N = {
     modeLabel: "Режим"
   },
   en: {
+    setupTagline: "Every move is a new possibility",
     appTitle: "Junior Chess",
     white: "White",
     black: "Black",
@@ -830,11 +841,6 @@ function screenPos(sq, flipped) {
   const rank = Number(sq[1]);
   return flipped ? { col: 7 - file, row: rank - 1 } : { col: file, row: 8 - rank };
 }
-function squareFromPoint(x, y, gridSize, flipped) {
-  if (!(gridSize > 0) || x < 0 || y < 0 || x >= gridSize || y >= gridSize) return null;
-  const cell = gridSize / 8;
-  return squareAt(Math.floor(x / cell), Math.floor(y / cell), flipped);
-}
 var isCapture = (m) => m.flags.includes("c") || m.flags.includes("e");
 function groupTargets(moves) {
   const map = /* @__PURE__ */ new Map();
@@ -973,9 +979,10 @@ function slide(grid, from, to, flipped, sq) {
   );
   anim.onfinish = done;
   anim.oncancel = done;
+  return anim;
 }
 var DRAG_THRESHOLD = 6;
-function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMove, hint }) {
+function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, movesFrom, onMove, hint }) {
   const PIECE_IMG2 = usePieces();
   const [selected, setSelected] = useState(null);
   const [focusSq, setFocusSq] = useState("e2");
@@ -1023,10 +1030,11 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
     if (isOwn(s)) setSelected(selected === s ? null : s);
     else setSelected(null);
   }, [interactive, promo, selected, targets, tryMove, isOwn]);
-  const pointToSquare = (e) => {
-    const r = gridRef.current.getBoundingClientRect();
-    return squareFromPoint(e.clientX - r.left, e.clientY - r.top, r.width, flipped);
+  const squareAtPoint = (x, y) => {
+    const cell = document.elementsFromPoint(x, y).find((el) => el.hasAttribute("data-sq") && gridRef.current?.contains(el));
+    return cell?.getAttribute("data-sq") || null;
   };
+  const pointToSquare = (e) => squareAtPoint(e.clientX, e.clientY);
   const onPointerDown = (e) => {
     skipAnim.current = -1;
     if (!interactive || promo) return;
@@ -1064,9 +1072,19 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
     const d = dragRef.current;
     const el = ghostRef.current;
     if (!d || !el) return;
-    const r = gridRef.current.getBoundingClientRect();
     const lift = d.touch ? sq * 0.55 : 0;
-    el.style.transform = `translate(${d.x - r.left - el.offsetWidth / 2}px, ${d.y - r.top - el.offsetHeight / 2 - lift}px)`;
+    const target = squareAtPoint(d.x, d.y - lift);
+    if (!target) {
+      el.style.opacity = "0";
+      return;
+    }
+    el.style.opacity = "1";
+    const cell = gridRef.current.querySelector(`[data-sq="${target}"]`);
+    const rect = cell.getBoundingClientRect();
+    const p = screenPos(target, flipped);
+    const x = (p.col + (d.x - rect.left) / rect.width) * sq;
+    const y = (p.row + (d.y - lift - rect.top) / rect.height) * sq;
+    el.style.transform = `translate(${x - el.offsetWidth / 2}px, ${y - el.offsetHeight / 2}px)`;
   };
   const onPointerMove = (e) => {
     const d = dragRef.current;
@@ -1091,8 +1109,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
       setDragging(false);
       if (!cancelled) {
         const lift = d.touch ? sq * 0.55 : 0;
-        const r = gridRef.current.getBoundingClientRect();
-        const to = squareFromPoint(e.clientX - r.left, e.clientY - r.top - lift, r.width, flipped);
+        const to = squareAtPoint(e.clientX, e.clientY - lift);
         if (to && to !== d.from && targets.has(to)) {
           skipAnim.current = view.moves.length + 1;
           tryMove(d.from, to);
@@ -1115,12 +1132,13 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
     skipAnim.current = -1;
     if (skipped) return;
     if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    slide(gridRef.current, m.from, m.to, flipped, sq);
+    const animations = [slide(gridRef.current, m.from, m.to, flipped, sq)];
     if (m.flags === "k" || m.flags === "q") {
       const r = m.from[1];
-      if (m.flags === "k") slide(gridRef.current, `h${r}`, `f${r}`, flipped, sq);
-      else slide(gridRef.current, `a${r}`, `d${r}`, flipped, sq);
+      if (m.flags === "k") animations.push(slide(gridRef.current, `h${r}`, `f${r}`, flipped, sq));
+      else animations.push(slide(gridRef.current, `a${r}`, `d${r}`, flipped, sq));
     }
+    return () => animations.forEach((animation) => animation?.cancel());
   }, [view.version]);
   const onKeyDown = (e) => {
     if (promo) return;
@@ -1150,7 +1168,7 @@ function Board({ lang, view, flipped, sq, themeId, interactive, movesFrom, onMov
     frameStyle["--tex-light"] = `url(${TEXTURES[`${theme.id}-light`]})`;
     frameStyle["--tex-dark"] = `url(${TEXTURES[`${theme.id}-dark`]})`;
   }
-  return <div className={`ch-board theme-${theme.id}`} style={frameStyle}>
+  return <div className={`ch-board theme-${theme.id} is-${pieceStyle || "2d"} ${promo ? "is-promoting" : ""}`} style={frameStyle}>
       <div
     className={`ch-grid ${dragging ? "is-dragging" : ""}`}
     ref={gridRef}
@@ -1283,7 +1301,7 @@ var ICONS = {
 
 // src/ui/Icon.jsx
 function Icon({ name, size = 22, className = "" }) {
-  const body = ICONS[name];
+  const body = name === "gear" ? '<g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M26 7h12l2 8 7 4 8-2 6 10-6 6v8l-8 2-5 7-1 8H29l-3-8-7-4-8 2-6-10 6-6v-8l8-2 5-7z" transform="translate(0 -2) scale(.95)"/><circle cx="32" cy="32" r="9"/></g>' : ICONS[name];
   if (!body) return null;
   return <svg
     className={`ch-icon ${className}`}
@@ -1771,7 +1789,6 @@ function thinkDelay(level, rng = Math.random) {
 // src/ui/SetupScreen.jsx
 var LEVEL_KEYS = { easy: ["lvEasy", "lvEasyDesc"], normal: ["lvNormal", "lvNormalDesc"], hard: ["lvHard", "lvHardDesc"] };
 var COLORS = ["w", "r", "b"];
-var Spark = ({ cls }) => <svg className={`ch-spark ${cls}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" /></svg>;
 function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry, onHelp, onSettings, wide, short, sound, onSound, dark, onTheme, pieceStyle, onPieceStyle }) {
   const PIECE_IMG2 = usePieces();
   const pvp = config.mode === "pvp";
@@ -1877,7 +1894,7 @@ function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry
     onClick={() => onConfig({ mode: m })}
   >
       <span className="ch-mode-check" aria-hidden="true"><Icon name="check" size={16} /></span>
-      <Spark cls="s1" /><Spark cls="s2" /><Spark cls="s3" />
+      <span className="ch-mode-heading"><span className="ch-mode-title">{t(lang, m === "pvp" ? "modePvp" : "modePvc")}</span><span className="ch-mode-description">{t(lang, m === "pvp" ? "setupSubtitle" : "setupSubtitlePvc")}</span></span>
       <span className="ch-mode-art" aria-hidden="true">
         {m === "pvp" ? <>
             <img className="k1" src={PIECE_IMG2.wk} alt="" draggable={false} />
@@ -1888,7 +1905,6 @@ function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry
             <Mascot pose="idle" />
           </>}
       </span>
-      <span className="ch-mode-title">{t(lang, m === "pvp" ? "modePvp" : "modePvc")}</span>
       <span className="ch-mode-chips">
         {m === "pvp" ? <><span className="ch-mode-chip">{t(lang, "chipLocal")}</span><span className="ch-mode-chip">{t(lang, "chipTimer")}</span></> : LEVEL_IDS.map((id) => <span key={id} className={`ch-mode-chip lv-${id}`}>{t(lang, LEVEL_KEYS[id][0])}</span>)}
       </span>
@@ -1903,7 +1919,7 @@ function SetupScreen({ lang, config, onConfig, onStart, onExit, pending, onRetry
             <Mascot pose="wave" className="ch-setup-mascot" />
             <div>
               <h1 className="ch-setup-title">{t(lang, "appTitle")}</h1>
-              <p className="ch-setup-sub">{t(lang, pvp ? "setupSubtitle" : "setupSubtitlePvc")}</p>
+              <p className="ch-setup-sub">{t(lang, "setupTagline")}</p>
             </div>
           </header>
           <div className="ch-topbar-right">
@@ -4357,6 +4373,173 @@ function createSearch(pos, level, opts = {}) {
   };
 }
 
+// src/ui/origins.css.js
+var ORIGINS_CSS = `
+.chess-app{font-weight:500;background:radial-gradient(ellipse at 45% 25%,var(--surface-2),transparent 65%),linear-gradient(145deg,var(--bg),var(--bg2))}
+.chess-app .ch-bg::before{opacity:.35;background-size:120px 120px}
+.chess-app .ch-bg-piece{filter:blur(3px);animation:none}
+.chess-app .ch-setup{padding:24px 32px}
+.chess-app .ch-setup-card{max-width:1120px;gap:22px;justify-content:center}
+.chess-app .ch-topbar{grid-template-columns:1fr auto 1fr;min-height:92px;gap:24px}
+.chess-app .ch-logo-badge{padding:6px 10px;border:0;border-radius:10px;box-shadow:none}
+.chess-app .ch-logo-badge img{height:24px}
+.chess-app .ch-titleblock{gap:10px}
+.chess-app .ch-setup-title{font-size:40px;font-weight:500;letter-spacing:2px;color:var(--accent);text-shadow:none}
+.chess-app .ch-setup-sub{font-size:13px;font-weight:400;letter-spacing:.6px;margin-top:10px}
+.chess-app .ch-setup-mascot{height:58px;animation:none}
+.chess-app .ch-topbar-right{gap:8px}
+.chess-app .ch-round,.chess-app .ch-icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--stroke);background:var(--surface);box-shadow:inset 0 1px 0 var(--stroke);color:var(--text-dim)}
+.chess-app .ch-round:hover,.chess-app .ch-icon-btn:hover{color:var(--accent);border-color:var(--accent-edge);background:var(--hover)}
+.chess-app .ch-modes{flex:none;min-height:0;max-height:none;height:300px;gap:24px;width:88%;align-self:center}
+.chess-app .ch-seg-btn{padding:22px 24px 18px;border:1px solid var(--stroke);border-radius:18px;background:linear-gradient(150deg,var(--surface-2),var(--surface-solid));box-shadow:0 14px 32px var(--card-shadow);gap:12px}
+.chess-app .ch-seg-btn::before{content:'';position:absolute;width:75%;height:50%;bottom:10%;left:12.5%;background:conic-gradient(var(--accent-soft) 25%,transparent 0 50%,var(--accent-soft) 0 75%,transparent 0) 0 0/48px 48px;transform:perspective(400px) rotateX(64deg);opacity:.7;pointer-events:none}
+.chess-app .ch-seg-btn.is-on{border-color:var(--accent-edge);background:linear-gradient(135deg,var(--accent-soft),var(--surface-solid) 75%);box-shadow:0 0 0 1px var(--accent-edge),0 16px 36px var(--card-shadow)}
+.chess-app .ch-seg-btn:hover{transform:translateY(-2px);border-color:var(--accent-edge)}
+.chess-app .ch-mode-heading{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+.chess-app .ch-mode-title{font-size:21px;line-height:1.2;font-weight:600;letter-spacing:.3px}
+.chess-app .ch-mode-description{font-size:13px;font-weight:400;color:var(--text-dim)}
+.chess-app .ch-mode-art{max-height:176px;flex:1;z-index:1}
+.chess-app .ch-mode-art img{max-width:42%;height:100%;filter:drop-shadow(0 12px 8px var(--shadow))}
+.chess-app .ch-mode-art .k1{transform:rotate(-22deg);margin-right:-12%}
+.chess-app .ch-mode-art .k2{transform:rotate(22deg);margin-left:-5%}
+.chess-app .ch-seg-btn.is-on .ch-mode-art img{animation:none}
+.chess-app .ch-mode-art .ch-vs{color:var(--accent);font-size:26px;font-weight:500;font-style:normal;text-shadow:none}
+.chess-app .ch-mode-chips{position:relative;z-index:1}
+.chess-app .ch-mode-chip{font-weight:500;font-size:11px;padding:4px 12px;border:1px solid var(--stroke);background:var(--chip)}
+.chess-app .ch-mode-check{top:14px;right:14px;width:22px;height:22px;background:var(--accent);color:var(--on-accent);box-shadow:none}
+.chess-app .ch-panel{position:relative;border:1px solid var(--stroke);border-radius:18px;background:var(--surface);box-shadow:0 14px 32px var(--card-shadow);padding:20px;gap:20px;backdrop-filter:blur(16px)}
+.chess-app .is-wide .ch-panel.is-pvp,.chess-app .is-wide .ch-panel.is-pvc{grid-template-columns:1fr 1fr 1fr}
+.chess-app .is-wide .ch-panel>.ch-setup-actions{grid-column:1/-1;border-top:1px solid var(--stroke);padding-top:14px;align-items:flex-end}
+.chess-app .is-wide .ch-panel>.ch-setup-actions .ch-start{width:300px}
+.chess-app .is-wide .ch-panel>.ch-group+.ch-group{border-left:1px solid var(--stroke);padding-left:20px}
+.chess-app .ch-label{font-size:11px;font-weight:600;letter-spacing:1.2px}
+.chess-app .ch-group{gap:8px}
+.chess-app .ch-field{gap:8px}
+.chess-app .ch-input{min-height:44px;border:1px solid var(--stroke);border-radius:9px;font-size:14px;font-weight:500;background:var(--surface-2)}
+.chess-app .ch-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.chess-app .ch-times{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px}
+.chess-app .ch-time,.chess-app .ch-level-btn,.chess-app .ch-switch,.chess-app .ch-theme,.chess-app .ch-color-tile{border:1px solid var(--stroke);border-radius:9px;box-shadow:none;background:var(--surface-2)}
+.chess-app .ch-time{min-height:58px}
+.chess-app .ch-time strong{font-size:16px;font-weight:600}
+.chess-app .ch-time span{font-size:10px;font-weight:400}
+.chess-app .ch-time.is-on{border-color:var(--accent-edge);background:var(--accent-soft);box-shadow:inset 0 -2px var(--accent);color:var(--text)}
+.chess-app .ch-switch{min-height:58px;padding:8px 10px}
+.chess-app .ch-switch-text strong{font-size:12px;font-weight:600}
+.chess-app .ch-switch-text span{font-size:11px;font-weight:400}
+.chess-app .ch-switch.is-on .ch-knob{background:var(--accent)}
+.chess-app .ch-knob{width:40px;height:24px}
+.chess-app .ch-knob::after{width:18px;height:18px}
+.chess-app .ch-switch.is-on .ch-knob::after{transform:translateX(16px)}
+.chess-app .ch-levels{gap:6px}
+.chess-app .ch-level-btn{min-height:44px;padding:8px;gap:6px}
+.chess-app .ch-level-btn strong{font-size:13px;font-weight:600}
+.chess-app .ch-color-tile{max-width:54px;height:48px}
+.chess-app .ch-color-btn{min-height:64px}
+.chess-app .ch-color-tile img{height:38px}
+.chess-app .ch-color-btn.is-on .ch-color-tile{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.chess-app .ch-color-btn.is-on .ch-color-name{color:var(--accent)}
+.chess-app .ch-seg2{border:1px solid var(--stroke);border-radius:10px;padding:3px;background:var(--surface-2)}
+.chess-app .ch-seg2-btn{min-height:44px;min-width:44px;padding:0 10px;font-size:12px;border-radius:7px;font-weight:600}
+.chess-app .ch-seg2-btn.is-on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.chess-app .ch-btn{border:1px solid var(--stroke);border-radius:10px;background:var(--surface);box-shadow:inset 0 1px 0 var(--stroke);font-weight:500;gap:5px;transition:background .15s,border-color .15s,transform .15s}
+.chess-app .ch-btn .ch-icon,.chess-app.is-dark .ch-btn .ch-icon{color:var(--text-dim)}
+.chess-app .ch-btn:hover:not(:disabled){border-color:var(--accent-edge);box-shadow:none;background:var(--hover);transform:translateY(-1px)}
+.chess-app .ch-btn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.chess-app .ch-btn.is-primary,.chess-app .ch-btn.is-cta{background:var(--accent);color:var(--on-accent);border-color:var(--accent-edge);box-shadow:0 3px 0 var(--accent-edge),0 8px 22px var(--card-shadow)}
+.chess-app .ch-btn.is-primary .ch-icon{color:var(--on-accent)}
+.chess-app .ch-btn.is-primary:hover:not(:disabled){background:var(--accent);filter:brightness(1.08);box-shadow:0 3px 0 var(--accent-edge)}
+.chess-app .ch-start{animation:none;min-height:50px;font-weight:600}
+.chess-app .ch-btn.is-cta.wide{font-size:16px;font-weight:600}
+.chess-app .ch-btn:disabled{box-shadow:none;opacity:.65}
+.chess-app .ch-btn[data-act="hint"]:not(:disabled){background:var(--accent-soft);border-color:var(--accent-edge);color:var(--accent);box-shadow:none}
+.chess-app .ch-btn[data-act="hint"]:not(:disabled) .ch-icon{color:var(--accent)}
+.chess-app .ch-gbar{max-width:1240px;height:58px;border-bottom:1px solid var(--stroke);padding-bottom:8px}
+.chess-app .ch-gtext strong{font-size:22px;font-weight:500;letter-spacing:1px;text-shadow:none;color:var(--accent)}
+.chess-app .ch-gmascot{height:42px;animation:none}
+.chess-app .ch-modechip{color:var(--text-dim);background:none;box-shadow:none;padding:0;font-size:11px;font-weight:400}
+.chess-app .ch-body{align-items:center}
+.chess-app.ch-wide .ch-main{height:100%}
+.chess-app .ch-side{height:min(100%,660px);gap:14px}
+.chess-app .ch-card,.chess-app .ch-moves,.chess-app .ch-coach{border:1px solid var(--stroke);border-radius:14px;background:var(--surface);box-shadow:0 10px 24px var(--card-shadow);backdrop-filter:blur(12px)}
+.chess-app .ch-card.is-active{border-color:var(--accent-edge);box-shadow:inset 3px 0 var(--accent),0 10px 24px var(--card-shadow)}
+.chess-app .ch-card.is-ai{border-color:var(--stroke);box-shadow:0 10px 24px var(--card-shadow)}
+.chess-app .ch-card.is-ai.is-active{border-color:var(--accent-edge);box-shadow:inset 3px 0 var(--accent)}
+.chess-app .ch-card.is-check{border-color:var(--check);box-shadow:inset 3px 0 var(--check)}
+.chess-app .ch-name{font-weight:600;font-size:14px}
+.chess-app.ch-wide .ch-name{font-size:15px}
+.chess-app.ch-wide .ch-card{min-height:86px;padding:12px}
+.chess-app.ch-wide .ch-avatar{width:44px;height:44px}
+.chess-app .ch-card.is-active .ch-avatar{animation:none}
+.chess-app .ch-clock{border-radius:8px;background:var(--clock-bg);color:var(--clock-fg);font-size:22px;font-weight:500;box-shadow:none;padding:7px 9px;min-width:90px}
+.chess-app .ch-clock.is-running{background:var(--accent-soft);color:var(--accent)}
+.chess-app .ch-clock.is-low{background:var(--check);color:var(--on-check)}
+.chess-app .ch-chip{font-weight:500;font-size:10px;padding:3px 7px}
+.chess-app .ch-moves{font-size:14px;font-weight:400}
+.chess-app .ch-moves-title{padding:16px;font-size:10px;font-weight:500;letter-spacing:1.6px;color:var(--text-dim);border-bottom:1px solid var(--stroke)}
+.chess-app .ch-moves-empty{padding:30px 16px;font-size:13px;line-height:1.6}
+.chess-app .ch-moves-strip .ch-moves-empty{padding:0 4px}
+.chess-app .ch-move.is-current{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-edge)}
+.chess-app .ch-mat.is-vertical{width:12px;border-radius:8px;height:calc(var(--board-px) * .8);background:var(--clock-bg);box-shadow:0 0 0 1px var(--stroke)}
+.chess-app .ch-mat-mid{background:var(--accent)}
+.chess-app .ch-board{border-radius:10px;box-shadow:0 1px 0 1px var(--board-accent),0 9px 0 var(--board-frame),0 24px 40px var(--shadow);animation:ch-board-in .35s both}
+.chess-app .ch-grid{border-radius:4px;box-shadow:0 0 0 1px var(--board-accent)}
+.chess-app .ch-sq{border-radius:0!important}
+.chess-app .ch-piece{height:84%;filter:drop-shadow(1px 4px 2px rgba(0,0,0,.4))}
+.chess-app .ch-coord{font-size:max(9px,calc(var(--sq)*.15));font-weight:500}
+.chess-app .ch-sq.is-last::before{box-shadow:inset 0 0 0 2px var(--board-accent)}
+.chess-app .ch-dot{width:23%;height:23%;box-shadow:0 0 10px var(--legal),0 0 0 1px rgba(255,255,255,.4);opacity:.75}
+.chess-app .ch-board.is-3d{transform:perspective(1800px) rotateX(28deg) scale(.94);transform-style:preserve-3d;box-shadow:0 1px 0 var(--board-accent),0 12px 0 var(--board-frame),0 14px 0 var(--accent-edge),0 35px 40px var(--shadow)}
+.chess-app .ch-board.is-3d .ch-piece{scale:1 1.13;translate:0 -5%;transform-origin:center bottom}
+.chess-app .ch-board.is-2d .ch-piece{filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.chess-app .ch-dialog{border:1px solid var(--stroke);border-radius:18px;background:var(--surface-solid);box-shadow:0 24px 80px var(--shadow)}
+.chess-app .ch-dialog-title{font-weight:600;color:var(--text);text-shadow:none}
+.chess-app .ch-stat{border:1px solid var(--stroke);border-radius:10px}
+.chess-app .ch-stat-v{font-weight:500}
+.chess-app .ch-help-list li{border:1px solid var(--stroke);border-radius:10px;font-weight:400}
+.chess-app .ch-help-list li::before{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.chess-app .ch-theme.is-on{border-color:var(--accent);box-shadow:none;background:var(--accent-soft)}
+.chess-app .ch-bubble{background:var(--accent-soft);font-size:13px;font-weight:500}
+.chess-app .ch-bubble::before{border-right-color:var(--accent-soft)}
+.chess-app.ch-tall .ch-board.is-3d{transform:rotateX(10deg) scaleY(1.016)}
+.chess-app.ch-tall .ch-board.is-3d .ch-piece{scale:1 1.03;translate:0 -2%}
+.chess-app .ch-board.is-3d.is-promoting{transform:none}
+.chess-app .ch-setup:not(.is-wide){padding:14px}
+.chess-app .ch-setup:not(.is-wide) .ch-setup-card{gap:14px}
+.chess-app .ch-setup:not(.is-wide) .ch-topbar{min-height:0;gap:12px;grid-template-columns:auto 1fr}
+.chess-app .ch-setup:not(.is-wide) .ch-titleblock{justify-content:center;padding:8px 0}
+.chess-app .ch-setup:not(.is-wide) .ch-setup-title{font-size:29px}
+.chess-app .ch-setup:not(.is-wide) .ch-modes{width:100%;height:100px;gap:10px}
+.chess-app .ch-setup:not(.is-wide) .ch-seg-btn{padding:10px;flex-direction:column;gap:6px;justify-content:center;border-radius:12px}
+.chess-app .ch-setup:not(.is-wide) .ch-mode-art{display:none}
+.chess-app .ch-setup:not(.is-wide) .ch-mode-title{font-size:15px;overflow-wrap:normal}
+.chess-app .ch-setup:not(.is-wide) .ch-mode-description{font-size:11px;line-height:1.4}
+.chess-app .ch-setup:not(.is-wide) .ch-panel{padding:14px;gap:14px}
+.chess-app .ch-setup:not(.is-wide) .ch-field .ch-avatar{width:34px;height:34px}
+.chess-app .ch-setup:not(.is-wide) .ch-flipgroup{flex-direction:row;align-items:center}
+.chess-app .ch-setup:not(.is-wide) .ch-flipgroup .ch-switch{flex:1;min-width:0}
+.chess-app .ch-setup:not(.is-wide) .ch-switch-text span{display:none}
+.chess-app .ch-setup:not(.is-wide) .ch-setup-actions{padding-top:4px}
+.chess-app .ch-setup.is-short .ch-modes{height:64px}
+.chess-app .ch-setup.is-short .ch-mode-description{display:none}
+.chess-app .ch-setup.is-short .ch-setup-card{gap:10px}
+.chess-app .ch-setup.is-short .ch-panel{gap:10px;padding:12px}
+.chess-app .ch-setup.is-short:not(.is-wide) .ch-levels{flex-direction:row}
+.chess-app .ch-setup.is-short:not(.is-wide) .ch-level-btn{flex:1;justify-content:center}
+.chess-app .ch-setup.is-short:not(.is-wide) .ch-level-btn span{display:none}
+.chess-app .ch-setup.is-short.is-wide{padding:14px 24px}
+.chess-app .ch-setup.is-short.is-wide .ch-setup-card{gap:14px}
+.chess-app .ch-setup.is-short.is-wide .ch-topbar{min-height:44px}
+.chess-app .ch-setup.is-short.is-wide .ch-titleblock{display:flex}
+.chess-app .ch-setup.is-short.is-wide .ch-setup-title{font-size:26px}
+.chess-app .ch-setup.is-short.is-wide .ch-setup-mascot{height:40px}
+.chess-app .ch-setup.is-short.is-wide .ch-setup-sub{display:none}
+.chess-app .ch-setup.is-short.is-wide .ch-modes{height:150px}
+.chess-app .ch-setup.is-short.is-wide .ch-mode-art{max-height:70px}
+.chess-app .ch-setup.is-short.is-wide .ch-seg-btn{padding:12px}
+.chess-app .ch-setup.is-short.is-wide .ch-mode-heading{gap:3px}
+@media(prefers-reduced-motion:reduce){.chess-app *,.chess-app *::before,.chess-app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+`;
+
 // src/ui/styles.js
 var CSS = `
 .chess-app{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;box-sizing:border-box;
@@ -4865,13 +5048,13 @@ button.ch-move.is-current{background:var(--violet-soft);color:var(--violet)}
   .ch-star.is-on,.ch-card.is-active .ch-avatar,.ch-clock.is-low,.ch-card.is-check,.ch-sq.is-cap::after,.ch-seg-btn.is-on .ch-mode-art img,.ch-mode-check{animation:none}
   .ch-confetti{display:none}
 }
-`;
+` + ORIGINS_CSS;
 
 // src/ui/Game.jsx
 export const gameCenterManifest = {
   contractVersion: 1,
   gameId: "chess",
-  version: "1.0.0",
+  version: "1.1.0",
   kind: "mixed",
   title: { uz: "Shaxmat", ru: "Шахматы", en: "Chess" },
   languages: ["uz", "ru", "en"],
@@ -5170,12 +5353,12 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
   const wide = root.w >= 560 && root.w / Math.max(1, root.h) >= 1.2;
   const compact = !wide && root.h > 0 && root.h < 600;
   const showBar = wide && root.h >= 520;
-  const sideW = Math.max(260, Math.min(420, Math.round(root.w * 0.3)));
+  const sideW = Math.max(260, Math.min(340, Math.round(root.w * 0.29)));
   let avail;
   if (wide) {
     const h = root.h - 2 * WIDE_PAD_Y - (showBar ? BAR_H + 10 : 0);
     const w = root.w - 2 * WIDE_PAD_X - sideW - WIDE_GAP - (BAR + SLOT_GAP);
-    avail = Math.min(w, h) - 2 * FRAME;
+    avail = Math.min(w, h, 710) - 2 * FRAME;
   } else {
     avail = Math.min(slot.w, slot.h) - 2 * FRAME;
   }
@@ -5252,7 +5435,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     { id: "menu", icon: "menu", label: "actMenu", onClick: () => setDialog("menu") }
   ];
   const wideActions = [
-    { id: "view", text: "3D / 2D", icon: "layers", violet: true, pressed: pieceStyle === "3d", onClick: () => setPieceStyle((v) => v === "3d" ? "2d" : "3d") },
+    { id: "view", text: "3D / 2D", icon: "layers", violet: pieceStyle === "3d", pressed: pieceStyle === "3d", onClick: () => setPieceStyle((v) => v === "3d" ? "2d" : "3d") },
     ...actions.filter((a) => a.id !== "menu")
   ];
   const board = sq > 0 && <Board_default
@@ -5261,6 +5444,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     flipped={flipped}
     sq={sq}
     themeId={themeId}
+    pieceStyle={pieceStyle}
     interactive={!view.over && !paused && !hinting && (!humanColor || view.turn === humanColor)}
     movesFrom={movesFrom}
     onMove={onMove}
@@ -5313,7 +5497,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     onHelp={() => setDialog("help")}
     onSettings={() => setDialog("settings")}
     wide={wide}
-    short={root.h > 0 && root.h < 600}
+    short={root.h > 0 && root.h < (wide ? 740 : 600)}
     sound={soundOn}
     onSound={setSoundOn}
     dark={uiTheme === "dark"}
