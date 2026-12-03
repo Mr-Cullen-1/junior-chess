@@ -15,6 +15,7 @@ npm run test:visual # 7 o'lcham, 2D/3D, beshta taxta mavzusi, skrinshot va visua
 npm run test:setup  # 8 o'lcham, navbar, ikonlar, PvP/PvC va sozlamalar ustma-ust tushmasligi
 npm run test:profile # 6 o'lcham, kolleksiyalar, taxtalar, Profile va partiya holati
 npm run test:personalization # yangi 25 asset, avatar/ramka/banner/bezak, ikkala UI mavzusi va dona kattaligi
+npm run test:checkmate # mot animatsiyasi, kechiktirilgan modal, vkladka/taymer va accessibility
 npm run handoff     # build + check + test:dist, so'ng handoff/Chess-GameLab.jsx ga nusxalaydi
 ```
 
@@ -33,6 +34,8 @@ npm run handoff     # build + check + test:dist, so'ng handoff/Chess-GameLab.jsx
 Standart: Chess Origins uslubidagi grafit / oltin interfeys va yog'och taxta, Junior logo va mascoti. Sozlamalarda och Junior mavzusi ham bor. 2D tekis taxta; 3D — tayyor dona renderlari bilan CSS perspektiva (WebGL yoki erkin aylanadigan 3D modellar emas). Tor ekranlarda o'qish va bosish qulayligi uchun burchak kamaytiriladi. Promotion tanlashda taxta tekislanadi.
 
 Brauzer nomi, SVG favicon va cover barcha preview yig'malarida bir xil. Localhost avtomatik yangilanadi. `preview/index.html` offline ham ochiladi. Preview natija saqlashni simulyatsiya qiladi; haqiqiy LMS backend saqlashi alohida integratsiya tekshiruvini talab qiladi.
+
+Motda avval oxirgi yurish, mot bo'lgan shohning og'ishi va ajratilgan katagi, g'olib hamda tushuntirish ko'rsatiladi. Natija modali 3 soniyadan keyin ochiladi; «Natija» tugmasi uni oldinroq ochadi. Soat va natija qaydi mot paytidayoq yakunlanadi. Boshqa vkladkada ko'rsatish vaqti pauzalanadi; animatsiya o'chirilsa statik ajratish va tushuntirish qoladi.
 
 ## Profile va kolleksiyalar (v1.2.0)
 

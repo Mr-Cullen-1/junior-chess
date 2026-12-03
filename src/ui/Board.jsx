@@ -40,7 +40,7 @@ const DRAG_THRESHOLD = 6; // px: bundan kam siljish — oddiy bosish (click)
  * Klaviatura: strelkalar — katakni almashtirish, Enter/Space — tanlash/yurish, Esc — bekor qilish.
  * Qoidalarni bilmaydi: legal yurishlarni `movesFrom(sq)` dan oladi, yurishni `onMove(from, to, promotion)` ga beradi.
  */
-function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, movesFrom, onMove, hint, motion = true, frame = 7 }) {
+function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, movesFrom, onMove, hint, motion = true, frame = 7, checkmateReveal = false }) {
   const PIECE_IMG = usePieces();
   const [selected, setSelected] = useState(null);
   const [focusSq, setFocusSq] = useState('e2');
@@ -231,6 +231,8 @@ function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, move
           if (selected === s) cls.push('is-selected');
           if (targetList) cls.push(isCapture(targetList[0]) ? 'is-capture' : 'is-target');
           if (view.checkSq === s) cls.push('is-check');
+          if (checkmateReveal && view.checkSq === s) cls.push('is-checkmated');
+          if (checkmateReveal && last?.to === s) cls.push('is-mating-piece');
           if (dragFrom === s) cls.push('is-drag-src');
           if (hint && (s === hint.from || s === hint.to)) cls.push('is-hint');
           if (interactive && !promo && isOwn(s)) cls.push('is-own');
@@ -272,6 +274,14 @@ function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, move
           <img ref={ghostRef} className={`ch-ghost piece-${dragPiece.type}`} src={PIECE_IMG[dragPiece.color + dragPiece.type]} alt="" draggable={false} />
         )}
       </div>
+      {checkmateReveal && view.checkSq && (
+        <div className="ch-mate-banner" aria-hidden="true" style={{top:screenPos(view.checkSq, flipped).row >= 4 ? '28%' : '72%'}}>
+          <span className="ch-mate-eyebrow">{t(lang, 'gameOver')}</span>
+          <strong>{t(lang, 'reasonCheckmate')}</strong>
+          <span className="ch-mate-winner">{t(lang, view.result === '1-0' ? 'whiteWins' : 'blackWins')}</span>
+          <span className="ch-mate-explanation">{t(lang, 'mateExplanation')}</span>
+        </div>
+      )}
       {promo && (
         <PromotionPicker
           frame={frame}

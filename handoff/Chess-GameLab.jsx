@@ -2,7 +2,7 @@
 import React from 'react';
 
 // src/ui/Game.jsx
-import { useCallback as useCallback3, useEffect as useEffect7, useLayoutEffect as useLayoutEffect2, useMemo as useMemo4, useRef as useRef7, useState as useState6 } from "react";
+import { useCallback as useCallback3, useEffect as useEffect8, useLayoutEffect as useLayoutEffect2, useMemo as useMemo4, useRef as useRef8, useState as useState7 } from "react";
 
 // src/ui/Board.jsx
 import { memo, useCallback, useEffect as useEffect2, useLayoutEffect, useMemo, useRef as useRef2, useState } from "react";
@@ -772,6 +772,7 @@ var I18N = {
     draw: "Durang",
     aborted: "To'xtatilgan",
     reasonCheckmate: "Mot",
+    mateExplanation: "Shohni qutqaradigan yurish qolmadi.",
     reasonStalemate: "Pat",
     reasonInsufficient: "Material yetarli emas",
     reasonFifty: "50 yurish qoidasi",
@@ -957,6 +958,7 @@ var I18N = {
     draw: "Ничья",
     aborted: "Прервано",
     reasonCheckmate: "Мат",
+    mateExplanation: "Нет хода, который спасёт короля.",
     reasonStalemate: "Пат",
     reasonInsufficient: "Недостаточно материала",
     reasonFifty: "Правило 50 ходов",
@@ -1140,6 +1142,7 @@ var I18N = {
     draw: "Draw",
     aborted: "Unfinished",
     reasonCheckmate: "Checkmate",
+    mateExplanation: "No legal move can save the king.",
     reasonStalemate: "Stalemate",
     reasonInsufficient: "Insufficient material",
     reasonFifty: "50-move rule",
@@ -1368,7 +1371,7 @@ function slide(grid, from, to, flipped, sq) {
   return anim;
 }
 var DRAG_THRESHOLD = 6;
-function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, movesFrom, onMove, hint, motion = true, frame = 7 }) {
+function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, movesFrom, onMove, hint, motion = true, frame = 7, checkmateReveal = false }) {
   const PIECE_IMG2 = usePieces();
   const [selected, setSelected] = useState(null);
   const [focusSq, setFocusSq] = useState("e2");
@@ -1578,6 +1581,8 @@ function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, move
     if (selected === s) cls.push("is-selected");
     if (targetList) cls.push(isCapture(targetList[0]) ? "is-capture" : "is-target");
     if (view.checkSq === s) cls.push("is-check");
+    if (checkmateReveal && view.checkSq === s) cls.push("is-checkmated");
+    if (checkmateReveal && last?.to === s) cls.push("is-mating-piece");
     if (dragFrom === s) cls.push("is-drag-src");
     if (hint && (s === hint.from || s === hint.to)) cls.push("is-hint");
     if (interactive && !promo && isOwn(s)) cls.push("is-own");
@@ -1608,6 +1613,12 @@ function Board({ lang, view, flipped, sq, themeId, pieceStyle, interactive, move
           </svg>}
         {dragPiece && <img ref={ghostRef} className={`ch-ghost piece-${dragPiece.type}`} src={PIECE_IMG2[dragPiece.color + dragPiece.type]} alt="" draggable={false} />}
       </div>
+      {checkmateReveal && view.checkSq && <div className="ch-mate-banner" aria-hidden="true" style={{ top: screenPos(view.checkSq, flipped).row >= 4 ? "28%" : "72%" }}>
+          <span className="ch-mate-eyebrow">{t(lang, "gameOver")}</span>
+          <strong>{t(lang, "reasonCheckmate")}</strong>
+          <span className="ch-mate-winner">{t(lang, view.result === "1-0" ? "whiteWins" : "blackWins")}</span>
+          <span className="ch-mate-explanation">{t(lang, "mateExplanation")}</span>
+        </div>}
       {promo && <PromotionPicker
     frame={frame}
     lang={lang}
@@ -3752,6 +3763,48 @@ function useGame() {
   return { view, movesFrom, play, undo, end, reset, matingMaterial, position };
 }
 
+// src/ui/useCheckmateReveal.js
+import { useEffect as useEffect7, useRef as useRef7, useState as useState6 } from "react";
+var CHECKMATE_REVEAL_MS = 3e3;
+function useCheckmateReveal(attemptId, blocked) {
+  const [readyId, setReadyId] = useState6(null);
+  const budget = useRef7({ id: null, remaining: CHECKMATE_REVEAL_MS });
+  const pending = !!attemptId && readyId !== attemptId;
+  useEffect7(() => {
+    if (!pending) return void 0;
+    if (budget.current.id !== attemptId) budget.current = { id: attemptId, remaining: CHECKMATE_REVEAL_MS };
+    if (blocked) return void 0;
+    const activeBudget = budget.current;
+    let started = 0;
+    let timer = null;
+    const stop = () => {
+      if (timer === null) return;
+      clearTimeout(timer);
+      timer = null;
+      activeBudget.remaining = Math.max(0, activeBudget.remaining - (performance.now() - started));
+    };
+    const resume = () => {
+      if (document.hidden || timer !== null) return;
+      started = performance.now();
+      timer = setTimeout(() => {
+        timer = null;
+        setReadyId(attemptId);
+      }, activeBudget.remaining);
+    };
+    const visibility = () => {
+      if (document.hidden) stop();
+      else resume();
+    };
+    document.addEventListener("visibilitychange", visibility);
+    resume();
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [attemptId, pending, blocked]);
+  return { pending, skip: () => setReadyId(attemptId) };
+}
+
 // src/ui/attempt.js
 function makeUuid() {
   const c = typeof globalThis !== "undefined" ? globalThis.crypto : void 0;
@@ -5407,6 +5460,28 @@ var PERSONALIZATION_CSS = `
 .chess-app:not(.is-dark) .ch-collection-card.is-on{background:var(--accent-soft)}
 `;
 
+// src/ui/checkmate.css.js
+var CHECKMATE_CSS = `
+.chess-app .ch-board .is-checkmated::after{content:'';position:absolute;inset:2px;border:3px solid var(--check);border-radius:5px;z-index:3;pointer-events:none;box-shadow:0 0 18px var(--check);animation:ch-mate-ring .85s ease-out .28s 2 both}
+.chess-app .ch-board .is-checkmated .ch-glow{animation:none;opacity:.8}
+.chess-app .ch-board .is-checkmated .ch-piece{transform-origin:50% 88%;rotate:-14deg;animation:ch-mate-king .75s cubic-bezier(.2,.7,.3,1) .28s both}
+.chess-app .ch-board .is-mating-piece .ch-piece{filter:drop-shadow(0 0 5px var(--accent)) drop-shadow(0 3px 2px var(--shadow))}
+.chess-app .ch-mate-banner{position:absolute;left:50%;translate:-50% -50%;z-index:10;display:flex;align-items:center;flex-direction:column;gap:5px;width:min(86%,360px);padding:18px 16px;border:1px solid var(--accent-edge);border-radius:16px;background:var(--surface-solid);color:var(--text);box-shadow:0 12px 36px var(--shadow);text-align:center;pointer-events:none;animation:ch-mate-arrive .35s ease-out .35s both}
+.chess-app .ch-mate-eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--text-dim)}
+.chess-app .ch-mate-banner strong{font-size:clamp(24px,calc(var(--sq)*.55),36px);line-height:1.1;font-weight:800;color:var(--accent)}
+.chess-app .ch-mate-winner{font-size:14px;font-weight:700;line-height:1.4}
+.chess-app .ch-mate-explanation{font-size:12px;font-weight:400;line-height:1.4;color:var(--text-dim)}
+.chess-app.ch-compact .ch-mate-banner{padding:12px;gap:3px}
+@keyframes ch-mate-king{0%{rotate:0deg}65%{rotate:-18deg}100%{rotate:-14deg}}
+@keyframes ch-mate-ring{0%{opacity:.35;box-shadow:0 0 0 var(--check)}55%{opacity:1;box-shadow:0 0 20px var(--check)}100%{opacity:.9;box-shadow:0 0 8px var(--check)}}
+@keyframes ch-mate-arrive{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
+.chess-app.ch-no-motion .is-checkmated .ch-piece{rotate:none}
+@media(prefers-reduced-motion:reduce){
+ .chess-app .ch-mate-banner,.chess-app .ch-board .is-checkmated::after,.chess-app .ch-board .is-checkmated .ch-piece{animation:none}
+ .chess-app .ch-board .is-checkmated .ch-piece{rotate:none}
+}
+`;
+
 // src/ui/styles.js
 var CSS = `
 .chess-app{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;box-sizing:border-box;
@@ -5915,7 +5990,7 @@ button.ch-move.is-current{background:var(--violet-soft);color:var(--violet)}
   .ch-star.is-on,.ch-card.is-active .ch-avatar,.ch-clock.is-low,.ch-card.is-check,.ch-sq.is-cap::after,.ch-seg-btn.is-on .ch-mode-art img,.ch-mode-check{animation:none}
   .ch-confetti{display:none}
 }
-` + ORIGINS_CSS + PROFILE_CSS + PERSONALIZATION_CSS;
+` + ORIGINS_CSS + PROFILE_CSS + PERSONALIZATION_CSS + CHECKMATE_CSS;
 
 // src/ui/Game.jsx
 export const gameCenterManifest = {
@@ -5945,8 +6020,8 @@ var BAR_H = 58;
 var WIDE_GAP = 22;
 var HISTORY_MAX = 20;
 function useBox() {
-  const [el, ref] = useState6(null);
-  const [box, setBox] = useState6({ w: 0, h: 0 });
+  const [el, ref] = useState7(null);
+  const [box, setBox] = useState7({ w: 0, h: 0 });
   useLayoutEffect2(() => {
     if (!el) return void 0;
     const read = () => {
@@ -5970,37 +6045,39 @@ var LEVEL_LABEL = { easy: "lvEasy", normal: "lvNormal", hard: "lvHard" };
 function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetrySave, onExit }) {
   const lang = normLang(langProp);
   const { view, movesFrom, play, undo: undoMove, end: endGame, reset: resetGame, position } = useGame();
-  const [screen, setScreen] = useState6("setup");
-  const [config, setConfig] = useState6(DEFAULT_CONFIG);
-  const [session, setSession] = useState6(null);
-  const [flipped, setFlipped] = useState6(false);
-  const [themeId, setThemeId] = useState6(DEFAULT_BOARD_THEME);
-  const [pieceStyle, setPieceStyle] = useState6(DEFAULT_PIECE_STYLE);
-  const [collection, setCollection] = useState6("origins");
-  const [identity, setIdentity] = useState6(DEFAULT_IDENTITY);
-  const [profileOpen, setProfileOpen] = useState6(false);
-  const [preferences, setPreferences] = useState6({ motion: true, coordinates: true, legalHints: true });
-  const resumeAfterProfile = useRef7(false);
-  const [uiTheme, setUiTheme] = useState6(DEFAULT_UI_THEME);
-  const [dialog, setDialog] = useState6(null);
-  const [resultDismissed, setResultDismissed] = useState6(false);
-  const [paused, setPaused] = useState6(false);
-  const [history, setHistory] = useState6([]);
-  const [final, setFinal] = useState6(null);
-  const [hint, setHint] = useState6(null);
-  const [hinting, setHinting] = useState6(false);
-  const hintJob = useRef7(null);
-  const [soundOn, setSoundOn] = useState6(true);
-  const [reviewPly, setReviewPly] = useState6(null);
-  const soundRef = useRef7(null);
-  const cb = useRef7({});
+  const [screen, setScreen] = useState7("setup");
+  const [config, setConfig] = useState7(DEFAULT_CONFIG);
+  const [session, setSession] = useState7(null);
+  const [flipped, setFlipped] = useState7(false);
+  const [themeId, setThemeId] = useState7(DEFAULT_BOARD_THEME);
+  const [pieceStyle, setPieceStyle] = useState7(DEFAULT_PIECE_STYLE);
+  const [collection, setCollection] = useState7("origins");
+  const [identity, setIdentity] = useState7(DEFAULT_IDENTITY);
+  const [profileOpen, setProfileOpen] = useState7(false);
+  const [preferences, setPreferences] = useState7({ motion: true, coordinates: true, legalHints: true });
+  const resumeAfterProfile = useRef8(false);
+  const [uiTheme, setUiTheme] = useState7(DEFAULT_UI_THEME);
+  const [dialog, setDialog] = useState7(null);
+  const [resultDismissed, setResultDismissed] = useState7(false);
+  const [paused, setPaused] = useState7(false);
+  const [history, setHistory] = useState7([]);
+  const [final, setFinal] = useState7(null);
+  const [hint, setHint] = useState7(null);
+  const [hinting, setHinting] = useState7(false);
+  const hintJob = useRef8(null);
+  const [soundOn, setSoundOn] = useState7(true);
+  const [reviewPly, setReviewPly] = useState7(null);
+  const soundRef = useRef8(null);
+  const cb = useRef8({});
   cb.current = { onAttemptStart, onAttemptEnd, onRetrySave, onExit };
-  const attemptRef = useRef7(null);
+  const attemptRef = useRef8(null);
   if (!attemptRef.current) attemptRef.current = new Attempt({ modeId: "pvp" });
-  const clockRef = useRef7(null);
-  const clockHist = useRef7([]);
-  const live = useRef7({});
+  const clockRef = useRef8(null);
+  const clockHist = useRef8([]);
+  const live = useRef8({});
   live.current = { view, session, screen, paused };
+  const mateId = screen === "game" && view.over && view.reason === "checkmate" ? attemptRef.current.id : null;
+  const { pending: matePending, skip: skipMateReveal } = useCheckmateReveal(mateId, !!dialog || profileOpen);
   const finishAttempt = useCallback3((outcome, result, reason) => {
     const a = attemptRef.current;
     if (!a.active) return;
@@ -6024,7 +6101,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     setHistory((h) => [...h, { attemptId: payload.attemptId, outcome, result, moves }].slice(-HISTORY_MAX));
     setFinal({ attemptId: payload.attemptId, seconds: payload.durationSeconds });
   }, []);
-  useEffect7(() => {
+  useEffect8(() => {
     if (screen === "game" && view.over && session) finishAttempt(outcomeFor(session.modeId, view.result, session.humanColor), view.result, view.reason);
   }, [screen, session, view.over, view.result, view.reason, finishAttempt]);
   const abortAttempt = useCallback3(() => finishAttempt("aborted", null, "player_exit"), [finishAttempt]);
@@ -6085,14 +6162,14 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     setSoundOn(true);
     setPreferences({ motion: true, coordinates: true, legalHints: true });
   };
-  useEffect7(() => {
+  useEffect8(() => {
     const onVis = () => {
       if (document.hidden || document.visibilityState === "hidden") pauseGame();
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [pauseGame]);
-  useEffect7(() => {
+  useEffect8(() => {
     if (screen !== "game" || view.over || paused || !clockRef.current) return void 0;
     const id = setInterval(() => {
       const f = flagged(clockRef.current, performance.now());
@@ -6103,7 +6180,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     return () => clearInterval(id);
   }, [screen, view.over, paused, position, endGame]);
   const autoFlip = !!(session && session.autoFlip);
-  useEffect7(() => {
+  useEffect8(() => {
     if (screen === "game" && autoFlip && !view.over) setFlipped(view.turn === "b");
   }, [screen, autoFlip, view.turn, view.over]);
   const onMove = useCallback3((from, to, promotion) => {
@@ -6138,7 +6215,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
   const aiColor = humanColor ? humanColor === "w" ? "b" : "w" : null;
   const aiTurn = screen === "game" && !!aiColor && !view.over && !paused && view.turn === aiColor;
   const aiLevel = session ? session.modeId : null;
-  useEffect7(() => {
+  useEffect8(() => {
     if (!aiTurn) return void 0;
     const job = runSearch(createSearch(position(), aiLevel), {
       minDelayMs: thinkDelay(aiLevel),
@@ -6173,7 +6250,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
       }
     });
   }, [canHint, position]);
-  useEffect7(() => () => {
+  useEffect8(() => () => {
     if (hintJob.current) {
       hintJob.current.cancel();
       hintJob.current = null;
@@ -6181,12 +6258,12 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     setHinting(false);
     setHint(null);
   }, [view.version, paused, screen]);
-  useEffect7(() => {
+  useEffect8(() => {
     if (!hint) return void 0;
     const id = setTimeout(() => setHint(null), 3e3);
     return () => clearTimeout(id);
   }, [hint]);
-  useEffect7(() => {
+  useEffect8(() => {
     const snd = createSound();
     soundRef.current = snd;
     return () => {
@@ -6194,11 +6271,11 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
       soundRef.current = null;
     };
   }, []);
-  useEffect7(() => {
+  useEffect8(() => {
     if (soundRef.current) soundRef.current.setEnabled(soundOn);
   }, [soundOn]);
-  const prevMoves = useRef7(0);
-  useEffect7(() => {
+  const prevMoves = useRef8(0);
+  useEffect8(() => {
     const len = view.moves.length;
     const snd = soundRef.current;
     if (snd && screen === "game" && len === prevMoves.current + 1 && !view.over) {
@@ -6207,7 +6284,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     }
     prevMoves.current = len;
   }, [view.version]);
-  useEffect7(() => {
+  useEffect8(() => {
     const snd = soundRef.current;
     if (!snd || screen !== "game" || !view.over) return;
     const hc = session ? session.humanColor : null;
@@ -6309,6 +6386,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     { id: "next", icon: "arrow-right", label: "actNext", disabled: !inReview || shownPly >= view.moves.length, onClick: () => setReviewPly(Math.min(view.moves.length, shownPly + 1)) },
     { id: "flip", icon: "flip", label: "flip", onClick: () => setFlipped((f) => !f) },
     { id: "result", icon: "trophy", label: "actResult", onClick: () => {
+      skipMateReveal();
       setReviewPly(null);
       setResultDismissed(false);
     } },
@@ -6341,12 +6419,13 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
     pieceStyle={pieceStyle}
     interactive={!view.over && !paused && !hinting && (!humanColor || view.turn === humanColor)}
     motion={preferences.motion}
+    checkmateReveal={matePending && !dialog && !profileOpen}
     frame={boardFrame}
     movesFrom={movesFrom}
     onMove={onMove}
     hint={hint}
   />;
-  const liveText = view.over ? "" : `${t(lang, "turnOf", { side: colorName(lang, view.turn) })}${view.inCheck ? `. ${t(lang, "check")}` : ""}`;
+  const liveText = view.over ? view.reason === "checkmate" ? `${t(lang, "reasonCheckmate")}. ${t(lang, "gameOver")}. ${t(lang, view.result === "1-0" ? "whiteWins" : "blackWins")}. ${t(lang, "mateExplanation")}` : "" : `${t(lang, "turnOf", { side: colorName(lang, view.turn) })}${view.inCheck ? `. ${t(lang, "check")}` : ""}`;
   const rootStyle = { ...themeVars(themeId, uiTheme), "--col": `${boardPx}px`, "--board-px": `${boardPx}px`, "--app-height": `${root.h || 800}px` };
   const histText = (h) => {
     const base = h.outcome === "aborted" ? t(lang, "aborted") : h.outcome === "success" ? t(lang, "youWin") : h.outcome === "failure" ? t(lang, "compWins") : h.result === "1-0" ? t(lang, "whiteWins") : h.result === "0-1" ? t(lang, "blackWins") : t(lang, "draw");
@@ -6358,7 +6437,7 @@ function Game({ lang: langProp, saveState, onAttemptStart, onAttemptEnd, onRetry
   };
   const currentId = final ? final.attemptId : null;
   const pendingOthers = pendingAll.filter((p) => p.attemptId !== currentId);
-  const showOver = screen === "game" && view.over && !resultDismissed && !dialog && !profileOpen;
+  const showOver = screen === "game" && view.over && !matePending && !resultDismissed && !dialog && !profileOpen;
   const liveAttempt = attemptRef.current;
   const startSave = screen === "game" && liveAttempt.active ? describeSave(saveState, liveAttempt.id) : null;
   return <PieceCollectionContext.Provider value={collection}>

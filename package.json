@@ -16,6 +16,7 @@
     "test:setup": "node scripts/preview.mjs preview-test && node scripts/setup-layout-qa.mjs",
     "test:profile": "node scripts/preview.mjs preview-test && node scripts/profile-qa.mjs",
     "test:personalization": "node scripts/preview.mjs preview-test && node scripts/personalization-qa.mjs",
+    "test:checkmate": "node scripts/preview.mjs preview-test && node scripts/checkmate-qa.mjs",
     "cover": "node scripts/make-cover.mjs",
     "handoff": "node scripts/handoff.mjs"
   },

@@ -10,6 +10,7 @@ import { MenuDialog, HelpDialog, ConfirmDialog, ResignDialog, PauseOverlay, Game
 import { createSound } from './sound.js';
 import { viewAt } from './review.js';
 import { useGame } from './useGame.js';
+import { useCheckmateReveal } from './useCheckmateReveal.js';
 import { Attempt, outcomeFor } from './attempt.js';
 import { describeSave, unconfirmed } from './save.js';
 import { agreedDrawResult, buildData, resignResult, timeoutResult } from './outcome.js';
@@ -117,6 +118,8 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const clockHist = useRef([]);           // har yurishdan oldingi soat (Undo vaqtni qaytarishi uchun)
   const live = useRef({});                // oxirgi render holati (barqaror callbacklar o'qishi uchun)
   live.current = { view, session, screen, paused };
+  const mateId = screen === 'game' && view.over && view.reason === 'checkmate' ? attemptRef.current.id : null;
+  const { pending: matePending, skip: skipMateReveal } = useCheckmateReveal(mateId, !!dialog || profileOpen);
 
   // ---------- urinish: boshlash / tugatish (roppa-rosa bir marta) ----------
 
@@ -449,7 +452,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       { id: 'prev', icon: 'back', label: 'actPrev', disabled: !inReview || shownPly <= 0, onClick: () => setReviewPly(Math.max(0, shownPly - 1)) },
       { id: 'next', icon: 'arrow-right', label: 'actNext', disabled: !inReview || shownPly >= view.moves.length, onClick: () => setReviewPly(Math.min(view.moves.length, shownPly + 1)) },
       { id: 'flip', icon: 'flip', label: 'flip', onClick: () => setFlipped((f) => !f) },
-      { id: 'result', icon: 'trophy', label: 'actResult', onClick: () => { setReviewPly(null); setResultDismissed(false); } },
+      { id: 'result', icon: 'trophy', label: 'actResult', onClick: () => { skipMateReveal(); setReviewPly(null); setResultDismissed(false); } },
       { id: 'again', icon: 'restart', label: 'actAgain', primary: true, onClick: () => startGame(config) },
       { id: 'menu', icon: 'menu', label: 'actMenu', onClick: () => setDialog('menu') },
     ]
@@ -485,6 +488,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
       pieceStyle={pieceStyle}
       interactive={!view.over && !paused && !hinting && (!humanColor || view.turn === humanColor)}
       motion={preferences.motion}
+      checkmateReveal={matePending && !dialog && !profileOpen}
       frame={boardFrame}
       movesFrom={movesFrom}
       onMove={onMove}
@@ -492,7 +496,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
     />
   );
 
-  const liveText = view.over ? '' : `${t(lang, 'turnOf', { side: colorName(lang, view.turn) })}${view.inCheck ? `. ${t(lang, 'check')}` : ''}`;
+  const liveText = view.over ? (view.reason === 'checkmate' ? `${t(lang, 'reasonCheckmate')}. ${t(lang, 'gameOver')}. ${t(lang, view.result === '1-0' ? 'whiteWins' : 'blackWins')}. ${t(lang, 'mateExplanation')}` : '') : `${t(lang, 'turnOf', { side: colorName(lang, view.turn) })}${view.inCheck ? `. ${t(lang, 'check')}` : ''}`;
   const rootStyle = { ...themeVars(themeId, uiTheme), '--col': `${boardPx}px`, '--board-px': `${boardPx}px`, '--app-height': `${root.h || 800}px` };
 
   const histText = (h) => {
@@ -504,7 +508,7 @@ export default function Game({ lang: langProp, saveState, onAttemptStart, onAtte
   const currentId = final ? final.attemptId : null;
   const pendingOthers = pendingAll.filter((p) => p.attemptId !== currentId);
 
-  const showOver = screen === 'game' && view.over && !resultDismissed && !dialog && !profileOpen;
+  const showOver = screen === 'game' && view.over && !matePending && !resultDismissed && !dialog && !profileOpen;
   // Urinish boshlanishi saqlanmagan bo'lsa (natija hali yuborilmagan bo'lsa ham) — o'yin davomida ko'rinadi (guide §7)
   const liveAttempt = attemptRef.current;
   const startSave = screen === 'game' && liveAttempt.active ? describeSave(saveState, liveAttempt.id) : null;
